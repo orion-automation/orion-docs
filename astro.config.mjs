@@ -385,6 +385,153 @@ export default defineConfig({
                                 }
                             ]
                         },
+                        {
+                            // 任务模块：模块标识 tasks / 目录名 work，
+                            // 界面上叫「任务」（顶部导航抽屉入口 module.tasks）。
+                            // 分组镜像产品左侧栏的 7 个 tab（workzone.nav.*）；新文档要手动加到对应 tab 组里。
+                            label: '任务',
+                            translations: {
+                                root: '任务',
+                                en: 'Work',
+                                ja: 'タスク'
+                            },
+                            collapsed: true,
+                            items: [
+                                {
+                                    label: '工作台',
+                                    translations: {
+                                        root: '工作台',
+                                        en: 'Work Hub',
+                                        ja: 'ワークハブ'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work/workzone']
+                                },
+                                {
+                                    label: '收件箱',
+                                    translations: {
+                                        root: '收件箱',
+                                        en: 'Inbox',
+                                        ja: '受信トレイ'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work/inbox', 'howto/work/inbox-detail']
+                                },
+                                {
+                                    label: '流程',
+                                    translations: {
+                                        root: '流程',
+                                        en: 'Processes',
+                                        ja: 'プロセス'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work/process', 'howto/work/process-instances']
+                                },
+                                {
+                                    label: 'Agents',
+                                    translations: {
+                                        root: 'Agents',
+                                        en: 'Agents',
+                                        ja: 'Agents'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work/agents']
+                                },
+                                {
+                                    label: '应用',
+                                    translations: {
+                                        root: '应用',
+                                        en: 'Apps',
+                                        ja: 'アプリ'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work/apps']
+                                },
+                                {
+                                    label: '代理授权',
+                                    translations: {
+                                        root: '代理授权',
+                                        en: 'Delegations',
+                                        ja: '代理委任'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work/delegation']
+                                },
+                                {
+                                    label: '洞察',
+                                    translations: {
+                                        root: '洞察',
+                                        en: 'Insights',
+                                        ja: 'インサイト'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work/insights']
+                                }
+                            ]
+                        },
+                        {
+                            // 移动端应用：目录名 work-mobile（ORION Mobile）。
+                            // 分组镜像移动端底部 5 个标签页（mobile.tab.*）；新文档要手动加到对应 tab 组里。
+                            label: '移动端',
+                            translations: {
+                                root: '移动端',
+                                en: 'Mobile',
+                                ja: 'モバイル'
+                            },
+                            collapsed: true,
+                            items: [
+                                {
+                                    label: '首页',
+                                    translations: {
+                                        root: '首页',
+                                        en: 'Home',
+                                        ja: 'ホーム'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work-mobile/home']
+                                },
+                                {
+                                    label: '任务',
+                                    translations: {
+                                        root: '任务',
+                                        en: 'Tasks',
+                                        ja: 'タスク'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work-mobile/inbox']
+                                },
+                                {
+                                    label: '应用',
+                                    translations: {
+                                        root: '应用',
+                                        en: 'Apps',
+                                        ja: 'アプリ'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work-mobile/process', 'howto/work-mobile/apps']
+                                },
+                                {
+                                    label: 'Agents',
+                                    translations: {
+                                        root: 'Agents',
+                                        en: 'Agents',
+                                        ja: 'Agents'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work-mobile/agents']
+                                },
+                                {
+                                    label: '我的',
+                                    translations: {
+                                        root: '我的',
+                                        en: 'Me',
+                                        ja: 'マイページ'
+                                    },
+                                    collapsed: true,
+                                    items: ['howto/work-mobile/me']
+                                }
+                            ]
+                        },
                     ],
                 },
                 {

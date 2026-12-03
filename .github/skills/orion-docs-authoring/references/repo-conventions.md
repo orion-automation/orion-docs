@@ -25,13 +25,13 @@ src/content/docs/
 ├── en/index.mdx              # 英文首页
 ├── ja/index.mdx              # 日文首页
 ├── guides/                   # Tutorial
-├── howto/<模块>/             # How-to，模块取 build / run / optimize / admin
+├── howto/<模块>/             # How-to，模块取 build / run / optimize / admin / work / work-mobile
 ├── reference/<体系>/         # Reference（如 reference/bpmn/task/）
 ├── bestpractices/            # Explanation + 方法论文章
 └── reference/api.mdx         # Scalar 挂载的 REST API 页
 ```
 
-### 四个产品模块的写法
+### 产品模块的写法
 
 模块**标识**一律用小写英文（目录名、URL 段），**界面文案**按语言写：
 
@@ -41,6 +41,8 @@ src/content/docs/
 | `run` | 运行 | Run | 実行 |
 | `optimize` | 优化 | Optimize | 最適化 |
 | `admin` | 组织 | Organization | 組織 |
+| `work` | 任务 | Work | タスク |
+| `work-mobile` | 移动端 | Mobile | モバイル |
 
 **中文正文不要写「Build 模块」**——中文界面上它叫「设计」。同理日文写「設計」。
 反过来说，URL 与目录保持 `build`，别因为中文叫「设计」就把目录改回 `design`
@@ -50,9 +52,8 @@ src/content/docs/
 `sidebar` 中已用 `autogenerate` 注册，**新文件放进这些目录即自动出现在侧边栏**。
 只有在新增一个顶层大类（新目录且不在任何 autogenerate 下）时才需要改配置。
 
-**例外：`howto/admin`、`howto/run` 与 `howto/build` 是手工分组**——侧边栏按产品左侧栏的 tab 分组
-（组名与三语文案取自产品 i18n 的 `admin.nav.*` / `run.nav.*` / `build.nav.*`），不再 autogenerate。
-**新增这三个目录的文档必须手动加进 `astro.config.mjs` 对应 tab 组的 `items` 里**
+**例外：`howto/admin`、`howto/run`、`howto/build`、`howto/work` 与 `howto/work-mobile` 是手工分组**——侧边栏分别镜像产品左侧栏（`admin.nav.*` / `run.nav.*` / `build.nav.*` / `workzone.nav.*`）或移动端底部标签栏（`mobile.tab.*`），不再 autogenerate。
+**新增这五个目录的文档必须手动加进 `astro.config.mjs` 对应 tab 组的 `items` 里**
 （`slug` 写站点内路径如 `howto/admin/user`，不带斜杠），否则不会出现在侧边栏。
 
 ## Frontmatter
