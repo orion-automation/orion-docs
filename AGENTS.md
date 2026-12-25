@@ -21,6 +21,14 @@ After writing, run the mechanical rule check:
 npm run docs:lint src/content/docs/howto/build/workspace.mdx
 ```
 
+## Deployment
+
+Production docs live at `oriorion.cn:/usr/share/nginx/oriorion/docs` (served at `https://www.oriorion.cn/docs/` via `/etc/nginx/conf.d/homepage.conf`, alongside the main site). See [docs/deployment.md](docs/deployment.md) for full build, upload, Nginx, verification, and rollback steps.
+
+- Pure static Astro + Starlight build (`npm run build` -> `./dist/`); no Node runtime or `.env` secrets.
+- Sub-path `/docs/` depends on `base = '/docs/'` in `astro.config.mjs`, `remark-base-links.mjs`, and `src/starlightRouteData.ts` (must rebuild if `base` or `site` changes).
+- Never run `rsync --delete` against `/usr/share/nginx/oriorion/` (shared with the main site under `new/`); only target `/usr/share/nginx/oriorion/docs/`.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
