@@ -1,0 +1,39 @@
+---
+title: How to map a customer journey with the matrix and locate emotional lows
+description: Create a journey map, fill phases, steps and sentiment, and turn the lowest dip into a pain point and opportunity.
+sidebar:
+  order: 86
+---
+
+After this guide, you have an auto-saved customer journey map: phases and steps in time order, every step with an action, goal, thoughts, and a sentiment score, and the lowest dip of the emotion curve mapped to one pain point and one opportunity. For every control and field, see [Customer journey map interface reference](/en/reference/lab/journey-map/).
+
+## Prerequisites
+
+* You have opened **ORI Experience Lab** under **Build** and can open the **Journey Map** tool.
+* You know the **one actor and one scenario** this map tells; if you are not sure how to split phases, open **Guide** inside the tool first.
+* You have at least one clue about an emotional low (from interviews, observation, or existing feedback) to fill the pain point and opportunity.
+
+## Steps
+
+1. In the journey map list, select **New journey map**, enter a recognizable **Name** (for example `Onboarding a new dedicated line`), choose **Blank skeleton** as the **Starting point**, and select **Create**. The canvas opens the new map with four default phases and one empty step per phase.
+2. Expand **Journey details** below the header and fill in at least **Scenario**, **Journey goal**, and **Owner**; if needed, choose a **Persona**, **Category**, **Status**, and **Version**, and press Enter to add **Tags** and **Expectations**. Select the **Journey details** heading again to collapse it.
+3. Adjust the phase skeleton: select a phase column header to open the **Inspector panel** on the right and edit **Name**, **Description**, **Stage boundary**, and **Stage colour**; add phases with the plus at the end of the column header or **Add phase** on the toolbar, and drag phase headers left or right to reorder. Keep to 3–7 phases aligned with critical hand-offs.
+4. Add steps to each phase: in the **Journey steps** row, select the plus at the bottom of the target phase cell to add a step; drag step cards to reorder or move them across phases; select a card and fill **Name**, **Customer action**, **Customer goal**, **Thoughts & quotes**, and **Expectations** in the inspector. The **Customer actions**, **Customer goals**, and **Thoughts & feelings** rows in the matrix follow these values.
+5. Score the sentiment of every step: switch to the **Sentiment** layer and use the five dots on the right of each step (1 Frustrated, 2 Poor, 3 Neutral, 4 Good, 5 Delighted), or choose a level under **Sentiment** in the inspector. Leave steps without evidence as **Not rated**; the **Emotion curve** at the bottom breaks at unrated steps.
+6. Attach touchpoints to phases in the **Touchpoints** layer: select the plus in a cell or **Add touchpoint**, then tick library touchpoints in the menu (applied to every step in that phase); to adjust a single step, add or remove them in the **Touchpoints** control in the inspector. When the library is empty, the bottom of the menu offers **Create in library**.
+7. Find the step where the emotion curve dips most, switch to the **Pain points** layer, select **Add pain point** in that phase cell (or the plus in the inspector), and fill **Pain point**, **Description**, **Severity**, **Impact**, and **Frequency**, setting **Step** to that step.
+8. Switch to the **Opportunities** layer, select **Add opportunity** in the phase cell (or the plus in the inspector), fill **Opportunity**, **Description**, **Improvement goal**, and **Expected benefit**, set **Priority** and **Status**, then tick the pain point you just added in **Linked pain points** and the matching step in **Linked steps**.
+9. On the toolbar, select **Overview** to read through the actor, emotion curve, and phase details for consistency; when a cell needs a change, select that step in Overview to return to **Matrix** with the step selected. Back in Matrix, confirm the header save status shows **Saved**; the list card's Phases, Steps, Pain points, and Opportunities counts and its mini emotion curve are updated.
+
+## Expected result
+
+* The map saves actions, goals, thoughts, sentiment, touchpoints, pain points, and opportunities by phase and step; every edit is written automatically to the current browser.
+* The lowest dip of the bottom emotion curve corresponds to a high-severity pain point and an opportunity linked to that pain point and step.
+* The list card shows the phase colour band, the mini emotion curve, Phases / Steps / Pain points / Opportunities counts, and the status pill; reopening the record keeps its content unchanged.
+
+## Related reading
+
+* [Customer journey map interface reference](/en/reference/lab/journey-map/): every matrix layer, inspector field, and hint.
+* [About Customer Journey Maps](/en/bestpractices/aboutjourneymap/): design trade-offs behind the emotion curve, matrix, and Overview.
+* [How to build and reuse personas and touchpoints](/en/howto/build/journey-assets/): reuse personas and touchpoints across maps.
+* [How to save and restore journey map versions](/en/howto/build/journey-versions/): keep a restorable snapshot before a review.

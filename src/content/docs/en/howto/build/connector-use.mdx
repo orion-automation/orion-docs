@@ -1,0 +1,33 @@
+---
+title: How to reference a connector in a process
+description: Bind a published connector to a service task from Quick set or the Add element panel.
+sidebar:
+  order: 23
+---
+
+At runtime a connector is referenced by a process service task. After this guide the task carries the complete implementation (URL, params, headers, body, response write-back) and uses variables at runtime. Panel details: [Connector interface reference — Process panel](/en/reference/build/connector/#11-process-properties-panel-and-canvas-entries).
+
+## Prerequisites
+
+* The connector is configured and **Published** (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* The target workspace's business app is open with a process open.
+
+## Steps
+
+1. Place a service task on the canvas and select it (or select an existing service task).
+2. In the properties panel's **General** group, open **Quick set**, switch to the **Capability Center** tab, and select the connector (tabs appear only when both sides have content; otherwise the list shows directly).
+3. To reuse it as an app resource: in the business app file tree's **Connectors** folder select "More actions → Import from AI Capability Center", then select it in the **Connectors** tab of the canvas **Add element** panel to drop a bound service task.
+4. Review and adjust written parameters under **Connector inputs** and **Connector outputs** in the properties panel.
+5. Optional: use canvas AI-assisted configuration — ask the AI assistant to list available connectors and bind one to the selected service task.
+
+## Expected result
+
+* Selecting from Quick set writes the connector's full implementation and icon onto the service task; written parameters appear under Connector inputs and outputs.
+* A task dropped from Add element is already bound, with the connector name as default task name.
+* Unpublished, unpublished-after-live, or removed connectors may be unavailable; after changing the connector record, reselect or verify the task implementation.
+
+## Related reading
+
+* [Connector interface reference — Process panel](/en/reference/build/connector/#11-process-properties-panel-and-canvas-entries)
+* [How to integrate a REST endpoint](/en/howto/build/connector-request/)
+* [How to write response fields back to process variables](/en/howto/build/connector-response/)

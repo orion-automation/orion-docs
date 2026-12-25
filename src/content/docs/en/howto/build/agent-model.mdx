@@ -1,0 +1,35 @@
+---
+title: How to configure a model for an agent
+description: "Import or fill the agent model: provider, protocol, URL, key, parameters, capabilities, and transport."
+sidebar:
+  order: 52
+---
+
+After this guide the agent has the model it thinks with. Fields and messages: [Agent configuration interface reference — Model tab](/en/reference/build/agent/#4-model-tab).
+
+## Prerequisites
+
+* The agent detail page is open on **Model**.
+* For import, a usable model record exists (see [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)); otherwise have the provider's URL, model name, and API key ready.
+
+## Steps
+
+1. Either select **Import model**, search by model name, record name, or provider in **Import from model records**, pick one record, and select **Import**; or skip import and fill the fields below directly.
+2. Fill **Provider**, **Protocol style**, **Base URL**, **API key** (masked, with show toggle), and **Model name**.
+3. Set **Max output tokens**, **Temperature**, **Reasoning effort**, and **Context window** as needed. With reasoning effort on, temperature is ignored and a notice says so.
+4. Under **Declared capabilities**, check **Chat**, **Vision (image input)**, **Tool calling**, and **JSON mode** as applicable. Chat access uses this to decide allowed attachments; unchecked means "not declared", not unsupported.
+5. Turn on **Structured output** to send the "output JSON only" parameter; describe what to write on **Output**. If the protocol lacks the parameter, a notice says turning it on sends nothing extra.
+6. Choose **Transport** (**Blocking** or **Streaming**), and optionally fill **Extra request body fields**.
+7. Select **Save**.
+
+## Expected result
+
+* Import copies the selected model record and its parameters into this agent's model binding, not a live link; changes to the model record later require **Import model** again.
+* Changes are written by header Save with "Saved".
+* Declared capabilities and structured output travel with the agent when exported, while the model record can serve several agents.
+
+## Related reading
+
+* [Agent configuration interface reference — Model tab](/en/reference/build/agent/#4-model-tab)
+* [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)
+* [How to set the agent output format](/en/howto/build/agent-output/)

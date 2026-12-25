@@ -1,0 +1,34 @@
+---
+title: How to test a connector request
+description: Use the connector Test dialog to send a real request and diagnose timeout or CORS limits.
+sidebar:
+  order: 22
+---
+
+**Test** in the connector header sends one real request with the current draft to verify URL, parameters, headers, and body. Dialog fields and messages: [Connector interface reference — Test dialog](/en/reference/build/connector/#9-test-dialog).
+
+## Prerequisites
+
+* A connector detail page is open with method, URL, and needed parameters, headers, or body filled (see [How to integrate a REST endpoint](/en/howto/build/connector-request/)).
+* The target can accept test traffic; POST, PUT, PATCH, and DELETE may create or change data in the external system.
+
+## Steps
+
+1. Select **Test** to open the dialog and check the **Method** and compiled URL at the top.
+2. On **Params**, **Headers**, and **Body**, enter a **Sample value** for each configured variable; fill `${baseUrl}` with the service host such as `https://api.example.com`. A dot on a tab marks unfilled variables.
+3. Adjust the body on **Body** if needed; it shows "Edited for this run" and offers **Reset to generated**. GET etc. only show an explanation.
+4. Select **Send** once all values are filled; select **Resend** to send again.
+5. Inspect **Response**: switch **Body** and **Headers**, and toggle **Raw** / **Format** for JSON. Use **Copy as cURL** to reproduce the call in a terminal.
+
+## Expected result
+
+* Missing values show "Still missing: …" and **Send** is unavailable.
+* 2xx shows "Call succeeded · status · time"; non-2xx shows "Server returned status · time" with the server's body.
+* No response within 15 seconds shows a timeout notice. Cross-origin without CORS headers shows that the browser blocked the response or the host was unreachable; use **Copy as cURL** or the browser network panel to see the real status — it is usually not a configuration error.
+* Test values apply only to this send and are not written into the connector; testing does not save or publish, and does not change the draft state. Long responses are truncated with a notice.
+
+## Related reading
+
+* [Connector interface reference — Test dialog](/en/reference/build/connector/#9-test-dialog)
+* [About connectors](/en/bestpractices/aboutconnector/)
+* [How to write response fields back to process variables](/en/howto/build/connector-response/)

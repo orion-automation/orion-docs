@@ -1,0 +1,38 @@
+---
+title: How to create a service blueprint from a customer journey and sync its phase axis
+description: Create a blueprint from a journey map, carry over phases and customer actions, and sync its phase axis after changes.
+sidebar:
+  order: 90
+---
+
+After this guide, you have a service blueprint that shares its phase axis with the chosen customer journey map: phase names, phase colours, and the customer actions of each phase are carried over, and when journey phases change later you can compare the differences in Blueprint properties and sync. For the full rules of the phase axis, properties dialog, and sync, see [Service blueprint detailed design and linking reference](/en/reference/lab/service-blueprint-detail/).
+
+## Prerequisites
+
+* A customer journey map exists with clear phases and customer actions and is auto-saved.
+* You have opened **ORI Experience Lab** under **Build**, and the Service Blueprint tool opens normally.
+* You know which backstage and support content the blueprint will fill in later; importing from a journey brings only phases and customer actions, not backstage design.
+
+## Steps
+
+1. In the Journey Map tool, open the journey map that will be the first half; confirm the phase order and customer actions are complete and auto-saved.
+2. Select **More actions** on the canvas toolbar and choose **Create service blueprint**. If this journey has no linked blueprint yet, a blueprint is created and the Service Blueprint tool opens immediately; if a blueprint already exists, select **Create new blueprint** in the dialog (selecting an existing blueprint only opens the old one).
+3. Check the blueprint that opens: the name is `{journey name} · Service blueprint`, phases correspond one-to-one with the journey phases and keep their colours, customer actions come in as customer-layer activity blocks, the header shows the linked journey summary, and the canvas is in **Customer journey** view. This is a new record and can be edited further.
+4. Add activities, evidence, metrics, and links in Frontstage actions, Back stage, Support processes, and Systems & resources as needed, and wait for the header save status to show **Saved**.
+5. When the upstream journey changes, go back to the Journey Map tool, change a phase (for example rename, add, or delete one), save, and reopen this blueprint.
+6. When the amber **Journey changed** notice appears in the canvas header, select it or select **Properties** on the toolbar to open **Blueprint properties**. In the **Corresponding journey** area, check the counts of added, renamed, and no-longer-existing phases in the difference list, and read the note `Syncing only realigns stages and names; no activity is deleted.`.
+7. Select **Sync stages**. Confirm the difference notice disappears and shows `Stages match the journey`; referenced phase columns on the canvas update their names and order to match the journey, added phases become blank columns, phases deleted in the journey stay as columns but are no longer referenced, and manually added phases are untouched.
+8. To map an activity to specific journey steps, open the activity's **Detailed design** drawer, find **Journey steps**, and tick one or more steps; if needed, select **Locate in journey** to open the journey map with that step selected. Close the drawer and confirm the header save status shows **Saved**.
+
+## Expected result
+
+* The new service blueprint appears in the service blueprint list and on the canvas after switching tools, with the same name pattern, phases, phase colours, and customer action blocks as the source journey, and keeps the journey reference.
+* After journey phases change, the blueprint header shows **Journey changed**; after **Sync stages**, the notice becomes `Stages match the journey`, existing service activities are not lost, manual phases remain, and columns for deleted journey phases remain but are unlinked.
+* **Journey steps** in Detailed design shows the ticked steps; **Locate in journey** from an activity opens the matching journey and selects that step.
+
+## Related reading
+
+* [Service blueprint detailed design and linking reference](/en/reference/lab/service-blueprint-detail/): blueprint properties, journey reference, difference notes, and activity step links.
+* [Service blueprint interface reference](/en/reference/lab/service-blueprint/): new dialog, import-from-journey option, and canvas controls.
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/): why the blueprint references the journey instead of copying the phase axis.
+* [How to build a service blueprint with activity blocks and dependency links](/en/howto/build/blueprint-model/): continue with the frontstage, backstage, and support layers.

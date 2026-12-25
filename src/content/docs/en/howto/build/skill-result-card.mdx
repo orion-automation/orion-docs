@@ -1,0 +1,36 @@
+---
+title: How to configure the chat result card
+description: Choose auto detect, custom config, or no chat result card, and configure its fields and order.
+sidebar:
+  order: 41
+---
+
+After this guide, a Chat-access agent calling this skill shows a structured card of actual process output after success. Rules and fields: [Skill configuration interface reference — Chat result card](/en/reference/build/skill/#42-chat-result-card).
+
+## Prerequisites
+
+* The skill detail page is open on **Parameter contract**; output fields are already declared in the Output contract.
+* The skill will be called by an agent using **Chat** access.
+
+## Steps
+
+1. Under **Chat result card**, choose **Display**: **Auto detect** decides fields from actual output; **Custom config** lets you pick fields and order; **No result card** shows no extra structured card after success.
+2. For Custom config, fill **Card title (optional)**; blank uses the default title.
+3. Add fields to the table:
+   * **Label**: blank uses the field name;
+   * **Output field / path**: pick a field from the Output contract or type a custom field/path such as `order.orderNo`;
+   * **Display type**: **Text**, **Primary**, **Status**, **Amount**, or **Date**.
+4. Drag the row handle to reorder fields; Primary (IDs/codes) supports one-click copy.
+5. Select **Save**. Optionally use [How to author skill content with Stella](/en/howto/build/skill-stella/) to draft first.
+
+## Expected result
+
+* After a Chat-access agent calls the skill successfully, the card renders with the configured title, fields, display types, and order; data comes directly from actual process output and is never rewritten or completed by the model.
+* Custom config with no fields falls back to auto detect; blank rows are not saved.
+* With No result card, the skill still runs and returns results, just without a card in the chat reply.
+
+## Related reading
+
+* [Skill configuration interface reference — Chat result card](/en/reference/build/skill/#42-chat-result-card)
+* [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
+* [How to author skill content with Stella](/en/howto/build/skill-stella/)

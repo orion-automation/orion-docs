@@ -14,6 +14,28 @@ const base='/docs/';
 export default defineConfig({
     site: 'https://oriorioin.cn/docs',
     base,
+    // 旧的能力中心入口已拆成 Explanation「关于能力中心」与 How-to「如何管理能力中心的组件」；
+    // 旧地址保留跳转，落到新的概念篇。
+    // 目标要自带 base：redirects 的 key 会自动落到 dist/howto/...（含 base 目录），
+    // 但 value 是原样写进 meta refresh 的，漏了 `/docs` 会跳到域名根部的 404。
+    redirects: {
+        '/howto/build/components/': '/docs/bestpractices/aboutcapabilitycenter/',
+        '/howto/build/connector/': '/docs/bestpractices/aboutconnector/',
+        '/howto/build/worker/': '/docs/bestpractices/aboutworker/',
+        '/howto/build/skill/': '/docs/bestpractices/aboutskill/',
+        '/howto/build/agent/': '/docs/bestpractices/aboutagent/',
+        '/howto/build/model/': '/docs/bestpractices/aboutmodel/',
+        '/howto/build/idp/': '/docs/bestpractices/aboutidp/',
+        '/en/howto/build/connector/': '/docs/en/bestpractices/aboutconnector/',
+        '/en/howto/build/worker/': '/docs/en/bestpractices/aboutworker/',
+        '/ja/howto/build/connector/': '/docs/ja/bestpractices/aboutconnector/',
+        '/howto/build/engines/': '/docs/bestpractices/aboutengines/',
+        '/en/howto/build/engines/': '/docs/en/bestpractices/aboutengines/',
+        '/ja/howto/build/engines/': '/docs/ja/bestpractices/aboutengines/',
+        '/howto/build/lab/': '/docs/bestpractices/aboutlab/',
+        '/en/howto/build/lab/': '/docs/en/bestpractices/aboutlab/',
+        '/ja/howto/build/lab/': '/docs/ja/bestpractices/aboutlab/',
+    },
     integrations: [
         icon(),
         mermaid({
@@ -129,13 +151,159 @@ export default defineConfig({
                                     },
                                     collapsed: true,
                                     items: [
-                                        'howto/build/components',
-                                        'howto/build/connector',
-                                        'howto/build/worker',
-                                        'howto/build/skill',
-                                        'howto/build/agent',
-                                        'howto/build/model',
-                                        'howto/build/idp'
+                                        {
+                                            label: '关于能力中心',
+                                            translations: {
+                                                root: '关于能力中心',
+                                                en: 'About the Capability Center',
+                                                ja: 'ケイパビリティセンターについて'
+                                            },
+                                            slug: 'bestpractices/aboutcapabilitycenter'
+                                        },
+                                        {
+                                            label: '通用操作',
+                                            translations: {
+                                                root: '通用操作',
+                                                en: 'Common tasks',
+                                                ja: '共通タスク'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '能力中心列表界面参考',
+                                                    translations: {
+                                                        root: '能力中心列表界面参考',
+                                                        en: 'Capability Center list reference',
+                                                        ja: 'ケイパビリティセンター一覧リファレンス'
+                                                    },
+                                                    slug: 'reference/build/capability-center'
+                                                },
+                                                'howto/build/component-manage',
+                                                'howto/build/component-i18n',
+                                                'howto/build/component-transfer'
+                                            ]
+                                        },
+                                        {
+                                            label: '连接器',
+                                            translations: { root: '连接器', en: 'Connector', ja: 'コネクタ' },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '关于连接器',
+                                                    translations: { root: '关于连接器', en: 'About connectors', ja: 'コネクタについて' },
+                                                    slug: 'bestpractices/aboutconnector'
+                                                },
+                                                {
+                                                    label: '连接器界面参考',
+                                                    translations: { root: '连接器界面参考', en: 'Connector interface reference', ja: 'コネクタ画面リファレンス' },
+                                                    slug: 'reference/build/connector'
+                                                },
+                                                'howto/build/connector-request',
+                                                'howto/build/connector-response',
+                                                'howto/build/connector-test',
+                                                'howto/build/connector-use'
+                                            ]
+                                        },
+                                        {
+                                            label: '外部执行器',
+                                            translations: { root: '外部执行器', en: 'External Worker', ja: '外部実行器' },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '关于外部执行器模板',
+                                                    translations: { root: '关于外部执行器模板', en: 'About external worker templates', ja: '外部実行器テンプレートについて' },
+                                                    slug: 'bestpractices/aboutworker'
+                                                },
+                                                {
+                                                    label: '外部执行器模板界面参考',
+                                                    translations: { root: '外部执行器模板界面参考', en: 'External worker template interface reference', ja: '外部実行器テンプレート画面リファレンス' },
+                                                    slug: 'reference/build/worker'
+                                                },
+                                                'howto/build/worker-template',
+                                                'howto/build/worker-use'
+                                            ]
+                                        },
+                                        {
+                                            label: '技能',
+                                            translations: { root: '技能', en: 'Skill', ja: 'スキル' },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '关于技能',
+                                                    translations: { root: '关于技能', en: 'About skills', ja: 'スキルについて' },
+                                                    slug: 'bestpractices/aboutskill'
+                                                },
+                                                {
+                                                    label: '技能配置界面参考',
+                                                    translations: { root: '技能配置界面参考', en: 'Skill configuration interface reference', ja: 'スキル設定画面リファレンス' },
+                                                    slug: 'reference/build/skill'
+                                                },
+                                                'howto/build/skill-define',
+                                                'howto/build/skill-result-card',
+                                                'howto/build/skill-stella',
+                                                'howto/build/skill-orchestrate'
+                                            ]
+                                        },
+                                        {
+                                            label: '智能体',
+                                            translations: { root: '智能体', en: 'Agent', ja: 'エージェント' },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '关于智能体',
+                                                    translations: { root: '关于智能体', en: 'About agents', ja: 'エージェントについて' },
+                                                    slug: 'bestpractices/aboutagent'
+                                                },
+                                                {
+                                                    label: '智能体配置界面参考',
+                                                    translations: { root: '智能体配置界面参考', en: 'Agent configuration interface reference', ja: 'エージェント設定画面リファレンス' },
+                                                    slug: 'reference/build/agent'
+                                                },
+                                                'howto/build/agent-access',
+                                                'howto/build/agent-behavior',
+                                                'howto/build/agent-model',
+                                                'howto/build/agent-skills',
+                                                'howto/build/agent-output',
+                                                'howto/build/agent-use'
+                                            ]
+                                        },
+                                        {
+                                            label: '模型',
+                                            translations: { root: '模型', en: 'Model', ja: 'モデル' },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '关于模型接入',
+                                                    translations: { root: '关于模型接入', en: 'About model access', ja: 'モデル接続について' },
+                                                    slug: 'bestpractices/aboutmodel'
+                                                },
+                                                {
+                                                    label: '模型接入界面参考',
+                                                    translations: { root: '模型接入界面参考', en: 'Model access interface reference', ja: 'モデル接続画面リファレンス' },
+                                                    slug: 'reference/build/model'
+                                                },
+                                                'howto/build/model-setup'
+                                            ]
+                                        },
+                                        {
+                                            label: '智能文档处理',
+                                            translations: { root: '智能文档处理', en: 'Document AI', ja: '文書 AI 処理' },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '关于智能文档处理',
+                                                    translations: { root: '关于智能文档处理', en: 'About Document AI', ja: '文書 AI 処理について' },
+                                                    slug: 'bestpractices/aboutidp'
+                                                },
+                                                {
+                                                    label: '智能文档处理配置参考',
+                                                    translations: { root: '智能文档处理配置参考', en: 'Document AI configuration reference', ja: '文書 AI 処理設定リファレンス' },
+                                                    slug: 'reference/build/idp'
+                                                },
+                                                'howto/build/idp-configure',
+                                                'howto/build/idp-use'
+                                            ]
+                                        }
                                     ]
                                 },
                                 {
@@ -146,7 +314,50 @@ export default defineConfig({
                                         ja: 'マイエンジン'
                                     },
                                     collapsed: true,
-                                    items: ['howto/build/engines']
+                                    items: [
+                                        {
+                                            label: '关于我的引擎',
+                                            translations: {
+                                                root: '关于我的引擎',
+                                                en: 'About My Engines',
+                                                ja: 'マイエンジンについて'
+                                            },
+                                            slug: 'bestpractices/aboutengines'
+                                        },
+                                        {
+                                            label: '我的引擎界面参考',
+                                            translations: {
+                                                root: '我的引擎界面参考',
+                                                en: 'My Engines interface reference',
+                                                ja: 'マイエンジン画面リファレンス'
+                                            },
+                                            slug: 'reference/engines/engines'
+                                        },
+                                        'howto/build/engine-add',
+                                        'howto/build/engine-edit',
+                                        {
+                                            label: '关于我的业务架构',
+                                            translations: {
+                                                root: '关于我的业务架构',
+                                                en: 'About My Business Architecture',
+                                                ja: 'マイビジネスアーキテクチャについて'
+                                            },
+                                            slug: 'bestpractices/aboutbusinessarchitecture'
+                                        },
+                                        {
+                                            label: '我的业务架构参考',
+                                            translations: {
+                                                root: '我的业务架构参考',
+                                                en: 'My Business Architecture reference',
+                                                ja: 'マイビジネスアーキテクチャ リファレンス'
+                                            },
+                                            slug: 'reference/engines/business-architecture'
+                                        },
+                                        'howto/build/business-architecture-maintain',
+                                        'howto/build/business-architecture-custom',
+                                        'howto/build/business-architecture-import',
+                                        'howto/build/business-architecture-assign'
+                                    ]
                                 },
                                 {
                                     label: 'DaVinci',
@@ -159,14 +370,110 @@ export default defineConfig({
                                     items: ['howto/build/davinci']
                                 },
                                 {
-                                    label: '实验室',
+                                    label: 'ORI 体验实验室',
                                     translations: {
-                                        root: '实验室',
-                                        en: 'Lab',
-                                        ja: 'ラボ'
+                                        root: 'ORI 体验实验室',
+                                        en: 'ORI Experience Lab',
+                                        ja: 'ORI エクスペリエンスラボ'
                                     },
                                     collapsed: true,
-                                    items: ['howto/build/lab']
+                                    items: [
+                                        {
+                                            label: '关于 ORI 体验实验室',
+                                            translations: {
+                                                root: '关于 ORI 体验实验室',
+                                                en: 'About ORI Experience Lab',
+                                                ja: 'ORI エクスペリエンスラボについて'
+                                            },
+                                            slug: 'bestpractices/aboutlab'
+                                        },
+                                        {
+                                            label: 'ORI 体验实验室界面参考',
+                                            translations: {
+                                                root: 'ORI 体验实验室界面参考',
+                                                en: 'ORI Experience Lab interface reference',
+                                                ja: 'ORI エクスペリエンスラボ画面リファレンス'
+                                            },
+                                            slug: 'reference/lab/lab'
+                                        },
+                                        {
+                                            label: '客户旅程图',
+                                            translations: {
+                                                root: '客户旅程图',
+                                                en: 'Customer Journey Map',
+                                                ja: 'カスタマージャーニーマップ'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '关于客户旅程图',
+                                                    translations: {
+                                                        root: '关于客户旅程图',
+                                                        en: 'About Customer Journey Maps',
+                                                        ja: 'カスタマージャーニーマップについて'
+                                                    },
+                                                    slug: 'bestpractices/aboutjourneymap'
+                                                },
+                                                {
+                                                    label: '客户旅程图界面参考',
+                                                    translations: {
+                                                        root: '客户旅程图界面参考',
+                                                        en: 'Customer Journey Map interface reference',
+                                                        ja: 'カスタマージャーニーマップ画面リファレンス'
+                                                    },
+                                                    slug: 'reference/lab/journey-map'
+                                                },
+                                                'howto/build/journey-model',
+                                                'howto/build/journey-assets',
+                                                'howto/build/journey-versions',
+                                                'howto/build/journey-review'
+                                            ]
+                                        },
+                                        {
+                                            label: '服务蓝图',
+                                            translations: {
+                                                root: '服务蓝图',
+                                                en: 'Service Blueprint',
+                                                ja: 'サービスブループリント'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '关于服务蓝图',
+                                                    translations: {
+                                                        root: '关于服务蓝图',
+                                                        en: 'About Service Blueprints',
+                                                        ja: 'サービスブループリントについて'
+                                                    },
+                                                    slug: 'bestpractices/aboutserviceblueprint'
+                                                },
+                                                {
+                                                    label: '服务蓝图界面参考',
+                                                    translations: {
+                                                        root: '服务蓝图界面参考',
+                                                        en: 'Service Blueprint interface reference',
+                                                        ja: 'サービスブループリント画面リファレンス'
+                                                    },
+                                                    slug: 'reference/lab/service-blueprint'
+                                                },
+                                                {
+                                                    label: '服务蓝图详细设计与关联参考',
+                                                    translations: {
+                                                        root: '服务蓝图详细设计与关联参考',
+                                                        en: 'Service Blueprint detail design and links reference',
+                                                        ja: 'サービスブループリント 詳細設計・関連リファレンス'
+                                                    },
+                                                    slug: 'reference/lab/service-blueprint-detail'
+                                                },
+                                                'howto/build/blueprint-from-journey',
+                                                'howto/build/blueprint-model',
+                                                'howto/build/blueprint-outcomes',
+                                                'howto/build/blueprint-process',
+                                                'howto/build/blueprint-versions',
+                                                'howto/build/blueprint-review'
+                                            ]
+                                        }
+                                    ]
                                 }
                             ]
                         },
@@ -631,6 +938,36 @@ export default defineConfig({
                             },
                             collapsed: true,
                             items: [{ autogenerate: { directory: 'reference/connector', collapsed: true } }]
+                        },
+                        {
+                            label: '能力中心组件',
+                            translations: {
+                                root: '能力中心组件',
+                                en: 'Capability Center components',
+                                ja: 'ケイパビリティセンターのコンポーネント'
+                            },
+                            collapsed: true,
+                            items: [{ autogenerate: { directory: 'reference/build', collapsed: true } }]
+                        },
+                        {
+                            label: '我的引擎',
+                            translations: {
+                                root: '我的引擎',
+                                en: 'My Engines',
+                                ja: 'マイエンジン'
+                            },
+                            collapsed: true,
+                            items: [{ autogenerate: { directory: 'reference/engines', collapsed: true } }]
+                        },
+                        {
+                            label: 'ORI 体验实验室',
+                            translations: {
+                                root: 'ORI 体验实验室',
+                                en: 'ORI Experience Lab',
+                                ja: 'ORI エクスペリエンスラボ'
+                            },
+                            collapsed: true,
+                            items: [{ autogenerate: { directory: 'reference/lab', collapsed: true } }]
                         },
                         // 4. 手动定义 spin 目录
                         {

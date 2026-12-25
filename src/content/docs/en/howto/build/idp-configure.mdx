@@ -1,0 +1,39 @@
+---
+title: How to configure document extraction
+description: Set Document AI file types, model, prompts, schema, timeout, and retries, then publish.
+sidebar:
+  order: 70
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+After this guide you have a publishable extraction configuration: it accepts only chosen file types, extracts with prompts, and strictly validates results against JSON Schema. Reference: [Document AI configuration reference](/en/reference/build/idp/).
+
+## Prerequisites
+
+* A **Document AI** configuration exists and its detail page is open (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* A usable model record exists (see [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)); fields to extract and a sample schema are defined.
+
+## Steps
+
+1. On **Invocation**: optionally fill **Topic name** (blank uses default; a custom topic must match the worker subscription); check **Allowed file types** (all checked by default); adjust **Max file size**, **Max total per call**, and **Max pages**.
+2. On **Model**: select **Import model** and pick a record, or fill provider, protocol, URL, key, and model name; adjust sampling, capabilities, structured output, and transport as needed.
+3. On **Prompt & output**: write role and hard requirements in **System prompt**, and what to extract and how to judge in **Extraction prompt**.
+4. Fill **Output JSON Schema** (e.g. contract fields); **Format** is available; a valid JSON object shows "Valid schema".
+5. Below it set **Model timeout** and **JSON repair retries** (No retry / Retry once / Retry twice).
+6. Work through the **pre-publish checklist** under the tabs: at least one file type, at least one prompt, a valid schema, and a configured model (URL + model name + key).
+7. Fill **Basic info** metadata and translations as needed, select **Save**, and publish from the Capability Center list.
+
+## Expected result
+
+* A valid JSON schema shows "Valid schema"; an invalid one shows "The output JSON Schema is not a valid JSON object." and blocks saving.
+* When all checklist items are resolved the bar disappears; with some left you can save a draft but cannot publish.
+* Saving shows "Saved" briefly; after publishing, a process can select it from Quick set (see [How to connect Document AI to a process](/en/howto/build/idp-use/)).
+
+## Related reading
+
+* [Document AI configuration reference](/en/reference/build/idp/)
+* [About Document AI](/en/bestpractices/aboutidp/)
+* [How to connect Document AI to a process](/en/howto/build/idp-use/)

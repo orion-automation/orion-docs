@@ -1,0 +1,117 @@
+---
+title: Model access interface reference
+description: "Reference for model access: fields, advanced settings, test dialog results, and import/export."
+sidebar:
+  order: 15
+---
+
+This reference describes the model detail page by area: header, tabs, fields, test dialog, and import/export. Purpose: [About model access](/en/bestpractices/aboutmodel/); routes: [Related tasks](#related-tasks).
+
+## 1. Structure and header
+
+Tabs: **Basic info** and **Access settings**.
+
+| Header control | Purpose | Feedback |
+| --- | --- | --- |
+| Name, version tag, tags | Model record identity. | Unsaved marker; leaving confirms "The model configuration has unsaved changes. Leave anyway?". |
+| Languages | Multilingual name, description, tags with AI translation. | See [How to maintain component languages](/en/howto/build/component-i18n/). |
+| Test | Open the test dialog to send a real request with the current draft. | Missing required fields warn first; real call consumes quota. |
+| Import | Open **Import model access** to replace settings as a snapshot. | Draft only; save afterwards. |
+| Export | Download current draft as `.orion-model`. | Includes plain-text API key. |
+| Save | Write draft to the record. | Briefly "Saved", failure "Save failed"; does not change publish state. |
+
+## 2. Basic info tab
+
+| Field | Purpose | Notes |
+| --- | --- | --- |
+| Status and last updated | Read-only Draft / Published and update time. | — |
+| Description | Who uses this model access and for what. | Placeholder "Who uses this model access, and for what…". |
+| Tags / Version tag / Icon | Retrieval and identity metadata. | Free-text tags and version tag; icon picker. |
+
+## 3. Access settings tab
+
+The tab shows a filled count badge (e.g. `1/4`) until required fields are complete, tooltip "1 of 4 required fields filled"; required: **Provider**, **Model name**, **Base URL**, **API key**.
+
+### 3.1 Access information
+
+| Field | Purpose | Rules and hints |
+| --- | --- | --- |
+| Provider | Identifies the provider, e.g. official service or self-hosted. | Free text. |
+| Protocol style | **OpenAI-compatible**, **Anthropic / Claude**, **Google Gemini**, **Azure OpenAI**, or **Custom / internal gateway**. | Hint: internal gateways usually choose OpenAI-compatible. |
+| Base URL | Service base address, e.g. `https://api.example.com/v1`. | Hint: for OpenAI-compatible services stop at `/v1`, do not include `/chat/completions`. |
+| API key | Provider-issued key; masked by default with show toggle. | Hint: stored in plain text in this record's configuration. |
+
+### 3.2 Models
+
+Hint: "One access can hold multiple models. Processes reference them by model name, so names cannot repeat." Empty: "No models yet — add one below."
+
+| Control / field | Purpose | Rules and messages |
+| --- | --- | --- |
+| Add model | Add and expand a model row. | — |
+| Model name | Name processes use to reference the model; required and unique. | Empty shows "unnamed"; required "Enter a model name — process nodes reference models by name."; duplicate "Duplicate model name — process nodes reference models by name, so duplicates make 'which one' unanswerable." |
+| Display name (optional) | Human-readable name. | — |
+| Declared capabilities | Chat, Vision (image input), Tool calling, JSON mode. | Used for filtering in process orchestration; unchecked means "not declared", not unsupported. |
+| Max output tokens / Temperature / Reasoning effort / Context window | Sampling and capacity. | Reasoning effort: Not set / Off / Low / Medium / High / Max, higher thinks longer and slower; with reasoning on, temperature is ignored with a notice. Context window is tokens readable at once (e.g. `128000`) and is never sent in requests. |
+| Extra request body fields | JSON parameters added only for this model, e.g. `{"response_format": {"type": "json_object"}}`; **Format**. | Merged with access-level extra body fields. |
+| Delete model | Remove this model row. | Row action. |
+| Per-model note | These values belong only to this model and are saved with this access; other models keep their own. | — |
+
+### 3.3 Advanced settings
+
+Most can stay empty for standard protocols.
+
+| Field | Purpose | Rules |
+| --- | --- | --- |
+| Chat path | Override the default endpoint path. | Placeholder shows the path derived from the protocol; fill only when non-standard. |
+| API version | Shown only for protocols requiring `api-version` (e.g. Azure OpenAI), e.g. `2024-02-01`. | Hint: goes in the URL query string, not a header. |
+| Timeout (ms) | ORION task timeout aligns with it so process instances are not held too long. | — |
+| Extra request headers | Custom headers required by gateways/WAF as JSON object text (key: value). | **Format**; warning border for invalid JSON. |
+| Extra request body fields | JSON parameters merged into every request body. | Merged with per-model extra body; **Format**. |
+
+## 4. Test dialog
+
+**Test** first checks Base URL, API key, and model name; if missing it warns "Still missing these fields before sending a request" with the list and sends nothing. It never runs on page load and never changes configuration.
+
+| Area / control | Purpose | Notes |
+| --- | --- | --- |
+| Choose the model to test | Select which model receives the request when more than one is attached. | Hidden with one model; defaults to the first named model. |
+| System | Optional identity and rules, e.g. "You are an order assistant; answer only order questions." | Marked optional. |
+| User | Test question, e.g. "Introduce yourself in one sentence." | Blank uses the default prompt, which requests a JSON object when structured output is enabled. |
+| Start test / Test again | Send the request; after a result the button becomes **Test again**. | Busy state "Testing…". |
+| Close | Close the dialog and clear the result. | — |
+| Model answer | Shows the reply; JSON replies can switch **Format** and **Raw**. | Default formatted; empty reply shows "The provider returned a response, but the body is empty."; truncation notes reaching the output limit; provider-reported model shows "Model reported by the provider: …". |
+
+| Result / message | Condition | Meaning |
+| --- | --- | --- |
+| Call succeeded · HTTP status · ms | Success. | Review the answer. |
+| Call failed · HTTP status · ms | Provider error. | Error body is the provider's original wording, untranslated. |
+| Request timed out · ms | No response within timeout. | Check URL and network, or increase timeout in Advanced settings. |
+| The request never left the browser | Browser blocked it (often CORS) or network failure. | Most commonly the provider disallows cross-origin calls and a server proxy is needed — the config may be correct. |
+
+**Cost and side effects**: testing is a real call, consumes provider quota or incurs fees, and counts toward provider usage; it sends only System and User and never writes model config.
+
+## 5. Import and export
+
+**Import** opens **Import model access**: paste `.orion-model` content or **Choose file**, **Parse**, review, then **Import**.
+
+* Hint: "Paste the model access file exported from this page (`.orion-model`) here, or pick the file directly. Recognized by content, not by suffix."
+* Full replacement: provider, model name, URL, key, protocol, and appearance follow the file; entries missing from the file (e.g. a record exported without icon) are cleared in the draft; draft changes are submitted on **Save**.
+* Shows "Read name"; success "Model access configuration imported"; missing `orionModel` marker, invalid JSON, newer version, or no access fields report errors without overwriting the draft.
+* **Export** downloads the current draft including unsaved changes; the file contains the plain-text API key. Shared flow: [How to import or export component configuration](/en/howto/build/component-transfer/).
+
+## 6. Importing a model in agents and Document AI
+
+The Model tab (shared by agent and Document AI) has **Import model** opening **Import from model records**:
+
+| Element | Purpose | Notes |
+| --- | --- | --- |
+| Search | Filter by model name, record name, or provider. | Placeholder "Search model name, record name, or provider…". |
+| Candidates | Matching model records. | "No matching models."; with no records: "The AI Capability Center has no model records yet. Create one under Model first." |
+| Import / Close | Copy the chosen record settings into the current agent or Document AI model binding / close without changes. | Can tune parameters, capabilities, structured output, and transport afterwards; not linked to the record. |
+
+## Related tasks
+
+- [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)
+- [How to configure a model for an agent](/en/howto/build/agent-model/)
+- [How to configure the document extraction](/en/howto/build/idp-configure/)
+- [How to import or export component configuration](/en/howto/build/component-transfer/)

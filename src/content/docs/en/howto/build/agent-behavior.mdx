@@ -1,0 +1,35 @@
+---
+title: How to write agent persona and runtime limits
+description: Fill persona and instructions, and set the call process, reasoning rounds, and runtime limits.
+sidebar:
+  order: 51
+---
+
+After this guide the agent has a clear persona and boundaries, plus limits on how many rounds and how much one run may spend. Details: [Agent configuration interface reference — Behaviour tab](/en/reference/build/agent/#3-behaviour-tab).
+
+## Prerequisites
+
+* The agent detail page is open on **Behaviour**.
+
+## Steps
+
+1. Under **Persona & instructions**, fill the three parts:
+   * **Expertise**: one sentence on scope, e.g. "Validate whether a repair order can proceed based on material stock";
+   * **Instructions**: steps and hard constraints — what to do first and when not to continue, e.g. "First get the work order number; do not continue without it. Then check material requirements and actual stock for each operation…";
+   * **Tone and boundaries**: voice, values, and what not to do, e.g. "Keep a clear, professional, actionable tone; conclusions must be definite."
+2. Under **Runtime**, fill **Agent call process** only when you need a custom execution process (default is the built-in agent runtime); make sure the custom process is deployed on the target engine.
+3. Set **Max reasoning rounds** in rounds, or select a preset as a starting point: **Everyday business agent**, **Multi-skill agent**, or **Complex research agent**.
+4. Under **Runtime limits**, optionally fill **Max model calls**, **Max tool calls**, **Max total tokens**, and **Max duration** (seconds); leave empty for unlimited.
+5. Select **Save**.
+
+## Expected result
+
+* Max reasoning rounds limit loops (one round = one reasoning + one skill execution); at the limit no more skills are called and a person takes over.
+* Exceeding runtime limits stops later calls and returns an ERROR decision to the process; empty fields show "unlimited".
+* Rounds and runtime limits are different controls: one governs loop steps, the other total spend; all four default to unlimited and adding caps to a running agent changes behavior immediately.
+
+## Related reading
+
+* [Agent configuration interface reference — Behaviour tab](/en/reference/build/agent/#3-behaviour-tab)
+* [How to set agent access mode and chat permissions](/en/howto/build/agent-access/)
+* [How to configure a model for an agent](/en/howto/build/agent-model/)

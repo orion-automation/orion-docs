@@ -1,0 +1,33 @@
+---
+title: How to bind an agent in a process
+description: Bind an agent to a process Agent task or a Chat assistant to a manual task, and read wrapped skills.
+sidebar:
+  order: 55
+---
+
+An Agent task uses a Workflow Agent Task agent to make decisions as a process advances; a manual task can bind a Chat agent as an assistant. Fields and lists: [Agent configuration interface reference — Process agent binding](/en/reference/build/agent/#8-process-agent-binding).
+
+## Prerequisites
+
+* The agent is configured and **Published** (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* The target workspace's business app is open with a process open.
+
+## Steps
+
+1. In the **Add element** panel switch to **Enhancements** and drag an **Agent task** onto the canvas (or use the create agent task entry); it creates a call activity that runs the agent runtime.
+2. Select the node, find **Agent resource** in the **Called element** group of the properties panel, and choose a Capability Center agent.
+3. Review the read-only **Agent skills** area below the node to confirm which skills it will use; open any skill in a new tab from its row.
+4. To give a manual task an assistant, select that manual task and choose a **Chat** agent from **Agent resource** (only Chat agents are listed).
+5. Save the process and verify on a run.
+
+## Expected result
+
+* Selecting a record on an Agent task writes the agent reference and `agentKey`, and writes required inputs of wrapped skills as node input parameters (missing variables receive `Not available`); an unchanged node name follows the agent name and restores on unbind. Adjust skill input values as needed.
+* **Agent skills** lists wrapped skills; unbound shows "Undefined — this task has not bound an agent yet."; a missing record shows "Undefined — the bound agent no longer exists in the capability center."; no skills shows "This agent wraps no skill."; missing skill record shows "Skill record missing".
+* Binding a manual task stores only the reference, writes no input parameters and does not rename the node; the work UI reads config by reference. With no Chat agents, the dropdown says "No chat-enabled agent in the capability center yet."
+
+## Related reading
+
+* [Agent configuration interface reference — Process agent binding](/en/reference/build/agent/#8-process-agent-binding)
+* [How to set agent access mode and chat permissions](/en/howto/build/agent-access/)
+* [How to add and manage skills for an agent](/en/howto/build/agent-skills/)

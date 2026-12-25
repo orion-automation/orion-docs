@@ -1,0 +1,35 @@
+---
+title: How to connect a model service and verify it with a test
+description: Configure a model access record, send a real test request, and save it for reuse.
+sidebar:
+  order: 60
+---
+
+After this guide you have a model access record ready to be imported by agents and Document AI, verified by a real request. Fields and result states: [Model access interface reference](/en/reference/build/model/).
+
+## Prerequisites
+
+* A **Model** record exists and its detail page is open (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* You have the provider's URL, model name, and API key, and test calls are allowed (they consume quota or incur fees).
+
+## Steps
+
+1. On **Access settings**, fill **Provider**, **Protocol style**, **Base URL**, and **API key**; internal gateways usually choose OpenAI-compatible, and compatible URLs stop at `/v1`.
+2. Under **Models**, select **Add model**, expand the row, and fill **Model name** (required and unique in the access) and optional **Display name**.
+3. Check **Declared capabilities** (Chat, Vision, Tool calling, JSON mode), and set **Max output tokens**, **Temperature**, **Reasoning effort**, **Context window**, and extra body fields as needed; repeat per model.
+4. Under **Advanced settings**, fill **Chat path** only for non-standard paths; fill **API version** for protocols such as Azure OpenAI; adjust **Timeout (ms)**, **Extra request headers**, and **Extra request body fields** as needed.
+5. On **Basic info**, fill **Description**, **Tags**, **Version tag**, and choose an **Icon**; use **Languages** for translations.
+6. Select **Test**: pick the model, optionally fill **System** and **User** (blank uses defaults), and select **Start test**.
+7. Adjust from the result, select **Save**, then publish in the Capability Center list.
+
+## Expected result
+
+* A filled count badge (e.g. `1/4`) shows until Provider, Model name, Base URL, and API key are complete; duplicate or missing model names show messages that must be fixed.
+* Success shows "Call succeeded · HTTP status · ms" and **Model answer**; failure shows the provider's original error; timeout suggests checking URL or increasing timeout; a request that never left the browser may be CORS, not a wrong config. See [Model access interface reference — Test dialog](/en/reference/build/model/#4-test-dialog).
+* Saving shows "Saved" briefly; agents or Document AI can then select **Import model** on their Model tab (see [How to configure a model for an agent](/en/howto/build/agent-model/)).
+
+## Related reading
+
+* [Model access interface reference](/en/reference/build/model/)
+* [About model access](/en/bestpractices/aboutmodel/)
+* [How to configure a model for an agent](/en/howto/build/agent-model/)

@@ -1,0 +1,40 @@
+---
+title: How to connect a cloud engine
+description: Add a runtime engine in My Engines, enter its stage, URL, and optional Basic auth, pass the test, and save.
+sidebar:
+  order: 80
+---
+
+After this task, the My Engines list contains an engine that has passed connection verification, and deploy dialogs and run engine selectors can use it. For every field, sort order, and message, see [My Engines interface reference](/en/reference/engines/engines/).
+
+## Prerequisites
+
+* You are signed in to ORION and can open **Build › My Engines**.
+* You know the engine service's root URL (the UI hint says without `/engine-rest`) and, when needed, its Basic user name and password.
+* This browser can reach the engine address. The connection test calls the engine directly from the browser, so the network must be reachable and the current site must be allowed by CORS.
+* You know whether this engine should be the preferred deploy target. When it is the only engine in the list, it becomes the default automatically.
+
+## Steps
+
+1. Open **My Engines** from the left navigation and select **Add engine** on the right of the header.
+2. Enter a **Name** that you can recognize at a glance in the list and deploy dropdown, for example `Production main engine`.
+3. Choose the engine's **Stage**: **Dev**, **Test**, **QA**, or **Prod** (default Dev). Stage controls list grouping and order only; it does not restrict deployment permissions.
+4. In **Engine URL**, enter the engine service's root address without `/engine-rest`. For HTTPS, enter only the host and path because the fixed `https://` prefix is already shown on the left. For a plain HTTP engine, enter the full address starting with `http://`.
+5. If the list already has other engines and deployment should prefer this one, check **Default engine**. When the list is empty, the box is already checked and cannot be cleared.
+6. If the engine uses Basic authentication, fill in both **User name** and **Password**; otherwise leave both empty. Filling only one is rejected on save.
+7. Select **Test connection** and wait for the button to return and for the result on its right. Continue after the green `Connected — the address and credentials are valid.`; if a red failure message appears, check the address, credentials, or network first. After changing the address or credentials, select **Test connection** again.
+8. Select **Save**.
+
+## Expected result
+
+* A passed test shows `Connected — the address and credentials are valid.` on the right of the button. Selecting Save without a passed test is blocked with `Pass a connection test before saving.`
+* On success the dialog closes and the new engine appears in the list with its Name, Stage, full Engine URL, Auth user name (`—` when there is no auth), and Note. A default engine has a **Default** badge beside its name. It sorts to the front of its stage group by most recent modification.
+* Process and decision deploy dialogs and the business app run engine selector can now choose this engine. Deploy dialogs also show its address and authentication user name read-only before deploying.
+* Name, stage, URL, note, and default flag sync with your account; the user name and password stay only in this browser and must be re-entered on another device. If an amber line appears after saving, `The engine was saved, but the user name / password could not be stored in this browser, so you will need to re-enter them next time.`, the engine was added but local credentials were not stored; enter them again next time the engine is edited.
+
+## Related reading
+
+* [My Engines interface reference](/en/reference/engines/engines/): every field, test result, and error message.
+* [About My Engines](/en/bestpractices/aboutengines/): default engine, credential boundary, and design trade-offs.
+* [How to change an existing engine](/en/howto/build/engine-edit/): rotate a password, change the URL, or switch the default.
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/): deploy processes or decisions with the new engine.

@@ -1,0 +1,142 @@
+---
+title: Connector interface reference
+description: "Reference for the connector detail page: header, URL, tabs, test and import dialogs, and process panel."
+sidebar:
+  order: 11
+---
+
+This reference lists controls, fields, options, states, and messages in the connector detail page and process properties panel. For purpose and trade-offs see [About connectors](/en/bestpractices/aboutconnector/); for task routes see [Related tasks](#related-tasks).
+
+## 1. Page structure
+
+| Area | Content |
+| --- | --- |
+| Header | Name, version tag, tags, **Languages**, **Test**, **Import**, **Export**, **Save**. |
+| Request row | **Method** dropdown, **Endpoint URL**, live request summary. |
+| Tabs | **Basic info**, **Params**, **Body**, **Response**. |
+
+## 2. Header actions
+
+| Control | Purpose | Conditions and feedback |
+| --- | --- | --- |
+| Languages | Open "Name, description and tags languages" for Chinese / English / Japanese, with **AI translate** and **Clear this language**. | Saving in the dialog writes to the record; see [How to maintain component languages](/en/howto/build/component-i18n/). |
+| Test | Open the test dialog to send one real request using the current draft. | Real external call that may modify data; see [Test dialog](#9-test-dialog). |
+| Import | Open the import dialog to generate or replace configuration from a source. | Changes the draft only; does not save or publish. |
+| Export | Download the current draft (including unsaved changes) as `.orion-connector`. | — |
+| Save | Write the draft to the record. | Briefly shows "Saved"; failures show "Save failed" with a reason. Publishing state is unchanged; publish in the Capability Center list. |
+
+## 3. Method and endpoint URL row
+
+| Control | Purpose | Rules and feedback |
+| --- | --- | --- |
+| Method | Choose GET, POST, PUT, PATCH, or DELETE. | GET has no body editing; its Body tab only shows an explanation. |
+| Endpoint URL | Full URL or relative path, e.g. `https://api.example.com/v1/orders/${orderId}`. | `${name}` automatically creates a path parameter row in Params; a relative URL needs a process variable named `baseUrl` at runtime. |
+| Request summary | Method badge + compiled URL with query parameters appended. | Updates as query parameters change; shows "No endpoint URL yet" when empty. |
+
+## 4. Basic info tab
+
+| Field / control | Purpose | Rules |
+| --- | --- | --- |
+| Status and last updated | Read-only Draft / Published and last update time. | — |
+| Description | What the connector does, where data comes from, known limits; AI also uses it to understand purpose. | Edited in the default language; other languages via Languages. |
+| Tags | Filtering and search in the list; Enter or comma confirms, close button removes. | Optional. |
+| Version tag | Free text such as `rev-2024.09` or "pilot". | Not an auto-incrementing version. |
+| Icon | Pick an icon and color from built-in or brand icons. | Shown in the list and on service tasks referencing it after saving. |
+
+## 5. Params tab
+
+Three tables: **Query parameter template**, **Path parameters**, **Request header template**. Columns: **Name**, **Value** (with source icon), **Required**, **Description**, **Actions**. There is no separate Source column. A blank row stays at the bottom and is not saved.
+
+| Source | Meaning | How to fill |
+| --- | --- | --- |
+| Constant | Sent literally. | Default source, e.g. `application/json`. |
+| Variable | Uses a process variable value at runtime. | Variable name only, no `${}`. |
+| Expression | Evaluated at runtime. | Expression text, e.g. `order.amount > 100`. |
+
+| Area | Rules |
+| --- | --- |
+| Query parameters | Appended into the compiled URL in the request summary. |
+| Path parameters | Generated from `${name}` in the endpoint URL; read-only rows, removable per row. A row with no matching `${name}` shows "Path parameters are not anchored in the endpoint URL and cannot be saved", naming the parameters and offering one-click fixes: put into URL or remove from table. Saving is blocked and switches to Params until fixed. |
+| Request headers | Suggestions for header names and constant values (e.g. `Content-Type`, `Authorization`, `application/json`); for a JSON body add `Content-Type: application/json` or the server usually returns 415. |
+
+## 6. Body tab
+
+| Control | Purpose | Rules |
+| --- | --- | --- |
+| Request body template | Write the full JSON body; **Format JSON** tidies it. | Use this for exact number, boolean, or nested types. A warning mark appears beside the title when it is not valid JSON. |
+| Request body fields | Field table with **Name**, **Value** (Constant / Variable / Expression), **Required**, **Description**. | Merged into a JSON object; all field values are written as strings. |
+| Generate fields from body | Reads the body template JSON and creates field rows. | Speeds up drafting from a real JSON sample. |
+
+## 7. Response tab
+
+| Field / control | Purpose | Rules |
+| --- | --- | --- |
+| Store status code in variable | Process variable (e.g. `orderStatus`) receiving the actual status code. | Empty means not written back. |
+| Store response in variable | Process variable (e.g. `orderDetail`) receiving the full body. | Empty means not written back; works even with no field mapping. |
+| Response sample | Paste a real response JSON; **Format JSON** tidies it. | Used as reference; can generate the field table. |
+| Response body fields | Rows: **Response field** (path, e.g. `data.orderId`), **Type** (string / number / integer / boolean / object / array), **Process variable**, **Required**, **Description**, **Actions**. | No Source column — values are read only from the response. **Generate fields from response** builds rows from the sample. |
+| Write-back relationship | Status code, full body, and each response field go to separate variables. | Independent; unmapped response content is not written. |
+
+## 8. Save, unsaved protection, and publish
+
+| State / message | Condition | Behavior |
+| --- | --- | --- |
+| Unsaved changes | Draft differs from saved content. | Dot next to the name; leaving asks "You have unsaved changes. Leave anyway?"; browser warns on refresh or close. |
+| Saved / Save failed | After selecting Save. | Shows "Saved" briefly; failure shows "Save failed" and the reason at the top. |
+| Unanchored path parameters | A path parameter row has no `${name}` in the URL. | Blocks save, switches to Params, shows fixes. |
+| Uninitialized config | No readable configuration in the record. | Message "This connector has no configuration yet" with **Import** to generate one. |
+| Publish state | Save never changes it. | Publish from the Capability Center list; only published connectors can be used normally by business apps. |
+
+## 9. Test dialog
+
+Opened with **Test**; uses the current draft (including unsaved changes). Test values apply only to this send, are not written to the configuration, and do not change save or publish state.
+
+| Area / control | Purpose | Notes |
+| --- | --- | --- |
+| Request preview | Always shows the method and compiled URL to be sent. | Check before sending, especially POST / PUT / PATCH / DELETE. |
+| Params / Headers / Body tabs | Enter a **Sample value** for every variable; columns are **Variable**, **Location**, **Sample value**. | Fill `${baseUrl}` with the service host, e.g. `https://api.example.com`; a dot on a tab means unfilled variables remain. |
+| Body editing | Adjust the body for this test; default is compiled from configuration. | Edited shows "Edited for this run" and **Reset to generated**; GET etc. only explain no body. |
+| Send / Resend | Sends a real request; label becomes **Resend** after a result. | With missing values it shows "Still missing: …" and Send is unavailable. |
+| Response area | **Body** and **Headers** tabs; JSON body can switch **Raw** and **Format**. | Long bodies are truncated with a notice. |
+| Copy as cURL | Copies a cURL command reproducing this request. | Use in a terminal or the browser network panel when CORS hides the response. |
+
+| Result / message | Condition | Meaning |
+| --- | --- | --- |
+| Call succeeded · status · time | 2xx response. | Request handled successfully. |
+| Server returned status · time | Non-2xx response, e.g. 401 Unauthorized. | Check the response body and authentication. |
+| Response blocked by browser / could not reach host | Cross-origin target without CORS headers, or network failure. | The page cannot read the status; this does not mean the configuration is wrong. Verify with cURL. |
+| Timeout notice | No response within 15 seconds. | Check URL, network, or server response time. |
+
+## 10. Import and export
+
+**Import** opens the import dialog with source tabs:
+
+| Source | Usage | Behavior |
+| --- | --- | --- |
+| OpenAPI | Paste OpenAPI 3.x / Swagger 2.0 JSON, select **Parse**, pick an operation, then **Import**. | Incremental: fills method, URL, params, body, and response fields; unresolved fields keep current values. |
+| cURL | Paste a cURL command (Copy as cURL from browser dev tools or Postman), parse, and import. | Incrementally fills method, URL, headers, query parameters, and body. |
+| JSON sample | Paste real JSON; choose **As request body fields** or **As response body fields**. | Writes rows directly into the matching field table; incremental. |
+| ORION connector file | Choose or paste an `.orion-connector` export (a `.json` extension also works). | Full snapshot: replaces all interface configuration fields. |
+| AI Capability Center | Pick an existing connector from the Capability Center Connector group. | Full snapshot: replaces all interface configuration fields; no file export needed first. |
+
+After import the top of the page lists filled items, e.g. "Method and URL filled", "Parameters split into header / query / path templates", "Request body field mapping generated". Failures explain empty content, invalid JSON, not a cURL command, or not an ORION connector export. **Export** downloads the current draft as `.orion-connector`. Shared flow: [How to import or export component configuration](/en/howto/build/component-transfer/).
+
+## 11. Process properties panel and canvas entries
+
+| Entry | Purpose | Notes |
+| --- | --- | --- |
+| Quick set | Select a connector from **Quick set** in the **General** group of a service task's properties panel. | Has **This app** and **Capability Center** tabs when both have content; otherwise shows one list directly. Selection writes the connector's complete implementation (URL, params, headers, body, response write-back). |
+| Add element · Connectors tab | After importing the connector as an app resource, select it in the **Connectors** tab of the canvas **Add element** panel. | Drops a service task already bound to the connector; task name defaults to the connector name. |
+| Connector inputs / outputs | Show request parameters and output mappings written to the service task. | Visible and adjustable in the properties panel. |
+| Icon and task name | The service task adopts the connector icon after binding. | — |
+| Canvas AI-assisted configuration | Ask the canvas AI assistant to list available connectors and bind one to the selected service task. | Performs the same write operation. |
+
+When opened from a business app, the editor is the same; an in-app connector has no **Tags** or **Version tag**, while description and icon remain in **Basic info**.
+
+## Related tasks
+
+- [How to integrate a REST endpoint](/en/howto/build/connector-request/)
+- [How to write response fields back to process variables](/en/howto/build/connector-response/)
+- [How to test a connector request](/en/howto/build/connector-test/)
+- [How to reference a connector in a process](/en/howto/build/connector-use/)
+- [How to import or export component configuration](/en/howto/build/component-transfer/)

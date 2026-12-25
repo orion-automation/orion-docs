@@ -1,0 +1,318 @@
+---
+title: Service Blueprint detail design and links reference
+description: "Service Blueprint detail design: activity attributes, evidence, outcome metrics and sources, systems, versions, links."
+sidebar:
+  order: 4
+---
+
+This page covers the Service Blueprint Detailed design drawer, activity attributes, evidence and phase facts, outcome metrics and data sources, the systems and resources panel, Blueprint properties and journey sync, version history and version comparison, and process links, new process creation, and design file confirmation. Canvas, views, lanes, and Report mode are covered in [Service Blueprint interface reference](/en/reference/lab/service-blueprint/); shared dialogs and save status in [ORI Experience Lab interface reference](/en/reference/lab/lab/); the tool's role in [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/).
+
+## 1. Detailed design drawer
+
+Opened by double-clicking an activity block, the floating toolbar `Properties`, the `Detailed design` button or double-click on a metric card, an evidence entry, a system resource entry, or a phase information entry. The drawer floats on the right side of the canvas, with its title changing per object:
+
+| Object | Title (edit mode) | Subtitle |
+| --- | --- | --- |
+| Activity block | `Block details` (`Activity details` in Report mode) | `{stage name} · {lane name}`; shows placeholder `Phase name` when the stage is unnamed. |
+| Outcome metric card | `Metric details` | Owning stage name. |
+| Physical evidence | `Physical evidence` | Owning stage name. |
+| Systems & resources entry | `Systems & resources` | Owning stage name. |
+| Phase performance metric / cycle time / policy & regulation | Show `Performance metric`, `Cycle time`, `Policy & regulation` respectively | Owning stage name. |
+
+The top of the drawer has a width drag handle (tooltip `Drag to resize`) and a close button (`Close`). In edit mode fields save immediately; in Report mode and read-only states the panel becomes a read-only summary with no inputs, add/delete buttons, or empty fields.
+
+## 2. Activity block detailed design
+
+### 2.1 Content
+
+The `Content` section contains a multi-line input for the activity text, placeholder `One entry`; it is the same content as the body on the block.
+
+### 2.2 Activity attributes
+
+| Field | Type and placeholder | Description |
+| --- | --- | --- |
+| Activity type | Dropdown: Human action, System action, AI action, External service, Customer interaction; default Human action | Determines whether the type badge shows on the block and how readers understand who performs the step. |
+| Notes | Multi-line text, placeholder `Preconditions, scope, boundaries` | A one-sentence supplementary note; corresponds to “Description” in version comparison. |
+| Organization | Multi-select reference from the blueprint-level organization dictionary | Pick an existing organization in the picker or type a new name to create and link one; unlinking does not affect the dictionary entry itself. |
+| Systems | Multi-select reference from the blueprint-level IT systems dictionary | Options are marked as app or connector; a new name can be typed to create and link a system. |
+| Business services | Multi-select reference from the business services dictionary | Represents the external-facing capability this cell delivers; new items can be created and linked. |
+| Roles | Multi-select reference from the roles dictionary | Roles carry a side marker (Internal, Customer, Partner), and the side pill can be switched; new roles can be created and linked. |
+| Business objects | Multi-select reference from the business objects dictionary, placeholder `Order, customer record, contract…` | Records business objects this cell reads or writes; new items can be created and linked. |
+| Inputs | Multi-line text | Input information this cell needs. |
+| Outputs | Multi-line text | Output results this cell produces. |
+
+Shared behavior for the multi-select fields above: selected items show as pills and can be unlinked; deleting an entry from the dictionary also removes all activity references to it. Creating a new dictionary entry writes it to the blueprint-level dictionary for other activities to select.
+
+### 2.3 Linked journey steps
+
+Shown only when the blueprint is linked to a journey map and carries a journey snapshot:
+
+| Control | Description |
+| --- | --- |
+| Journey steps multi-select | Options are grouped by journey stage and show the step name and owning stage; one activity can link multiple journey steps, and one journey step can map to multiple service activities. |
+| Locate in journey | Shown only when at least one still-existing step is linked; switches to the Journey Map tool, opens the corresponding journey map, and locates the first valid linked step. |
+| Hint | `One journey step can map to several service activities`. |
+| Missing step hint | When a linked step no longer exists in the journey, amber text shows `Journey step was deleted`. |
+
+### 2.4 KPI / SLA
+
+Multiple KPI / SLA entries can be maintained, each row with three inputs: metric name (placeholder `Metric`), target (placeholder `Target`), and unit (placeholder `Unit`), with a delete button at the end of the row (`Remove`). The `Add` button to the right of the heading adds a row; when there are no entries it shows `Nothing recorded yet`.
+
+### 2.5 Service problems
+
+Multiple service problems can be maintained, each with: Problem (placeholder `Problem`), Severity dropdown (High, Medium, Low; placeholder `Medium`), Impact (placeholder `Impact`), Frequency (placeholder `Frequency`), and a delete button (`Remove`). The `Add` button to the right of the heading adds one; when there are no entries it shows `Nothing recorded yet`.
+
+### 2.6 Opportunities
+
+Multiple opportunities can be maintained, each with: Opportunity (placeholder `Opportunity`), Expected benefit (placeholder `Expected benefit`), and a delete button (`Remove`). The `Add` button to the right of the heading adds one; when there are no entries it shows `Nothing recorded yet`.
+
+### 2.7 Tags
+
+| Control | Description |
+| --- | --- |
+| Tag input | Placeholder `Type, then press Enter`, confirmed with Enter; when the input is empty, `Frequent` suggested tags are shown and can be selected directly. |
+| Frequent suggestions | Automated, Bottleneck, Data, Manual, System, Third-party, Touchpoint, Unresolved. |
+| Added tags | Each tag has a color dot before it; pressing the dot area opens a palette and a `No colour` option (`Set colour`); a remove button sits at the end of the tag (`Remove tag`). Tag colors are shared across the whole blueprint by tag name: the same tag has the same color on every block. |
+| Overflow display | At most three tags show at the bottom of the block, the rest collapse into `+n`, with tooltip `{n} more tags — open the details to see them all`. |
+
+### 2.8 Owner and notes
+
+| Field | Description and placeholder |
+| --- | --- |
+| Owner | Single-line text, placeholder `Who owns this: team / role / system`; corresponds to “Owner” in version comparison. |
+| Notes | Multi-line text, placeholder `What the map cannot hold but the author must remember: preconditions, open questions, how it is measured…`. |
+
+### 2.9 Linked processes
+
+The `Linked processes` section in the drawer embeds the same panel as the process flyout on the block, see [6. Process links](#6-process-links).
+
+## 3. Physical evidence
+
+Evidence belongs to a stage, is maintained item by item as a list, and does not participate in activity links.
+
+| Field / control | Description and placeholder |
+| --- | --- |
+| Evidence | Single-line text, placeholder `Confirmation email, e-contract, delivery status…`. |
+| Kind | Dropdown: Document, Link, Message, Physical item, Screen. |
+| URL | Single-line text, placeholder `https://…`. |
+| Attachment | `Choose file` button; when an attachment exists, shows the file name, a `Replace file` button, and a remove button (`Remove attachment`). The attachment limit is 2 MB; exceeding it shows the red message `Attachment must be 2 MB or smaller`. |
+| Preview | When a URL or attachment exists, a preview area shows: image sources show a thumbnail, and a `Preview / open` link is always provided to open in a new window or download. |
+| Touchpoint | Single-line text, placeholder `Which channel delivers it`. |
+| Producing system | Select one from the blueprint-level IT systems dictionary (app or connector), and it can be unlinked. |
+| Notes | Multi-line text. |
+
+Each evidence item in the canvas evidence row is a single-line input: an empty row shows `No physical evidence yet`, the bottom-right plus is `Add evidence`, existing items show a delete button on hover (`Remove this evidence`), and an item opens this drawer when pressed.
+
+## 4. Phase information and outcome metrics
+
+### 4.1 Performance metrics, cycle time, and Policy & regulation
+
+All three information entry types share one structure, entered from the matching canvas row, empty-state prompt, or plus button: Performance metrics (plus tooltip `Add a metric`, empty `No metrics yet`), Cycle time (`Add a cycle time`, empty `No cycle time yet`), Policy & regulation (`Add a policy`, empty `No policies yet`).
+
+| Element | Description and placeholder |
+| --- | --- |
+| Section hint | Performance metric `Process measures for this phase, one per line`; Cycle time `How long this phase takes from start to finish`; Policy & regulation `Rules, laws or internal policies this phase must follow`. |
+| Entry text | One input per entry; placeholders: Performance metric `e.g. conversion 32%`, Cycle time `e.g. 5–25 minutes`, Policy & regulation `e.g. Procurement policy, clause 12`. |
+| Move up / move down / delete | Each entry has Move up (`Move up`), Move down (`Move down`), and delete (`Delete this line`) icon buttons on the right. |
+| Owner | Input, placeholder `Who maintains it (role / team)`. |
+| Refresh rate | Dropdown: Not set, Live, Daily, Weekly, Monthly, Manual. |
+| Source | Input, placeholder `Where it comes from (system / report / file)`. |
+| Add | `Add` button to the right of the heading (tooltip follows type: `Add a metric` / `Add a cycle time` / `Add a policy`). |
+
+Entry text can be edited directly in the canvas row; entries with any maintenance detail (owner, refresh rate, or source) show a summary line below the text, hovering reveals the full summary, and the summary opens the drawer when pressed.
+
+### 4.2 Outcome metric fields
+
+Outcome metrics can be edited directly on the card in the bottom row or in the `Metric details` drawer.
+
+| Field | Type and placeholder | Description |
+| --- | --- | --- |
+| Metric name | Single-line text, required (red asterisk), placeholder `Metric` | Metric name; also shown directly as an input in the card title. |
+| Current and target | Current value input (placeholder `Now`), unit input (placeholder `Unit`), target value input (placeholder `Target`) | The card offers the same three inputs; current and target values can both be text, and progress is calculated only when both can be read as numbers. |
+| Direction | Dropdown: `Higher is better (target above current)` / `Lower is better (target below current)` | Hint `Sets how the bar reads: progress means moving toward the target, not growing.`; the direction button on the card switches quickly. |
+| Owner | Single-line text, placeholder `Who owns this: team / role / system` | Owner of the outcome metric. |
+| Notes | Multi-line text, placeholder same as activity Notes | Supplementary information such as metric definition. |
+
+Outcome metric cards on the canvas show: name, current value, unit, direction symbol (↗ / ↘), progress bar (green when on target, amber above 60%, red below 60%), and target value; hover shows `Detailed design` and a delete button (`Remove metric`); an empty stage shows `No outcomes yet`, and the bottom-right plus is `Add metric`. Report mode hides empty cards.
+
+### 4.3 Data source
+
+The `Data source` section first selects a source type; the four options run from lower to higher credibility:
+
+| Source | Option name | Hint text | Displayed fields |
+| --- | --- | --- | --- |
+| Manual | `Manual` | `Type the value and target on the card; switching the source turns this into a live reading.` | No extra fields; values are entered directly on the card or in Current and target. |
+| API | `API` | `Read from a fixed URL; auth tokens are injected by the gateway, never stored on the board.` | Endpoint, Authentication, Refresh rate, Field mapping, Window from and to, Test fetch and Response. |
+| BI board | `BI board` | `Only the report address is registered — the number still refreshes inside the BI tool.` | `BI hyperlink` address, `Open the board` button, and hint. |
+| Process mining | `Process mining` | `Computes cases, automation, duration and blockers straight from the event log.` | Process key, Reading, availability hint, Test fetch and Response. |
+
+**API source fields**:
+
+| Field | Description and placeholder |
+| --- | --- |
+| Endpoint | Required (red asterisk), placeholder `https://api.example.com/metrics/otd`; hint `Must start with http:// or https:// and return JSON or a plain number.`; when invalid shows `The address must start with http:// or https:// and include a host`. |
+| Authentication | Dropdown: `No auth`, `Bearer token (injected by the gateway)`, `API key (injected by the gateway)`. The token itself is never stored on the canvas. |
+| Refresh rate | Dropdown: `Manual only`, `Every 15 min`, `Hourly`, `Daily`; automatic refresh runs in the background, and opening the canvas also fetches with the current setting. |
+| Field mapping | Collapsed by default; expanded, shows `Dot paths such as data.metrics.otd; leave empty when the body itself is the number.` and contains Value path (placeholder `data.value`), Target path (`data.target`), Unit path (`data.unit`), From path (`window.from`), and To path (`window.to`). An empty Value path means the whole response body is the number; empty target, unit, from, and to paths keep the values already on the card. A path with spaces or special characters shows `No spaces or special characters; use dot paths like a.b.0.c`. |
+| Window from / Window to | Two text inputs, placeholders `e.g. 2024-01-01`, `e.g. 2024-10-10`; used for the display time range of the data, overridden by the returned value when the API returns from/to paths. |
+| Test fetch | Button; while fetching shows `Fetching…`. Below shows `Last synced: {time}` (relative time) or `never`; failure reasons appear in amber next to the sync time. |
+| Response | Result area titled `Response`: on success shows `HTTP {status}, value updated` and the raw returned value; on failure shows the error message and also the raw response body when present. |
+
+**BI board fields**: `BI hyperlink` (single-line text, placeholder for the sample board address), `Open the board` button (disabled when the address is empty; opens the link in a new window), and the same `The address must start with http:// or https:// and include a host` message for invalid addresses. Hint `Third-party boards are not embedded: their session and CSP are out of our control, so an embed usually shows a login page.` BI only registers the link and does not read values automatically.
+
+**Process mining fields**:
+
+| Field | Description and placeholder |
+| --- | --- |
+| Process | Input, placeholder `Process key, e.g. order-to-cash`; fill in the process identifier in the engine. |
+| Reading | Dropdown with five fixed readings: Cases (count, higher is better), Automation (%, higher is better), Avg. duration (minutes, lower is better), Blockers (count, lower is better), Completion (%, higher is better). Hint `These five readings have fixed definitions; unit and direction follow automatically.` |
+| Availability hint | When the current deployment is not connected to a process-mining service, shows `This deployment has no process-mining service yet; once wired up, readings can be imported here.`; the configuration can still be saved, but readings cannot be fetched. |
+| Test fetch and Response | Same as the API source, plus `Fetching…`, `Last synced: {time}` / `never`, and the `Response` area. |
+
+## 5. Systems & resources
+
+### 5.1 Resource entry fields on the canvas
+
+After adding an entry in the `Systems & resources` row on the canvas (`Supporting systems` row in the End-to-end process view), an entry opens the Detailed design drawer when pressed, where these can be maintained:
+
+| Field | Description and placeholder |
+| --- | --- |
+| Name | Single-line text, placeholder `e.g. CRM, master data platform, SMS gateway`. |
+| Icon and colour | Icon picker and color; without an icon, the default glyph for the resource type is shown; resources with the same name share one appearance, and changes sync to all entries with the same name across the blueprint. |
+| Resource type | Dropdown: Application, External service, Data, Infrastructure, Other. |
+| Linked system | Optional, select from the blueprint-level IT systems dictionary (app or connector). |
+| Notes | Multi-line text, placeholder `Version, purpose, boundary: why this line sits in this phase`. |
+
+### 5.2 Systems and resources dictionary panel
+
+`Systems & resources` on the toolbar opens a dialog titled `Systems`, with hint `Every system in this blueprint is maintained here. Renaming, re-iconing or changing the type and notes applies to that system in every phase.` The panel merges resource entries across the blueprint by name (case-insensitive):
+
+| Control | Description |
+| --- | --- |
+| Resource row | Left: icon and color button (`Icon and colour`, pressing expands the icon and color picker), name input (submitting a change renames the whole group), resource type dropdown, and delete button (`Delete this line`); below: notes input and a `Used in: {phases}` summary. |
+| Delete | Removes the resource entries with that name from all stages. |
+| Empty state | `No systems yet. On the canvas, add one from the ＋ in a phase row.` |
+| Done | `Done` at the bottom closes the dialog; the top-right close button does the same. |
+
+Resources are still added from the `Systems & resources` row on the canvas (via the plus button or empty-state prompt); the dictionary panel only maintains systems that already appear.
+
+## 6. Process links
+
+Activity blocks bind BPMN process definitions in the engine through the process flyout or the `Linked processes` section of Detailed design. One activity can bind multiple processes, and one process can be referenced by multiple activities and multiple blueprints.
+
+### 6.1 Panel structure
+
+| Element | Description |
+| --- | --- |
+| Empty-state title | When nothing is bound, the tab area shows the small heading `Linked processes`. |
+| Tabs | One tab per binding, showing the process name (key when unnamed); the current tab is highlighted. |
+| Add tab | Plus button (`Link a process`), which expands the search area; while searching (search open) this button is hidden. |
+| Close | When opened from the flyout on an activity block, shows a close button (`Close`); from the drawer, uses the drawer's own close button. |
+| Search input | Placeholder `Type a process name, then Enter`; typing triggers search after a short pause, and pressing Enter searches immediately. |
+| Search states | Loading `Loading…`; failure `Query failed: {error}`; no results `No matching process definition`. |
+| Search results | Each item shows the process name or key and `{key} · v{version}`, with a `Suspended` badge when suspended; selecting binds it and switches to the new tab. If the same key is already bound, switches to the existing tab without adding a duplicate. |
+| New process entry | A fixed item at the bottom of the search result list: `Create a process for this activity`, subtitle `Start a blank process and link it here`. |
+| Process diagram preview | The preview area shows an enhanced read-only process diagram; loading shows `Loading…`; when not deployed to the engine or the definition is not found in the engine, shows `Not deployed to the engine yet. You can edit it in the Designer.`; when parsing fails shows `The diagram cannot be drawn right now — open it in the Run Center`; the preview or `Enlarge` opens the enlarged dialog. |
+| Name and version | Below the preview: process name (key when empty), `Suspended` badge (if suspended on the engine side), key, `v{version}`, and version label (if any). |
+| More actions | Vertical three-dot button (`More actions`) with a menu containing `Open in Designer` (hover hint `The BPMN file this process maps to in Design`) and `Go to Run Center`; the enlarged dialog also offers `Go to Run Center`. |
+| Change design file | Once a design file has been confirmed, a folder icon button appears on the name row (`Change design file`) to choose the corresponding file again. |
+| Unbind | Broken-link icon button on the right of the name row (`Unbind this process`) removes the binding from the current activity; does not affect the process definition in the engine. |
+| Relation type | Three side-by-side buttons: `Decomposes`, `Implements`, `Supports`; `Implements` is highlighted by default; cannot be switched in Report mode. |
+| Also used in | When the same process is also bound in other blueprints, shows `Also used in` and blueprint name buttons; selecting one opens that blueprint. |
+
+### 6.2 Instance trend over the last 14 days
+
+Below the preview, a line chart `Instance trend (last 14 days)` splits the last 14 days into 10 time buckets by start time and counts newly started process instances. With data, the right side shows `{count} total`, and hovering a bucket shows `{range}: {count} instances`; with no data shows `No instances in the last 14 days`; on read failure shows `Instance trend is unavailable right now`; while loading shows placeholder bars.
+
+### 6.3 Enlarged view
+
+Pressing the process diagram preview or `Enlarge` opens the enlarged dialog: it shows the full read-only diagram and supports `Fit to window`, `Go to Run Center`, and close (`Close`); if preview parsing fails, it also shows `The diagram cannot be drawn right now — open it in the Run Center`.
+
+### 6.4 Design file confirmation
+
+Process bindings come from process definitions in the engine, while the Designer opens BPMN files in a workspace or project. The first time `Open in Designer` is chosen and no design file has been confirmed, the `Choose the design file for this process` dialog opens:
+
+| Element | Description |
+| --- | --- |
+| Title and hint | `Choose the design file for this process`; hint `The blueprint links a process definition in the engine; the Designer opens a BPMN file in a project. Pick it once and it opens directly after that.` |
+| Search | Input placeholder `Filter by file or project name`, filters the list by file name or project name. |
+| List states | Loading `Loading…`; load failure `Could not load the file list. Try again later.`; no matches `No matching BPMN file in the workspaces`; when locating fails, shows below the list `Could not locate the app this file belongs to. Open it once from Design → Workspace to confirm.` |
+| File items | Show the file name and owning project; if the confirmed file contains this process, shows the marker `This file contains the process`. After selecting an item, the bottom shows the selected file name (`No file selected` when none). |
+| Buttons | `Cancel` closes the dialog; `Open` is disabled when no file is selected, and confirming saves the design file link and opens the Designer in a new tab. |
+
+After confirmation, choosing `Open in Designer` from the same binding opens the confirmed design file directly; use `Change design file` to pick another.
+
+### 6.5 New process
+
+Selecting `Create a process for this activity` in the process search area opens the `New process` dialog:
+
+| Field | Description and placeholder |
+| --- | --- |
+| Workspace | Dropdown to select a workspace; defaults to the project of the current activity's bound process when available. |
+| Business app | Dropdown to select a business app under the chosen workspace; when the workspace has no business app, shows `This workspace has no business app yet. Create one in Design first.` and creation cannot continue. |
+| Process name | Single-line text, placeholder `For example: order fulfilment`. |
+| Hint | `The file is created under Orchestration in the selected app and opens in the Designer right away.` |
+| Create and open | Button; on success, automatically binds the new process to the current activity and saves the design file link, then opens the Designer in a new tab. On failure, the dialog shows `Could not create the process. Try again later.` |
+| Cancel | Closes the dialog without creating a process. |
+
+After creation, the process content is still maintained in the Designer; the blueprint keeps only the binding and open entries.
+
+## 7. Blueprint properties and journey link
+
+`Properties` on the toolbar opens the `Blueprint properties` dialog, with a close button at the top right and a `Done` button at the bottom. In edit mode, field changes save immediately; there is no separate cancel draft.
+
+| Field | Description and placeholder |
+| --- | --- |
+| Journey / Value stream | Single-line text. In Customer journey view the label is `Journey`, placeholder `Which customer journey does this blueprint serve?`; in End-to-end process view the label is `Value stream`, placeholder `Which part of the value chain does this end-to-end process cover?`. This text also appears in the list card description and the canvas header summary. |
+| Business goal | Single-line text, placeholder `e.g. shorten delivery cycle / remove duplicate entry`. |
+| Status | Dropdown: Draft, In review, Published, Archived. |
+| Version | Single-line text, placeholder `v0.1`. |
+| Link journey | Select one existing journey map as the reference target, independent of the text field above: it writes the journey reference identifier and name and participates in phase-axis sync and step linking. When unlinked, shows a dropdown, placeholder `Choose a journey`; when there are no journey maps, shows `No journey linked` and is not selectable. Read-only in Report mode. |
+| Linked state | When linked, shows a pill with the journey map name, an `Open journey` button (opens that journey map and switches to the Journey Map tool), and an `Unlink` button (edit mode). |
+| Phase axis state | When linked and the phase axis matches, shows `Stages match the journey`; when it does not match, shows an amber hint box, see the table below. |
+
+**Phase axis differences and sync**:
+
+| State | Display |
+| --- | --- |
+| Difference | Hint box title `Journey changed`, listing by difference type: `{n} stages were added`, `{n} stages were renamed`, `{n} stages no longer exist`; a different stage order also counts as a difference and is prompted (without listing an extra count). |
+| Sync stages | Button that adds columns, updates the names and colours of referenced stages, and reorders according to the journey map's current phase axis; hint `Syncing only realigns stages and names; no activity is deleted.` |
+| Handling of missing stages | Stages deleted in the journey remain as columns in the blueprint with their reference removed, and activities on those columns remain. |
+| Manual stages | Manual columns not referencing a journey stage do not participate in difference comparison and are never deleted or renamed by sync. |
+| Step references | Sync also refreshes the journey step snapshot: references to deleted steps are removed from activities. |
+
+The `Journey changed` hint and the journey summary in the canvas header both open this dialog; after entering Report mode these entries are hidden, and the dialog provides no editing in Report mode.
+
+## 8. Version history and version comparison
+
+`Version history` on the toolbar opens a dialog titled `Version history`. Auto-save keeps only the latest state, snapshots are saved by the user, and each blueprint keeps up to 20.
+
+| Area | Description |
+| --- | --- |
+| Top | Input (placeholder `e.g. before review`) and `Save version` button; hint `Autosave keeps only the latest state; these are the versions you confirmed.`; empty state `No versions saved yet`. |
+| Version entries | Show the version description (save time when there is none), document version number, save time, and `{n} activities`. |
+| Compare | `Compare` button switches to the version comparison view. |
+| Restore | `Restore` button opens a confirmation: title `Restore`, body `Restoring overwrites current content (a backup is saved first).`, buttons `Restore` / `Cancel`. Confirming first auto-backs up current content, then restores the target version. |
+| Delete | Delete icon button shown on hover (`Delete`), deletes that snapshot without affecting the current document or other versions. |
+| Report mode | Version buttons are hidden in Report mode, but the dialog shows a read-only hint; new versions cannot be saved in Report mode and `Save version` is unavailable. |
+
+**Version comparison view**: title `Compare versions`, back arrow at the top left (`Back to versions`); the header shows `version name/time → current document name`. With no differences shows `No changes compared with the current document`; with differences lists by section:
+
+| Section | Content |
+| --- | --- |
+| Document properties | Old and new values for name, journey, business goal, status, and version (`—` for empty values). |
+| Stages | Added (`+`), removed (`−`), and renamed (`old name → new name`). |
+| Activities | Added (with stage and activity text), removed, and changed; changed entries list the names of changed fields: Text, Stage, Lane, Activity type, Description, Owner, Related assets, Tags, Service metrics, Pain points, Opportunities, Journey steps, Processes; Text, Stage, and Lane show old and new values. |
+| Links | `{n} links added` / `{n} links removed`. |
+| Stage attributes | Lists added / removed entries by stage and category; categories include Physical evidence, Performance metrics, Outcomes and metrics, Policies, Systems and resources, Cycle time. |
+| Dictionaries | Additions, removals, and renames for Business objects, Business services, Organizations, Roles, and Systems. |
+
+Comparison is a read-only view that modifies neither the version nor the current document; closing the dialog or returning to the version list exits it.
+
+## 9. Related how-to guides
+
+* Create from a journey and sync stages: [How to create a service blueprint from a customer journey and sync its phase axis](/en/howto/build/blueprint-from-journey/)
+* Build activities and links: [How to build a service blueprint with activity blocks and dependency links](/en/howto/build/blueprint-model/)
+* Configure outcome metrics and readings: [How to configure service blueprint outcome metrics and data sources](/en/howto/build/blueprint-outcomes/)
+* Link processes in the engine: [How to link service activities to BPMN processes](/en/howto/build/blueprint-process/)
+* Save, compare, and restore versions: [How to save, compare, and restore service blueprint versions](/en/howto/build/blueprint-versions/)

@@ -1,0 +1,54 @@
+---
+title: About agents
+description: What an agent is, how model, skills, and instructions form an executable role, and its key trade-offs.
+sidebar:
+  order: 24
+---
+
+An agent is a Capability Center component that assembles **model, skills, and instructions** into an executable role: where it is invoked from, which model it thinks with, which wrapped skills it may call, in what tone and within which boundaries it answers, and what output shape it returns. It can be bound to a process agent task to make decisions as the process advances, or set to Chat access so selected members talk to it directly.
+
+## 1. The problem it solves
+
+A model only generates text. Doing a business job reliably requires saying what it is good at, how to work, which tools it can use, when to stop, and who consumes the result. Keeping this policy and tool binding in one publishable, reusable agent lets several processes and chat entries share one role instead of repeating prompts and model settings on every node.
+
+## 2. What it is and is not
+
+* **It is an executable role configuration**: access mode, persona and instructions, runtime and limits, model, skills, and output format.
+* **It is not the model itself**: model access can be maintained in Model components and imported into an agent as a copy; an agent can be exported and deployed on its own.
+* **It is not a skill**: skills provide specific callable capabilities; the agent chooses which skills to wrap and how to answer. Skills do not bind models.
+* **It is not a fixed workflow**: Workflow Agent Task agents are invoked by process nodes; Chat agents serve members in the chat entry. The runtime loops through reasoning and skill calls according to instructions and skills.
+
+## 3. Key concepts
+
+| Concept | Meaning |
+| --- | --- |
+| Access mode | **Chat**: users talk to it in the chat entry; access is decided by members of its dedicated permission group. **Workflow Agent Task**: invoked by a process agent task node. |
+| Persona and instructions | Three parts for the model: **Expertise** (scope), **Instructions** (steps and hard constraints), **Tone and boundaries** (voice, values, things not to do). |
+| Runtime | **Agent call process** defaults to the built-in agent runtime. **Max reasoning rounds** limits loops: one round = one reasoning + one skill execution; at the limit no more skills are called and a person takes over. |
+| Runtime limits | Total spend caps per run: max model calls, max tool calls, max total tokens, max duration. Empty means unlimited; on exceeding, later calls stop and an ERROR decision returns to the process. |
+| Skill wrapping | Add existing Capability Center skills on the Skills tab; stores a reference plus snapshot, not the skill implementation. |
+| Output | Plain text, Markdown, JSON, or variable list, plus output instructions; JSON has example validation and variable list has an output variable table. |
+
+## 4. Relationship to other modules
+
+* **Model**: the Model tab can import a copy of a model record; later changes to the record do not sync automatically.
+* **Skill**: the Skills tab selects skills from the Capability Center; the agent keeps a snapshot for comparison while content is maintained in the skill.
+* **Process**: Workflow Agent Task agents bind to process agent tasks; Chat agents can bind to manual tasks as assisting helpers and be used directly in chat.
+
+## 5. Design trade-offs and limits
+
+* **Model copy, not link**: agents can be exported, deployed, and tuned independently; the cost is re-importing after model record updates.
+* **Skill reference plus snapshot**: if a skill is renamed or deleted, the agent list still explains what was wrapped and marks it as missing; refresh manually for the latest description.
+* **Rounds and spend managed separately**: rounds limit loop steps, runtime limits cap total calls and duration; both default to unlimited, but adding caps to a running agent changes behavior immediately.
+* **Formats distinguish people from programs**: only Plain text and Markdown allow ORION AI to polish answers; JSON and variable list are read by systems and are never rewritten.
+* **Chat access uses a dedicated group**: who can chat is decided by an automatically maintained group, so members are managed separately under Organization › Groups.
+
+## Start here
+
+* [Agent configuration interface reference](/en/reference/build/agent/)
+* [How to set agent access mode and chat permissions](/en/howto/build/agent-access/)
+* [How to write agent persona and runtime limits](/en/howto/build/agent-behavior/)
+* [How to configure a model for an agent](/en/howto/build/agent-model/)
+* [How to add and manage skills for an agent](/en/howto/build/agent-skills/)
+* [How to set the agent output format](/en/howto/build/agent-output/)
+* [How to bind an agent in a process](/en/howto/build/agent-use/)

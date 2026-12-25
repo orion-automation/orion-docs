@@ -1,0 +1,36 @@
+---
+title: How to build and reuse personas and touchpoints
+description: Create personas and touchpoints in the Journey library, apply them to a journey, and reuse them in other maps.
+sidebar:
+  order: 87
+---
+
+After this guide, the library holds reusable personas and touchpoints: the current journey's actor and step touchpoints come from the library, other journey maps can pick the same items, and a change only has to be made in one place. For every field and confirmation dialog in the library, see [Customer journey map interface reference](/en/reference/lab/journey-map/).
+
+## Prerequisites
+
+* A customer journey map is open (you are on the canvas from the list or already editing) and has at least one phase and step.
+* You know which persona or touchpoint details to save; the avatar URL can be left empty, and the name's initials are used.
+
+## Steps
+
+1. On the canvas toolbar, select **Library** to open **Journey library**; the dialog opens on the **Personas** tab.
+2. Select **Add** at the top of the left column and fill in **Name**, **Role**, **Avatar URL**, **Profile**, **Description**, **Goals**, **Needs**, **Behaviours**, **Expectations**, and **Typical pain points**, then select **Save** at the bottom. **Save** is unavailable when nothing has changed.
+3. Select the persona you just saved and select **Use in this journey**. Close the dialog, expand **Journey details**, and confirm **Persona** shows this persona; the list card and Overview then use its details.
+4. Switch back to the upper-left tab, choose **Touchpoints**, select **Add** on the left, fill **Name**, **Channel**, **Type**, **Related system**, **Description**, **Owner**, and **Tags**, and select **Save**.
+5. In the matrix, select a step first, then open **Library**, switch to **Touchpoints**, select the touchpoint you just created, and select the **Add touchpoint** button that appears at the bottom. After closing the dialog, the touchpoint appears under the step's **Touchpoints**; selecting it again changes the button to **Unlink**.
+6. Open another customer journey map and choose the persona from step 2 in **Persona** under **Journey details**; select the target step and choose the touchpoint from step 4 in the **Touchpoints** control in the inspector (or tick it per phase from the matrix **Touchpoints** menu). Both maps now reference the same asset.
+7. To update shared content, open **Library**, select the item, edit it, and select **Save**; for an item no longer needed, select **Delete** and confirm. Deleting a persona only removes the reference from each map, and deleting a touchpoint only unlinks steps from it; the journey maps themselves are kept.
+
+## Expected result
+
+* The **Personas** list in the library includes the new persona and the **Touchpoints** list includes the new touchpoint; both are still there after reopening the library.
+* The current journey's details show the chosen persona, and the target step's inspector shows the linked touchpoint pill.
+* Another journey map can select the same persona and touchpoint; after editing them in the library, every referencing map shows the new content.
+* After deleting an asset, maps referencing it no longer show that persona or touchpoint, while the rest of each map and its record are unaffected.
+
+## Related reading
+
+* [Customer journey map interface reference](/en/reference/lab/journey-map/): every field and message of the library, inspector, and delete confirmation.
+* [About Customer Journey Maps](/en/bestpractices/aboutjourneymap/): the split and trade-off between reusable assets and inline text.
+* [How to map a customer journey with the matrix and locate emotional lows](/en/howto/build/journey-model/): use personas and touchpoints while modeling.

@@ -1,0 +1,38 @@
+---
+title: How to write trigger rules and the parameter contract
+description: Fill a skill's basic info, write the three trigger rule blocks, and define input and output contracts.
+sidebar:
+  order: 40
+---
+
+After this guide the skill tells calling agents when to use it, when not to, what constraints apply, and which inputs and outputs to pass. Fields and rules: [Skill configuration interface reference](/en/reference/build/skill/).
+
+## Prerequisites
+
+* A **Skill** component exists and its detail page is open (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* You know the skill's business scope, required business inputs, and returned results.
+
+## Steps
+
+1. On **Basic info**, fill **Description**, **Tags**, **Version tag**, and choose an **Icon**; use **Languages** for translations.
+2. Review **Skill definition key**, which shows the orchestration process ID. If it says there is no key yet, select **Name it in Orchestration** and name the process on the canvas first.
+3. On **Trigger rules**, write one rule per line in the three fixed blocks:
+   * **Applies to**: requests this skill handles, e.g. "Employee onboarding" or "Purchase request approval";
+   * **Never applies to**: requests it must not handle and who should handle them;
+   * **Constraints**: hard rules after matching, e.g. "Amounts over 100,000 need second-level approval" or "Contracts must be reviewed by Legal".
+4. On **Parameter contract**, fill **Input contract** rows: **Field name** (external name), **Variable** (process variable receiving it; blank means same name), **Type**, **Required**, **Description**, **Example**.
+5. Fill **Output contract** rows the same way: **Field name** (returned name), **Variable** (process variable producing it; blank means same name), **Type**, **Required**, **Description**, **Example**.
+6. Optionally configure the **chat result card** below (see [How to configure the chat result card](/en/howto/build/skill-result-card/)).
+7. Select **Save**, then publish from the Capability Center list.
+
+## Expected result
+
+* The definition key matches the orchestration process ID; without a process ID, Basic info warns that the skill has no definition key and cannot be referenced.
+* The Trigger rules tab badge counts the blocks with content; each block shows its rule count.
+* Saved contracts contain no blank rows; empty Variable cells mean the field name is used. An agent can then wrap the skill (see [How to add and manage skills for an agent](/en/howto/build/agent-skills/)).
+
+## Related reading
+
+* [Skill configuration interface reference](/en/reference/build/skill/)
+* [About skills](/en/bestpractices/aboutskill/)
+* [How to configure the chat result card](/en/howto/build/skill-result-card/)

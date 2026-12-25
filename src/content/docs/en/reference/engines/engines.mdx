@@ -1,0 +1,194 @@
+---
+title: My Engines interface reference
+description: My Engines list columns, sorting, empty and error states, plus dialog fields, connection tests, and messages.
+sidebar:
+  order: 1
+---
+
+This reference lists the controls, fields, states, and messages of the My Engines page, the add/edit engine dialog, connection test results, and delete confirmation, following the interface structure. For purpose and trade-offs see [About My Engines](/en/bestpractices/aboutengines/); for task routes see [Related tasks](#related-tasks). The business architecture area lower on the same page is covered in [My Business Architecture reference](/en/reference/engines/business-architecture/).
+
+## 1. Page structure
+
+| Area | Location | Content |
+| --- | --- | --- |
+| Header | Top of page | Title "My Engines", purpose line, **Add engine** button. |
+| Message area | Below header, above the list | Load failure banner (with **Retry**), write failure line, amber credential warning. |
+| Engine list | Main body | Header row and data rows; empty state when there are no records. |
+| Process Governance | Below the list | Independent business architecture area, not part of the engine list; see [My Business Architecture reference](/en/reference/engines/business-architecture/). |
+
+A fixed line under the title reads `Manage the connection details of the cloud engines used by process apps when deployed and run`. The only action on the right of the header is **Add engine**; no engine count is shown.
+
+## 2. Engine list
+
+### 2.1 Header and columns
+
+| Column | Content | Rules and notes |
+| --- | --- | --- |
+| Name | Engine name; the default engine carries a **Default** badge to the right of the name. | Long names are truncated with the full name on hover; the whole row opens editing. |
+| Stage | A stage tag: **Dev**, **Test**, **QA**, **Prod**. | Used for grouping, ordering, and recognizing the environment during deployment; does not restrict deployment permissions. |
+| Engine URL | The saved full engine address. | Truncated when long, with the full address on hover. |
+| Auth | The Basic user name stored in this browser; shows `—` when no authentication is configured. | Only the user name is shown; the password is never displayed. This column can also show `—` when local credentials cannot be read. |
+| Note | Note text; shows `—` when empty. | Truncated when long, with the full note on hover. |
+| Actions | One **Delete** icon button per row (tooltip "Delete"). | There is no expandable action menu and no separate edit button; editing opens by clicking the row. |
+
+### 2.2 Row interaction
+
+| Action | Behavior |
+| --- | --- |
+| Select anywhere on a row | Opens the "Edit engine" dialog prefilled with the record and credentials stored in this browser. |
+| Select the delete icon at the end of a row | Does not open editing; opens a browser confirmation directly. Confirmation text is in [Delete](#6-delete). |
+| While saving or deleting | Delete buttons are unavailable to prevent duplicate submissions. |
+
+### 2.3 List ordering
+
+The list always sorts automatically by these rules. There is no manual drag ordering, search, filter, or pagination:
+
+1. By stage: **Dev → Test → QA → Prod**.
+2. Within a stage, most recently modified engines come first.
+3. When modification times are equal (for example created together), by name.
+
+After an add or edit is saved, the engine's modification time is refreshed and it moves to the front of its stage group.
+
+### 2.4 Empty state
+
+After the list has loaded, with no load error and no records, the area below the header shows a computer icon, a main line, and a hint:
+
+* Main line: `No engines tracked yet`
+* Hint: `Add the engines you look after, then you can see them all in one place.`
+
+A load failure never shows the empty state; it shows the load failure banner (see [Page states and messages](#7-page-states-and-messages)).
+
+## 3. Add / Edit engine dialog
+
+The entry is **Add engine** in the header or a click on any row in the list. Titles are "Add engine" and "Edit engine"; both share the same fields. Adding opens an empty form with Stage set to Dev; editing fills in the engine's name, stage, URL, default flag, note, and the user name and password stored in this browser.
+
+Each time the dialog opens, the password is masked again, and no unsaved test result from an earlier session is kept.
+
+### 3.1 Fields
+
+| Field | Type and placeholder | Purpose | Rules and linkage |
+| --- | --- | --- | --- |
+| Name | Single-line text, placeholder `e.g. Production main engine`. | Engine name shown in the list, deploy dropdown, and run engine selector. | Required; spaces only count as empty. |
+| Stage | Dropdown, default **Dev**, options **Dev, Test, QA, Prod**. | Labels the lifecycle stage and controls list ordering. | Does not affect permissions or what may be deployed to the engine. |
+| Engine URL | Single-line text with a fixed `https://` prefix on the left, placeholder `orion-engine.example.com`; hint below: `Root address of the engine service (without /engine-rest).` | Root address of the engine service used by the connection test, deployment, and run queries. | Required and must be an http(s) address with a host name. Entering only host and path saves an `https://` address; if the input itself starts with `http://` or `https://`, that scheme is preserved as typed and no second scheme is added. |
+| Default engine | Checkbox. | Marks this engine as the preferred deploy target. | When it is the only engine in the list, it is checked and cannot be changed. With several engines it can be checked or cleared; after saving at most one engine in the list carries the default flag. |
+| Auth · User name | Single-line text, placeholder `Engine account`. | Basic authentication user name; also shown in the list and deploy selector as the account in use. | Paired with the password: both empty means no authentication; a single half is rejected on save. |
+| Auth · Password | Password field, placeholder `Engine password`, masked by default. | Basic authentication password. | Paired with the user name; the eye button toggles visibility with tooltip "Show password" / "Hide password". Stored only in this browser on save. |
+| Note | Single-line text, placeholder `e.g. Production main engine, used for releases`. | Free-form environment or usage note. | Optional. |
+
+Field order in the dialog: Name, Stage, Engine URL, Default engine, Auth (user name and password), Note, followed by the connection test row, error message, and credential security notice.
+
+### 3.2 Footer buttons and actions
+
+| Control | Purpose | Conditions and result |
+| --- | --- | --- |
+| Test connection | Runs one connection test with the current URL and credentials; while running, the label becomes "Testing…" and the button is disabled. | Unavailable while testing or saving. The result appears next to the button; see [Connection test](#4-connection-test). |
+| Cancel | Closes the dialog and discards the input. | Unavailable while saving. Changes that were not saved are not written to the list or to local credentials. |
+| Save | Validates the form, confirms a passed test, and submits the record. | Disabled only while a save is actually running. It is still selectable without a passed test; selecting it shows the reason below the fields. On success the dialog closes and the list refreshes; on failure the dialog stays open and keeps the input. |
+| Close dialog (Cancel, close icon, backdrop, or Esc) | Same as discarding the edit. | Unavailable while saving, so submission cannot be interrupted. |
+
+### 3.3 Credential security notice
+
+A notice stays at the bottom of the dialog. Its title is "Credential security" and its text is:
+
+`The user name and password are stored only in this browser and are never uploaded to or synced with the server. The rest of the engine list syncs with your account, so you will need to re-enter your credentials on another device.`
+
+It appears in both add and edit modes and does not change with input.
+
+## 4. Connection test
+
+### 4.1 Test behavior
+
+* **What is tested**: the engine URL and authentication currently in the form. The test requests the engine version endpoint at that address and only checks reachability and authentication. It does not show the engine version and does not check version compatibility.
+* **Auth header**: when the user name is non-empty, Basic authentication is sent; when empty, no authentication is sent.
+* **Timeout**: about 8 seconds without a response is treated as unreachable.
+* **Result reset**: changing the engine URL, user name, or password clears the test state and result immediately, and another test is required. Changing Name, Stage, Note, or Default engine does not clear a passed result.
+* **Display**: one line of text to the right of the button — gray while testing, green on success, red on failure. The state is also distinguished by its text.
+
+### 4.2 States and result messages
+
+| State | Interface text | Trigger and meaning |
+| --- | --- | --- |
+| Testing | Button shows "Testing…"; text on the right shows `Connecting to this engine…`. | Test request in progress; the button cannot be clicked again. |
+| Passed | `Connected — the address and credentials are valid.` | The engine version endpoint returned success and the body looks like an engine reply. No version is shown. |
+| Unusable URL | `Enter an http(s) address first — there is nothing to test yet.` | URL is empty or not a valid http(s) address; no request is sent. |
+| Authentication failed | `Authentication failed (the engine returned 401). Check the user name and password; if they are genuinely empty, this engine may not accept Basic auth.` | Shown for both HTTP 401 and HTTP 403. |
+| Engine API not found | `The host answered, but there is no engine API at that path (404). Check whether the URL is missing /engine-rest, or carries an extra path.` | The host is reachable, but the path returns 404. |
+| Request refused | `The service is up but refused this request. Ask the administrator of this engine.` | Any other non-success HTTP status. |
+| Unreachable | `Could not connect: wrong address, service down, or blocked by browser CORS. A browser reports all three as the same error, so they cannot be told apart — check them in turn.` | The request threw a network error or timed out after about 8 seconds. Wrong address, stopped service, blocked CORS, and timeout cannot be distinguished here. |
+| Response is not an engine | `That address responded, but the content does not look like an engine API (not JSON, or missing the version information it should return). Make sure it points at the engine service, not at a portal or gateway.` | A success status was returned, but the body is not parseable JSON or lacks the version information an engine version endpoint returns. |
+
+## 5. Validation, save, and credential write
+
+### 5.1 Save check order
+
+Saving checks the form in this order. The first failure shows its red message at the bottom of the dialog and sends no save request:
+
+1. Whether Name is empty after trimming spaces.
+2. Whether Engine URL is empty.
+3. Whether Engine URL is an http(s) address with a host name.
+4. Whether authentication is paired; only a user name or only a password fails.
+5. Whether the current form has a passed connection test; untested, or cleared because the URL or credentials changed, fails.
+
+Field validation comes before the test requirement: an invalid URL or half authentication reports the field problem first, not "test first".
+
+### 5.2 Validation and save messages
+
+| Message | Condition | Result |
+| --- | --- | --- |
+| `Please name it — the name is how you tell this engine apart in the list.` | Name is empty or spaces only. | Blocks save; dialog stays open. |
+| `Please enter the engine URL.` | URL is empty. | Blocks save. |
+| `The engine URL must be an http(s) address with a host name.` | URL is not parseable as an http or https address with a host name. | Blocks save. |
+| `A user name needs a password — Basic auth is a pair, and half of it will not connect.` | User name present, password empty. | Blocks save. |
+| `A password needs a user name — Basic auth is a pair, and half of it will not connect.` | Password present, user name empty. | Blocks save. |
+| `Pass a connection test before saving.` | Fields are valid, but the current form has no passed test. | Blocks save; the message clears automatically after a passed test. |
+| `Could not resolve the signed-in account, so your engine list cannot be read or written. Please sign in again.` | The server cannot identify the signed-in account. | Dialog stays open and shows this at its bottom; the write failure also remains on the page. |
+| `The server request failed (network or service refused), so this change did not take effect. Please retry.` | Server request failed. | Dialog stays open and keeps input, showing this at its bottom; after closing, the page still shows the write failure. |
+
+Local field and test messages take precedence over a server failure: when both apply, only the local message is shown.
+
+### 5.3 What is written on a successful save
+
+* After the list is written to the server, the dialog closes and the list refreshes and re-sorts.
+* When the user name is non-empty, the user name and password are written to local credentials in this browser. When both user name and password are empty, local credentials previously saved for this engine are deleted.
+* If the server record is saved but the browser refuses to write or clear local credentials, the engine record is kept and the dialog closes. The page shows an amber notice: `The engine was saved, but the user name / password could not be stored in this browser, so you will need to re-enter them next time.` The engine is already in effect; only the local credentials need to be entered again next time it is edited.
+* While saving, Save cannot be triggered again, and the dialog cannot be closed with Cancel, the close icon, the backdrop, or Esc.
+
+## 6. Delete
+
+| Item | Description |
+| --- | --- |
+| Entry | The delete icon at the end of a list row, tooltip "Delete". |
+| Confirmation | A browser confirmation opens with `Delete engine "{name}"? This cannot be undone.`, where `{name}` is the engine name. |
+| Cancel confirmation | Closes the prompt without deleting anything. |
+| Confirm | Submits the deletion; on success the row leaves the list and the user name and password stored locally for that engine are deleted too. If the deleted engine was the default and several engines remain, they do not gain a new default automatically; if exactly one remains, that one becomes the default. |
+| While deleting | Delete buttons are disabled to prevent duplicate submissions. |
+| Failure | The list stays unchanged and the page shows the write failure (see [Page states and messages](#7-page-states-and-messages)). If the record was deleted but local credentials could not be cleared, the page shows the same amber credential notice as on save. |
+
+## 7. Page states and messages
+
+The three kinds of messages are independent and can appear together without hiding each other.
+
+| State / message | Position and style | Text and behavior |
+| --- | --- | --- |
+| Load failure | Red banner above the list, error icon on the left, **Retry** button on the right. | When the signed-in account cannot be resolved: `Could not resolve the signed-in account, so your engine list cannot be read or written. Please sign in again.` When the server request fails: `The server request failed (network or service refused), so this change did not take effect. Please retry.` The empty state is not shown on failure, and an existing list is not cleared as if it were empty. |
+| Retry | Button on the right of the load failure banner. | Clears load and write failure messages and reloads the list and local credentials; if it still fails, the banner remains. |
+| Write failure | Red line of text above the list. | Shown when a save or delete request fails, using one of the two server messages above. After the dialog closes the line stays on the page until the next successful save or delete, or **Retry**. |
+| Credentials not stored locally | Amber line of text above the list. | Shows `The engine was saved, but the user name / password could not be stored in this browser, so you will need to re-enter them next time.` It means the record is in effect but local credentials were not stored. |
+| Empty state | Centered icon and two lines below the list header. | Only after the first load completes with no error and an empty list; see [Empty state](#24-empty-state). |
+
+## 8. Data storage and sync
+
+| Data | Location and visibility |
+| --- | --- |
+| Name, stage, engine URL, note, default flag | Stored with the signed-in account; signing in to the same account on another device or browser shows the same list. |
+| Basic user name and password | Stored only in this browser, isolated by the signed-in account; never uploaded or synced. The list only shows the user name, never the password. On another device or browser, re-enter the user name and password for that engine. |
+| Local credentials unreadable or not saved | List rows still show account data; the Auth column may show `—`. Re-enter and save the credentials when editing that engine. |
+
+## Related tasks
+
+* [About My Engines](/en/bestpractices/aboutengines/): purpose, credential boundary, and default engine trade-offs.
+* [How to connect a cloud engine](/en/howto/build/engine-add/): add an engine, test it, and save.
+* [How to change an existing engine](/en/howto/build/engine-edit/): edit URL, credentials, stage, or default flag.
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/): choose an engine from this list and handle deployment failures.
+* [My Business Architecture reference](/en/reference/engines/business-architecture/): the business architecture area lower on the same page.

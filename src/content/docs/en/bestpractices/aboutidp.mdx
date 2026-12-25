@@ -1,0 +1,60 @@
+---
+title: About Document AI
+description: How Document AI turns documents into schema-validated JSON, its path, boundaries, and Beta trade-offs.
+sidebar:
+  order: 26
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+Document AI is a Capability Center component that turns documents into **structured JSON**. It parses document text, sends it with your prompts to a model to extract fields, then validates the model's JSON with a program against your output JSON Schema. Non-compliant output sends validation errors back for regeneration; only when retries run out is the run failed. A process referencing this configuration supplies one file variable and receives the extracted result for later nodes.
+
+This module is marked Beta; its features and structure follow the description below and may keep evolving.
+
+## 1. The problem it solves
+
+Contracts, invoices, expense forms, and reports arrive as unstructured PDF, Word, or Excel files, while a process cares about a few fields (contract number, amount, parties, dates). Asking a model to "return JSON" is easy; making it reliable is not — models omit fields, use wrong types, or add explanations that downstream nodes cannot use.
+
+Document AI packages "read → extract → strictly validate → retry if needed" into reusable configuration: model output must pass programmatic JSON Schema validation, otherwise it fails instead of passing as success.
+
+## 2. What it is and is not
+
+* **It is a reusable document extraction recipe**: allowed file types and limits, model access, two prompts, output JSON Schema, timeout, and repair retries.
+* **It is not general OCR or a document management system**: it turns documents into structured results for processes; it does not archive, index, or retain originals.
+* **It is not arbitrary scripts**: result structure is constrained by JSON Schema; parsed document text is treated as untrusted input and never overrides the System prompt.
+* **It does not hide model failures**: JSON repair retries only ask the model to regenerate when output is not valid JSON or fails the schema; when retries run out, execution fails.
+
+## 3. Processing path and key concepts
+
+| Concept / stage | Purpose |
+| --- | --- |
+| Topic and executor | Runs as an external task: the topic must match the subscribed executor; blank uses the platform default. |
+| Allowed file types | Choose among PDF, Word (DOCX), Excel (XLSX), CSV, PowerPoint (PPTX), Plain text (TXT), Markdown; others are rejected at call time. |
+| File limits | Max single file size, max total size per call, and max pages; exceeding any rejects the file before parsing to avoid runaway cost and latency. PPTX pages mean slides. |
+| Model | Shared binding with agents, importable from model records; model timeout bounds each call. |
+| Prompts | **System prompt** sets role and hard requirements; **Extraction prompt** says what to extract and how to judge; parsed document text is appended after it. |
+| Output JSON Schema | Programmatically validates model JSON; a non-object JSON schema blocks saving; an empty or invalid schema prevents publishing. |
+| JSON repair retries | On invalid JSON or schema mismatch, sends validation errors for regeneration: no retry, retry once, or retry twice. |
+| Pre-publish checklist | A bar under the tabs listing missing items that block publishing: no file types, both prompts empty, schema empty or invalid, model not configured. Clicking an item jumps to its tab. |
+
+## 4. Relationship to other modules
+
+* **Model**: imports model record settings on the Model tab; testing a model happens on its own detail page — Document AI has no test button.
+* **External Worker**: runs through an external task worker; an imported configuration with a custom topic must match the worker subscription or nodes never get dispatched.
+* **Process**: a service task selects a published, schema-valid configuration via **Quick set** and supplies a file variable at the node top; the node can also override System prompt, Extraction prompt, and schema for itself only.
+* **Business app resources**: the document comes from a file-type process variable; currently only one variable name is supported and expressions are not allowed.
+
+## 5. Design trade-offs and limits
+
+* **Program validation over model self-discipline**: hard schema validation plus limited retries yields stable structure for downstream use; overly strict schemas may fail usable output, overly loose schemas lose the guarantee.
+* **Reject before parsing**: size and page limits run before parsing to control cost and latency; oversized files need splitting or adjusted limits.
+* **Node-level overrides**: a process node can override prompts or schema without changing the Capability Center config for ad-hoc cases; the cost is that node diverging from central config.
+* **Beta boundaries**: one file variable only, no expressions; configuration imports and exports as a full snapshot; model keys and custom topics need rechecking after migration.
+
+## Start here
+
+* [Document AI configuration reference](/en/reference/build/idp/)
+* [How to configure document extraction](/en/howto/build/idp-configure/)
+* [How to connect Document AI to a process](/en/howto/build/idp-use/)

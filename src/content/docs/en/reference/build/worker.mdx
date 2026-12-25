@@ -1,0 +1,112 @@
+---
+title: External worker template interface reference
+description: "Reference for the external worker template page: variables, validation, preview, import/export, and Template parameters."
+sidebar:
+  order: 12
+---
+
+This reference describes controls, fields, states, and messages on the external worker template detail page and process properties panel. See [About external worker templates](/en/bestpractices/aboutworker/) for purpose; [Related tasks](#related-tasks) for routes.
+
+## 1. Structure and header
+
+The detail page has two tabs: **Basic information** and **Configuration**.
+
+| Header control | Purpose | Rules and feedback |
+| --- | --- | --- |
+| Name, version tag, tags | Template identity and metadata. | Name is read-only on the detail page. |
+| Unsaved dot | Draft differs from the saved record. | Tooltip "Unsaved changes"; leaving asks "You have unsaved changes. Leave anyway?". |
+| Languages | Open the dialog for Chinese / English / Japanese name, description, tags; AI translation available. | See [How to maintain component languages](/en/howto/build/component-i18n/). |
+| Import | Open **Import external worker template** and replace the template configuration in the draft as a whole. | Draft only; save afterwards. |
+| Export | Download current draft (including unsaved changes) as `.orion-worker-template`. | Not interchangeable with an app's `.orion-worker`. |
+| Save | Write the draft to the record. | Blocked with the first error when blocking issues exist; briefly shows "Saved"; failure shows "Could not save, please retry". |
+
+## 2. Basic information tab
+
+| Field / display | Purpose | Rules |
+| --- | --- | --- |
+| Status and last updated | Read-only Draft / Published and last update time. | — |
+| Description | What this template is for; shown in the component list. | Placeholder "What this external worker template is for (shown in the component list)". |
+| Tags / Version tag / Icon | List filtering and visual identity. | The icon is applied automatically to service tasks referencing the template in processes. |
+
+## 3. Configuration tab
+
+### 3.1 Topic name
+
+| Field | Purpose | Rules and messages |
+| --- | --- | --- |
+| Topic name | Task topic the external worker subscribes to, e.g. `process-order`. | Required; letters, digits, underscores, dots, colons, and dashes only. Hint "The Topic value of the External Task in BPMN". Missing: "No topic yet — this template cannot be bound to any external task." and Save is blocked with "Enter a topic name first"; invalid characters: "A topic may only contain letters, digits, underscores, dots, colons and dashes." |
+
+### 3.2 Input variables table
+
+Hint: "Input variables of the External Task in BPMN; passed to the worker as local variables at runtime." A blank row always stays at the bottom; blank rows are never saved; empty table shows "No input variables yet".
+
+| Column | Purpose | Rules |
+| --- | --- | --- |
+| Variable name | Engine-side local variable name passed to the external worker. | Valid variable name: letters, digits, underscores, not starting with a digit; unique within the template. |
+| Display name | Human-readable name (e.g. "Order ID"). | Documentation only; never written to the process. |
+| Required | When checked, an empty value is reported as a problem. | Error when empty. |
+| Value mode | **Constant**, **Variable**, **Expression**, or **Script**. | New rows default to Constant; click the value cell to switch. |
+| Value | Constant sent as-is; Variable takes a process variable name; Expression takes expression text (e.g. `order.amount > 100`); Script runs on the engine side. | Type bare text for Variable/Expression without `${…}`; long values of other modes can open an enlarged editor. |
+
+**Script editor**: with Script mode the Value cell shows a script language badge and summary; select it to open the script dialog, choose **Script language** (JavaScript / Groovy), write the script, and select **Apply**; Cancel changes nothing. Placeholder "Click to write a script".
+
+### 3.3 Validation issues
+
+Listed under the input variables table; title reads "N issues" or "N issues · M block saving". Errors are red and block saving; warnings are amber reminders only. At most six are listed, the rest collapse behind "N more issues". Selecting an issue scrolls to its variable row.
+
+| Issue | Type | Condition |
+| --- | --- | --- |
+| Topic missing | Error (blocks saving) | "No topic yet — this template cannot be bound to any external task." |
+| Topic invalid | Error | Only letters, digits, underscores, dots, colons, and dashes. |
+| Variable name missing | Error | Row has a value but no name: "This row has a value but no variable name — at runtime it lands on nothing." |
+| Variable name invalid | Error | Letters, digits, underscores only, not starting with a digit. |
+| Duplicate variable name | Error | Repeats an earlier row; first row is named. |
+| Required but empty | Error | Checked Required with no value. |
+| Unclosed `${…}` | Error | `${…}` is not closed. |
+| Script syntax error | Error | Line and reason given; syntax beyond the engine baseline (ES2021) also errors. |
+| Constant contains `${…}` | Warning | Constant still gets evaluated by the engine. |
+| Unknown variable | Warning | References a variable not in this process. |
+| Empty script | Warning | Value will be empty at runtime. |
+
+## 4. Preview: What this step sends to the engine
+
+Collapsible area at the bottom of Configuration; collapsed by default. It only previews and never sends a task.
+
+| Area | Purpose | Notes |
+| --- | --- | --- |
+| Topic | Final topic value. | "(not set)" when empty. |
+| Input variable list | Shows each variable's value form. | Constants show exact value; Variables/Expressions show raw text and referenced variables; Script is marked "Script". |
+| Sample value | For variables/expressions, enter a sample. | Results are shown line by line (substituted only, not evaluated). Samples are preview-only and do not create unsaved changes. |
+
+## 5. Import and export
+
+| Element / message | Purpose / meaning |
+| --- | --- |
+| Dialog "Import external worker template" | Opened by **Import**; paste content or select **Choose file**. |
+| Hint | "Paste a template file export (`.orion-worker-template`) here, or pick the file directly. Files are recognized by content, not by suffix." |
+| Choose file / Parse / Import | Parse reads the content; Import replaces the whole draft template configuration (topic, each variable's local name / value mode / value, appearance); fields missing from the file are cleared. |
+| "Template configuration read from the export file" | Read succeeded; after **Import** you still select **Save**. |
+| "The file has no topic" | "The file has no topic — this template cannot bind to any external task node". |
+| Legacy export | Value modes inferred from content: Variable becomes Expression (same effect). |
+| Errors | Empty: "Paste the file content first."; invalid JSON; missing `orionWorkerTemplate` marker (not an export; an app resource's `.orion-worker` is a runtime definition and not interchangeable); newer version asks to upgrade. |
+| Export | Downloads the current draft as `.orion-worker-template`. Shared flow: [How to import or export component configuration](/en/howto/build/component-transfer/). |
+
+## 6. Process properties panel: Template parameters
+
+| Control / state | Purpose / meaning |
+| --- | --- |
+| Quick set | Select a published template from **Quick set** in the **General** group; the node receives the topic and input parameters. |
+| Template parameters | Collapsible area at the top of the node to fill values for template variables; click the row's prefix icon to switch value mode. Template rows come first, node-added rows after. |
+| In sync with the template | Green check beside the title with that tooltip. |
+| Topic differs from template | Shows "Topic differs from the template (`{topic}`) — the engine will never dispatch this task" and offers **Use template topic**. |
+| Template updated — N parameter(s) missing / N template parameter(s) missing | Template added parameters; **Add missing** adds the rows. |
+| Template updated (all parameters present) | Template changed but parameters are complete; review values. |
+| Template not found | "This template was not found (it may have been deleted in the capability center)". |
+| Open in capability center | Opens the template in a new tab. |
+| Note | Value mode switching happens at design time; Variable and Expression compile identically and may reopen as Expression — not lost configuration. |
+
+## Related tasks
+
+- [How to define an external worker template](/en/howto/build/worker-template/)
+- [How to bind an external worker template in a process](/en/howto/build/worker-use/)
+- [How to import or export component configuration](/en/howto/build/component-transfer/)

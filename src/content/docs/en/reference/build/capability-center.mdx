@@ -1,0 +1,92 @@
+---
+title: Capability Center list reference
+description: "Reference for the Capability Center list: tabs, search, view modes, sorting, create dialog, action menu, and states."
+sidebar:
+  order: 1
+---
+
+This reference describes every control, state, and message on the Capability Center list page. For what the Capability Center is for, see [About the Capability Center](/en/bestpractices/aboutcapabilitycenter/); for task routes, see [Related tasks](#related-tasks).
+
+## 1. Page structure
+
+| Area | Content |
+| --- | --- |
+| Category tabs | Connector, External Worker, Model, Document AI, Skill, Agent; the number after a name is the component count in that category. |
+| Toolbar | Search box, List / Cards toggle, **Create**. |
+| Content area | List or cards, empty state, load failure, locked category notice. |
+| Footer | Total count "`{total}` components in total". |
+
+## 2. Category tabs
+
+| State | Appearance | Behavior |
+| --- | --- | --- |
+| Normal | Shows category name and count; the count is hidden while a category is locked or still loading. | Select to switch category. |
+| Not activated | Lock icon before the name and greyed text; selecting shows **Locked / not activated** with "This component type is not enabled for the current tenant. Contact your administrator to use it." | Cannot view, create, or modify components in this category. |
+| First visit | The system provisions all six category groups for the tenant automatically. | Shown normally. |
+| Setup failed | Content shows "The AI Capability Center is not ready yet" with the reason and a **Retry** button unless the session expired. | Retry reloads. |
+
+## 3. Toolbar
+
+| Control | Purpose | Rules and feedback |
+| --- | --- | --- |
+| Search box | Filter components in the current category | Matches name, description, and tags, including text in all three languages; no match shows "No matching components found" and "Try a different keyword or switch to another category". |
+| List / Cards | Switch display mode | The choice is remembered in this device's browser. |
+| Create | Open the create dialog to add a component to the current category | Also offered in the empty state. |
+
+### 3.1 List view
+
+Columns: **Component**, **Description**, **Tags**, **Status**, **Version**, **Last updated**, **Actions**.
+
+- Click the Component, Status, or Last updated header to sort; click again to reverse the order. Records without a timestamp stay last in either order.
+- At most three tags show directly; the rest collapse into "+N". Empty cells show "—".
+- A **Built-in** badge next to a name marks a system-provided component.
+- Selecting a row opens the detail page; returning brings you back to the same category tab.
+
+### 3.2 Cards view
+
+Each card shows the icon and name, the **Built-in** badge (if any), description, tags, status, and last updated date; it has no version column. Selecting a card opens its detail page.
+
+### 3.3 Empty and failure states
+
+| State | Display | Available action |
+| --- | --- | --- |
+| No components in the category | "No components yet" and "Nothing in this category yet — create one to get started", with a **Create** button in the empty state. | Create a component. |
+| List failed to load | "Failed to load components" with the specific reason. | **Retry**. |
+
+## 4. Action menu
+
+The **Actions** column and the card's three-dot button open the same menu:
+
+| Menu item | Purpose | Confirmation and feedback |
+| --- | --- | --- |
+| Edit name and description | Open the "Name, description and tags languages" dialog to edit name, description, tags, and their three-language versions. | Saved name, description, and tags refresh immediately. See [How to maintain component languages](/en/howto/build/component-i18n/). |
+| Publish / Unpublish | Switch between Draft and Published. | Publish confirms `Once published, "{name}" goes live and can be referenced by business apps in the workspace.`; Unpublish confirms `"{name}" will be taken down back to draft; business apps referencing it may break.` Failures show "Publish failed" / "Unpublish failed" or the specific reason. |
+| Remove | Delete the component and its configuration. | Confirms `After removal, "{name}" cannot be recovered. Proceed with caution.` If removal succeeds the component disappears and the total drops. Failure shows "Remove failed" or the specific reason. |
+
+Only **Published** components can be used normally by business apps; unpublished components may be greyed out in some pickers with a reason. Unpublishing keeps the configuration but may break referencing apps.
+
+## 5. Create dialog
+
+| Element | Purpose | State |
+| --- | --- | --- |
+| Component name | Name of the new component; placeholder "Component name". | **Create** is disabled while the name is empty. |
+| Create | Create the component in the current category. | On success the dialog closes and the new component appears as **Draft**. Failure shows "Create failed, please retry" or the specific reason. |
+
+Creating produces an empty record; configure it on the detail page. Publish it before other business apps can use it.
+
+## 6. Component-specific references
+
+| Category | Interface reference |
+| --- | --- |
+| Connector | [Connector interface reference](/en/reference/build/connector/) |
+| External Worker | [External worker template interface reference](/en/reference/build/worker/) |
+| Model | [Model access interface reference](/en/reference/build/model/) |
+| Document AI | [Document AI configuration reference](/en/reference/build/idp/) |
+| Skill | [Skill configuration interface reference](/en/reference/build/skill/) |
+| Agent | [Agent configuration interface reference](/en/reference/build/agent/) |
+
+## Related tasks
+
+- [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)
+- [How to maintain component languages](/en/howto/build/component-i18n/)
+- [How to import or export component configuration](/en/howto/build/component-transfer/)

@@ -1,0 +1,36 @@
+---
+title: How to bind an external worker template in a process
+description: Bind a template to an External Task node from Quick set and resolve topic or missing-parameter states.
+sidebar:
+  order: 31
+---
+
+After this guide the External Task node carries the template's topic and input parameters and shows sync state at the top of the node. Full states: [External worker template interface reference — Process panel](/en/reference/build/worker/#6-process-properties-panel-template-parameters).
+
+## Prerequisites
+
+* The template is defined and **Published** (see [How to define an external worker template](/en/howto/build/worker-template/)).
+* The target workspace's business app is open with a process open, and process variables or expressions exist to supply values.
+
+## Steps
+
+1. Place an External Task service task on the canvas and select it.
+2. In **Quick set** of the **General** group in the properties panel, switch to the **Capability Center** tab and select the template (the list shows directly if only one side has content).
+3. Fill values in **Template parameters** at the top of the node; to change a row's value mode, click its prefix icon to switch Constant / Variable / Expression / Script, then fill the value.
+4. If "Topic differs from the template (…)" appears, select **Use template topic**.
+5. If "Template updated — N parameter(s) missing" or "N template parameter(s) missing" appears, select **Add missing** and fill the new rows.
+6. Select **Open in capability center** to inspect the template in a new tab when needed.
+7. Save the process.
+
+## Expected result
+
+* Selecting the template writes the topic and input parameters; when in sync, only a green check appears beside the title with tooltip "In sync with the template".
+* After aligning the topic or adding missing parameters and values, the sync state returns to normal. "Template updated (all parameters present)" asks you to review values.
+* If the template was deleted in the Capability Center, the node shows "This template was not found (it may have been deleted in the capability center)"; existing manual parameters remain and you should reselect or edit them.
+* Reopening a node may show Variable as Expression — both compile identically at runtime.
+
+## Related reading
+
+* [External worker template interface reference — Process panel](/en/reference/build/worker/#6-process-properties-panel-template-parameters)
+* [How to define an external worker template](/en/howto/build/worker-template/)
+* [About external worker templates](/en/bestpractices/aboutworker/)

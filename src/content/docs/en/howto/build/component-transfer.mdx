@@ -1,0 +1,43 @@
+---
+title: How to import or export component configuration
+description: Export component configuration as a snapshot file and import it into another record, noting replacement and secrets.
+sidebar:
+  order: 12
+---
+
+All six component types can export configuration to a file and import it into another record for backup, migration, or reuse. Import reads a **full snapshot**: anything not in the file is cleared in the draft, and you must still select **Save**.
+
+## Prerequisites
+
+* The target component detail page is open (import), or the source component is configured (export).
+* You know the file differences listed below.
+
+## Steps
+
+1. To export, select **Export** in the source component header; the browser downloads the current draft (including unsaved changes).
+2. Open the target component detail page, possibly in another environment, and select **Import** in the header.
+3. Paste the file content or select **Choose file**, then select **Parse** and review the summary and notes.
+4. Confirm with **Import**; for Agent the button is **Apply to draft**.
+5. Review the tabs, select **Save**, and publish if business apps should reference it.
+
+## Expected result
+
+* Import replaces the draft only and never saves or publishes automatically; entries missing from the file are cleared. Legacy files are normalized to the current format and flagged; missing markers, invalid JSON, missing content, or newer versions report an error without overwriting the draft.
+* Export always contains the current draft, including unsaved changes.
+
+### File differences by component
+
+| Component | Extension | Notes |
+| --- | --- | --- |
+| Connector | `.orion-connector` | Also imports from OpenAPI, cURL, JSON samples, and existing connectors; incremental sources differ from snapshot replacement. See [Connector interface reference](/en/reference/build/connector/). |
+| External Worker | `.orion-worker-template` | Replaces the draft; not interchangeable with an app's `.orion-worker`; legacy files may infer "Variable" as "Expression". |
+| Model | `.orion-model` | Contains provider, model name, URL, API key in plain text, protocol, and appearance; verify the key after moving environments. |
+| Document AI | `.orion-idp` | Contains prompts, model, allowed file types, and schema; legacy files may not carry all settings; a custom topic must match the worker subscription. |
+| Skill | `.orion-skill` | The skill definition key travels with the file and can collide; contracts, rules, icon, and orchestration are replaced as a whole. |
+| Agent | `.orion-agent` | Replaces prompts, model, and skills; verify a referenced call process exists in the target environment; chat access regenerates the dedicated permission group, so confirm members in the Behaviour tab. |
+
+## Related reading
+
+* [Capability Center list reference](/en/reference/build/capability-center/)
+* Import and export sections in each component's interface reference.
+* [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)

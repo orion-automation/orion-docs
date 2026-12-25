@@ -1,0 +1,39 @@
+---
+title: How to build a service blueprint with activity blocks and dependency links
+description: Create a blueprint from the blank skeleton, add activity blocks across lanes, and link them with five dependency types.
+sidebar:
+  order: 91
+---
+
+After this guide, you have a readable service blueprint: phase columns in order, frontstage, backstage, and support layers in place, and activities linked with sequence, trigger, dependency, handoff, or information exchange. For every control of activity blocks, links, lanes, and the two views, see [Service blueprint interface reference](/en/reference/lab/service-blueprint/).
+
+## Prerequisites
+
+* You have opened **ORI Experience Lab** under **Build** and can open the **Service Blueprint** tool.
+* You understand service blueprint phases, lanes, and activity blocks; read [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/) first if you are new.
+* It is best to decide on 3–7 phases and what each layer should hold before you start.
+
+## Steps
+
+1. In the service blueprint list, select **New service blueprint**, fill in **Name** (for example `Appliance retail · in-store purchase`), choose **Blank skeleton** under **Starting point**, and select **Create**. The canvas opens with four phase columns and three default service lines.
+2. Adjust phases: type a phase name directly in the column header, or add columns with **Add phase**; on hover, use **Move left** and **Move right** to reorder, and select the phase colour dot to pick a colour. You can keep an empty column for later; deleting a phase removes its entire column immediately.
+3. Add activity blocks: in the target phase cell of the **Frontstage actions**, **Back stage**, or **Support processes** row, select the empty-state hint or the plus at the bottom right (hint `Add an entry here`) and type the activity text inside the block; Customer actions blocks are added the same way in their lane. A toolbar appears when a block is hovered or selected.
+4. Adjust position and shape: drag a block by its left handle to another phase or another activity layer; it joins the target cell on drop. You can also nudge a block inside a cell or drag its lower-right handle to resize it. For similar activities, use **Duplicate** on the toolbar to make a copy and then edit the text.
+5. Set activity type and emotion (optional): select an activity and select **Properties** on the toolbar to open **Block details**; under **Activity type**, choose Human action, System action, AI action, External service, or Customer interaction. For frontstage, backstage, or support activities, select **Emotion** on the toolbar and pick one of the five faces, or choose **Clear emotion**.
+6. Create a dependency link: hover the first activity, press its edge connection point, drag to the second activity, and release. A link defaulting to sequence is created. Only one link is kept per pair of activities.
+7. Change the relation type: hover the link and two buttons appear at its midpoint; press the type button to cycle through sequence, triggered by result, depends on output, handoff across lanes, and information exchange until the hint shows the relation you want. Press the other delete button to remove the link.
+8. Repeat for the remaining activities and links; use the minimap or scroll to see the whole diagram. Switch to **End-to-end process** view to check the same activities as Business activities, Supporting activities, and Enabling processes, then switch back to **Customer journey** to keep editing.
+9. Confirm the initial canvas hint ("Drag an activity to change its phase or lane, or nudge it within a cell. Drag from an edge handle to another activity to link them.") no longer appears after you create links, and the header save status shows **Saved**; when you need the whole document, open **Overview**, then select **Back to canvas**.
+
+## Expected result
+
+* Phase columns follow the intended order, activity blocks sit in the right phase and lane, text and type are filled in, and staff-layer activities show an emotion badge when needed.
+* Dependency lines with arrows appear between activities; hovering a line lets you cycle the type button through the five relations or remove it with the delete button.
+* After switching views you see the same activities; after a refresh or reopening the blueprint, phases, activities, layer membership, links, and relation types remain saved.
+
+## Related reading
+
+* [Service blueprint interface reference](/en/reference/lab/service-blueprint/): block toolbar, links, lanes, rows, Focus, and Legend.
+* [Service blueprint detailed design and linking reference](/en/reference/lab/service-blueprint-detail/): detailed fields such as activity properties, tags, service metrics, problems, and opportunities.
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/): lane layers, the two views, and the five dependency relations.
+* [How to bind service activities to BPMN processes](/en/howto/build/blueprint-process/): bind process definitions from the engine to activities.

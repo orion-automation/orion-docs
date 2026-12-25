@@ -1,0 +1,39 @@
+---
+title: How to configure service blueprint outcome metrics and data sources
+description: Add outcome metrics to blueprint phases and connect manual, API, BI board, or process mining data sources.
+sidebar:
+  order: 92
+---
+
+After this guide, every phase that needs measuring has a readable outcome metric card in the bottom **Outcomes & metrics** row: it shows the current value, target, direction, and progress, and can take readings from manual entry, API, BI board, or process mining by credibility. For metric direction, the fields, validation, and response text of the four sources, see [Service blueprint detailed design and linking reference](/en/reference/lab/service-blueprint-detail/).
+
+## Prerequisites
+
+* A service blueprint is open with at least one phase.
+* Before connecting an **API** or **Process mining** source, you know an accessible endpoint or process key; an API must allow the current site across origins, and auth tokens are injected by the gateway rather than entered on the canvas.
+* Before connecting a **BI board** source, you have the board link; process mining requires the current deployment to have connected a process mining service.
+* A test fetch sends a real request or reads the process mining service, which may wait on the network or count toward the other side's calls; confirm you have permission first.
+
+## Steps
+
+1. Scroll to the **Outcomes & metrics** row at the bottom of the blueprint and select `+` or the empty-state hint `No outcomes yet` in the target phase cell. A metric card appears in that phase, and the metric name field gets focus.
+2. On the card, fill **Metric name** (for example `on-time delivery rate`), the current value and unit, and the target; select the direction button (↗ / ↘) on the card to switch **Direction**, or choose `Higher is better (target above current)` or `Lower is better (target below current)` in the **Direction** dropdown in Detailed design. When both current value and target read as numbers, the card shows a progress bar.
+3. Select the **Detailed design** button that appears on hover (or double-click a blank area of the card) to open the Metric details drawer, find the **Data source** section, and choose a source type based on the data you have.
+4. For **API**: fill the full `http(s)://` address in **Endpoint**, choose **Authentication** (No auth, Bearer token (injected by the gateway), or API key (injected by the gateway)), and choose **Refresh** (Manual only, Every 15 min, Hourly, or Daily). If the response nests the value in JSON, expand **Field mapping** and fill **Value path**, **Target path**, **Unit path**, and the window from / to paths; leave the value path empty when the response body is the number itself.
+5. Under the API source, select **Test fetch**, wait for the button to return, and read the status and **Response** below: `Last synced: {time}` and `HTTP {status}, value updated` mean the reading has been written back to the card. On failure, check the amber sync error and the message in the response area, fix the address, cross-origin access, or field mapping, and test again. Return to the canvas and confirm the card's current value, unit, and progress are updated.
+6. For **BI board**: fill the board address in **BI link** and select **Open the board** to confirm the link opens in a new window. This source registers only the address and ownership; numbers in BI do not write back automatically, so enter the current value and target on the card or in Metric details.
+7. For **Process mining**: fill the process key (for example `order-to-cash`) in **Process**, and choose a **Reading** such as Cases, Automation, Avg. duration, Blockers, or Completion; unit and direction follow automatically. If `This deployment has no process-mining service yet; once wired up, readings can be imported here.` appears, the current environment cannot fetch data, so keep the configuration; when the service is available, select **Test fetch** and confirm the reading is written back to the card.
+8. Close the drawer and confirm the header save status shows **Saved**; back in the list, check the card: the first three outcome metric summaries show current value, target, and a progress bar, connected readings carry a source icon, and values with progress below 90% are highlighted in amber.
+
+## Expected result
+
+* An outcome metric card appears at the bottom of the target phase, showing metric name, current value, unit, direction, target, and a progress bar when calculable.
+* API and Process mining sources show `Last synced: {time}` and a success response after a successful **Test fetch**, update the card's current value (and the target, unit, and window provided by the API), and refresh automatically in the background at the selected refresh rate.
+* A BI source saves the board link and **Open the board** opens it; numbers stay maintained in BI and must be entered on the card by hand.
+* The list card matches the bottom outcome row on the canvas, and metrics, direction, and source settings remain after reopening the blueprint.
+
+## Related reading
+
+* [Service blueprint detailed design and linking reference](/en/reference/lab/service-blueprint-detail/): outcome metric fields, the four sources, field mapping, validation messages, and the response area.
+* [Service blueprint interface reference](/en/reference/lab/service-blueprint/): outcome row, row switches, and metric display in Report mode.
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/): process information vs outcome readings, and connected vs manual values.

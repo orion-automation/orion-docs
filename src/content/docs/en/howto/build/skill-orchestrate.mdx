@@ -1,0 +1,33 @@
+---
+title: How to orchestrate a skill process
+description: Draw a skill process on Orchestration, name it to set the definition key, and use the canvas assistant.
+sidebar:
+  order: 43
+---
+
+A skill needs its own process canvas to implement its contract. After this guide the skill has a runnable process, and its canvas process ID becomes the skill definition key. Reference: [Skill configuration interface reference — Orchestration tab](/en/reference/build/skill/#5-orchestration-tab).
+
+## Prerequisites
+
+* The skill detail page is open on **Orchestration**, with the steps, branches, and external calls planned.
+* Resources needed by the process, such as connectors, exist in the Capability Center.
+
+## Steps
+
+1. Draw the skill's process on the **Orchestration** canvas; first load shows "Loading orchestration designer…".
+2. Name the process or change its process ID on the canvas; this ID is the **Skill definition key** and appears on Basic info.
+3. To call existing resources such as connectors, select available Capability Center resources on the canvas and configure the nodes.
+4. For AI help on the canvas, select header **Stella** (here it opens the canvas design assistant) to edit canvas nodes and flows; it does not change basic info, trigger rules, parameter contract, or result card.
+5. Check that contract variable names match process variables, then select **Save**.
+
+## Expected result
+
+* Once a flow exists, a brand dot shows beside the **Orchestration** tab with tooltip "Flow drawn".
+* The definition key on Basic info matches the canvas process ID; without an ID, Basic info says the skill has no definition key and cannot be referenced.
+* Saved flow configuration is part of the skill and included when exporting `.orion-skill`.
+
+## Related reading
+
+* [Skill configuration interface reference — Orchestration tab](/en/reference/build/skill/#5-orchestration-tab)
+* [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
+* [About skills](/en/bestpractices/aboutskill/)

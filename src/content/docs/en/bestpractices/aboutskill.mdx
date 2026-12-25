@@ -1,0 +1,50 @@
+---
+title: About skills
+description: What a skill is and how trigger rules, parameter contract, result card, and orchestration shape an agent call.
+sidebar:
+  order: 23
+---
+
+A skill is a Capability Center component that packages a process orchestration as a **capability an agent can call**. It is more than a diagram: it declares in natural language when the skill applies, when it must not be used, what constraints apply, which inputs and outputs it exposes, and how results appear in chat.
+
+## 1. The problem it solves
+
+An agent can call tools, but choosing the right one, passing the right inputs, and presenting the result needs more than a canvas. Callers need the skill's scope and boundaries, a stable field contract, and a readable presentation of process output in conversations.
+
+A skill keeps this outward contract and its orchestration together: an agent wraps the skill, decides with the trigger rules whether to call it, and passes and receives values through the parameter contract.
+
+## 2. What it is and is not
+
+* **It is a capability contract plus its implementation**: trigger rules, parameter contract, chat result card, and orchestration canvas together make one skill.
+* **It is not a standalone chatbot**: it has no model or persona of its own; an agent wraps and calls it, and it can also be used as a process step.
+* **It is not a one-off prompt**: output comes from real process execution, and the result card is rendered from actual output, never rewritten or completed by a model.
+
+## 3. Key concepts
+
+| Concept | Meaning |
+| --- | --- |
+| Skill definition key | Stable identifier and the process ID of its orchestration canvas; change the process ID on the canvas to change the key. |
+| Trigger rules | Three fixed blocks: **Applies to** (requests it handles), **Never applies to** (when not to use it and who should), **Constraints** (hard rules after matching). One rule per line. |
+| Parameter contract | **Input contract** maps external field names to variables the process receives; **Output contract** maps returned field names to variables the process produces. Empty variable means the same name as the field. |
+| Chat result card | Applies only to agents using Chat access that call this skill: after success, actual process output renders as a structured card per configuration. |
+| Orchestration | The skill's own process canvas; its process ID is the skill definition key. |
+| Stella | Built-in authoring assistant that writes basic info, trigger rules, parameter contract, and result card into the draft from conversation. |
+
+## 4. Relationship to other modules
+
+Agents wrap skills on the **Skills** tab; a Chat-access agent calling a skill successfully can show its chat result card in the reply. The orchestration canvas can use Capability Center resources such as connectors. A skill has no model binding; the calling agent or process node determines the model.
+
+## 5. Design trade-offs and limits
+
+* **Three fixed rule blocks**: separating when to use, when not to, and hard constraints lets callers and AI parse consistently; you cannot add custom blocks, so keep each line to one rule.
+* **Definition key follows process ID**: one identifier instead of two to sync; a canvas process without a name has no usable key until you name it in Orchestration.
+* **Result card rendered from real output**: data comes straight from process output and cannot be rewritten by a model; it only applies to Chat-access agents and auto-detects when no fields are configured.
+* **Stella writes the draft only**: AI quickly organizes text and fields but never changes the definition key, orchestration canvas, or icon, and never saves; a person reviews and commits.
+
+## Start here
+
+* [Skill configuration interface reference](/en/reference/build/skill/)
+* [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
+* [How to configure the chat result card](/en/howto/build/skill-result-card/)
+* [How to author skill content with Stella](/en/howto/build/skill-stella/)
+* [How to orchestrate a skill process](/en/howto/build/skill-orchestrate/)

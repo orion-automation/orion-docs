@@ -15,6 +15,10 @@ Before writing, read `.github/skills/orion-docs-authoring/SKILL.md` — it holds
 matrix, target directories, hard rules, and the pitfalls (e.g. never create an undeclared locale
 directory such as `zh-cn/`, it produces 404 ghost routes).
 
+When writing or reviewing a feature/module manual (purpose, buttons/controls, task steps), also read
+`.github/skills/orion-feature-manual/SKILL.md` — it defines the strict Explanation / Reference / How-to /
+Tutorial split. Not every module has a how-to; steps are written per user goal, never as a module tour.
+
 After writing, run the mechanical rule check:
 
 ```

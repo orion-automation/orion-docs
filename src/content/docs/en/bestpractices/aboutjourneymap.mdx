@@ -1,0 +1,79 @@
+---
+title: About Customer Journey Maps
+description: What journey maps solve, how the matrix structures experience data, how emotion curves and the library help.
+sidebar:
+  order: 34
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+Journey Map is the structured experience modeling tool in ORI Experience Lab. Around **one actor and one scenario**, it divides the experience into phases in time order, then records step by step what the customer does, what they want to achieve, what they think and feel, which touchpoints they use, where pain points occur, and how the experience could improve.
+
+## 1. The problem it solves
+
+Experience rarely fails at a single point: customers may be confused while comparing options, fill in the same details repeatedly during application, and lose patience while waiting. Written as prose, conclusions cannot be located; drawn as an unstructured flow, emotions and opportunities disappear.
+
+A journey map turns the experience into cells that can be discussed and traced to specific steps, so teams can:
+
+* Align on "what the customer actually went through" instead of describing it from each department's view;
+* Read the emotion curve to spot the troughs quickly and match them with pain points and opportunities;
+* Reuse personas and touchpoints as shared assets without re-entering them and keep them consistent across maps;
+* Save version snapshots before reviews and tell the whole story clearly with Overview and Report mode.
+
+## 2. What it is — and what it is not
+
+* **It is a structured experience matrix**: fixed information dimensions on the left, phases horizontally on the right, and steps inside each phase. Actions, goals, thoughts and feelings, emotions, touchpoints, pain points, and opportunities all attach to steps.
+* **It is not a freeform canvas**: you cannot draw arbitrary shapes or links. Phases and steps can be dragged to reorder, but all information lives in matrix cells or the inspector, so the model always stays readable.
+* **It is not a research or analytics tool**: it does not run surveys, collect tracking data, or compute conclusions automatically. Emotion scores and pain severities reflect the modeler's judgment.
+* **It is not a BPMN process**: steps and opportunities can reference existing process definitions as entry points, but they do not generate or execute processes.
+* **One map tells one actor's one scenario**: create another map for a second actor or scenario instead of stacking several people in one map.
+
+## 3. Concepts and how to read a map
+
+### 3.1 Phases, steps, and information dimensions
+
+Phases form the skeleton from left to right in time order; each phase contains steps, the smallest unit of recording. The **information dimensions** on the left unfold different sides of the same steps in rows: Journey step, Customer action, Customer goal, Touchpoints, Thoughts and feelings, Customer emotion, Pain points, and Opportunities. Dimensions can be shown or hidden and moved up or down without deleting any data.
+
+### 3.2 Emotion curve
+
+Each step can be rated on a five-level scale (Terrible, Bad, Neutral, Good, Delightful); unrated steps stay empty. The **Emotion curve** below the matrix connects ratings in step order and breaks at unrated steps. A dip marks the trough most worth investigating, usually a candidate for a pain point or an opportunity. A flat curve does not prove a good experience; more often it means evidence is still missing.
+
+### 3.3 Matrix, Overview, and Report mode
+
+The same data can be read three ways:
+
+* **Matrix** is for editing: fill cells one by one, drag phases and steps to reorder, and edit every property of the selected object in the inspector on the right.
+* **Overview** is for reading: a read-only long story from actor, goal, scenario, and scope to the emotion curve, step-by-step details of each phase, pain points, and opportunities. Selecting a step in Overview returns to Matrix and opens that step.
+* **Report mode** is for reviews and presentations: editing entries such as undo/redo, Guide, Journey library, inspector, dimension menu, and add buttons are hidden, leaving only the view switch, the report toggle, and CSV export. It stores no state and returns to editing after leaving.
+
+### 3.4 Journey library and Guide
+
+The Journey library stores reusable **personas** and **touchpoints**. Steps can link to library touchpoints, and the basic info panel lets you pick a persona as the star of the whole map. Library items are independent from individual maps: deleting a persona or touchpoint unlinks references but does not delete maps. A temporary touchpoint not added to the library exists only inside its map.
+
+**Guide** on the canvas is a complete method handbook that does not depend on current data: it explains the role of journey maps, core terms, the five elements of a usable map, field-by-field definitions with good and bad examples, three sets of phase-splitting references, how it differs from experience maps, service blueprints, and user story maps, what the investment produces, and the path through this tool. Use it to align your team before modeling or to settle a disagreement field by field.
+
+## 4. How it relates to other capabilities
+
+* **Service Blueprint**: the journey is the first half and the blueprint the second. A blueprint can be created from a journey map, carrying phase names, colors, and customer actions. The blueprint references the journey, and its properties let you sync the phase axis later.
+* **BPMN processes**: steps and opportunities can link to process definitions in the engine (showing name and version) as a reference to "which process supports or implements this step". Processes must exist in the engine first, and search depends on a working engine connection.
+* **Version history**: auto-save keeps only the latest state. Version history stores snapshots you explicitly confirm, up to 20 per map, and backs up current content automatically before a restore.
+
+## 5. Trade-offs and limits
+
+* **Fixed matrix vs freeform canvas**: the matrix restricts placement but returns structure, comparability, and a model that never turns messy. The cost is that complex non-linear branches or service flows cannot be expressed here; use a service blueprint or BPMN for those.
+* **Step-level emotion ratings vs automatic averages**: the curve uses step ratings and breaks where there is none, so "not filled" is never misread as "neutral". The cost is that modelers must judge each step; otherwise the curve has gaps.
+* **Reusable assets vs inline text**: personas and touchpoints in the Journey library can be reused across maps and maintained in one place. However, library items are shared, so edits affect every map referencing them. Temporary touchpoints can still live only in a map.
+* **Auto-save latest state vs manual snapshots**: auto-save reduces loss, but cannot return to an arbitrary moment; checkpoints rely on Version history. Snapshots store the whole document, do not provide diff comparison, and are capped.
+* **Read-only report mode vs editing**: read-only presentation prevents accidental changes during reviews, but persists nothing and does not allow edits inside report mode.
+* **Local-first storage**: records live in the current browser by default; cross-device use depends on whether the deployment enables cloud mirroring. Use JSON export and import for long-term backup or migration. CSV is for spreadsheet reading only and cannot be re-imported.
+
+## Start here
+
+* Review every control of a journey map: [Customer Journey Map interface reference](/en/reference/lab/journey-map/)
+* Understand shared entry, lists, and dialogs: [ORI Experience Lab interface reference](/en/reference/lab/lab/)
+* Start modeling: [How to map a customer journey with the matrix and locate emotional lows](/en/howto/build/journey-model/)
+* Build reusable assets: [How to build and reuse personas and touchpoints](/en/howto/build/journey-assets/)
+* Keep checkpoints: [How to save and restore journey map versions](/en/howto/build/journey-versions/)
+* Review and present: [How to review a journey with Overview and Report mode](/en/howto/build/journey-review/)

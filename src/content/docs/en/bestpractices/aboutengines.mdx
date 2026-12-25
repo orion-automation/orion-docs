@@ -1,0 +1,86 @@
+---
+title: About My Engines
+description: What My Engines is, what the runtime engine connection list manages, and the trade-offs behind credentials and defaults.
+sidebar:
+  order: 31
+---
+
+**My Engines** is where you maintain the **connection details of the cloud engines that process apps use when deployed and run**. It does not manage the engine service itself. It keeps a connection list that other ORION screens read: the engine's name and stage, its root URL, the Basic account used to call it, and which engine is preferred by default.
+
+## 1. The problem it solves
+
+An organization usually runs several process engines at once: one for development, one for test or QA, and one for production releases. Different business apps may also live on different engines. If everyone enters an address and account from scratch every time they deploy or inspect run results, three problems follow:
+
+* **Wrong environment**: the address is visible only at deploy time, so nothing shows at a glance which engine is production.
+* **Wrong credentials**: the same engine address is retyped by different people, and inconsistent accounts are hard to diagnose.
+* **No reuse**: after adding an engine or rotating a password, every screen that uses it has to be filled in again.
+
+My Engines turns the connection details into a named, testable list with a default marker. Deployment and run screens only choose an entry from that list, so the address, stage, and authentication are maintained in one place.
+
+## 2. What it is and is not
+
+* **It is a directory of runtime engine connections**: name, stage, engine root URL, authentication user name, note, and default flag, plus the Basic credentials used when calling the engine.
+* **It is not the engine service**: ORION does not start, stop, scale, or monitor engines here, and does not manage process instances, tasks, or deployment versions on them. Those belong to deployment and run screens.
+* **It is not an engine user or permission center**: the Basic user name and password stored here are only used to call the engine API. They do not create engine accounts or change what an account may deploy or run on the engine.
+* **It is independent of the business architecture**: **My Business Architecture** lower on the same page is separate data used for process classification, coding, and assignment. It plays no part in deployment connections. The two share a page only; their saves and data never affect each other.
+
+## 3. How it works
+
+### 3.1 Name, stage, and default engine
+
+The name is how your team recognizes the engine in the list and in deploy dropdowns. The stage identifies the lifecycle phase and orders engines in the list as **Dev, Test, QA, Prod**. Stage is a label and sorting key only; it does not restrict who may deploy to which engine.
+
+Within a stage, **the most recently modified engine comes first**. The list has no manual drag ordering, search, or filter. After an engine is added or edited, it appears within its stage by most recent update time.
+
+**Default engine** is a list-level preference:
+
+* The list holds at most one default engine. Marking another engine as default clears the previous marker.
+* When the list contains exactly one engine, that engine is always the default and the option cannot be cleared.
+* With several engines, the current default can be cleared, so the list may temporarily have no default; deployment then falls back to the first engine in the list.
+* Deleting the default engine does not choose a replacement automatically. If only one engine remains after deletion, that remaining engine becomes the default.
+
+### 3.2 Test first, save second
+
+When adding or editing an engine, **passing a connection test is required before saving**. Every time the dialog opens it starts in the "not tested" state; even if you only changed the name, note, or default flag, the current form must pass one test before it can be saved.
+
+The test sends one real request with the engine URL and authentication currently entered. It verifies two things: the address is reachable from the network, and the current account passes authentication. The result only answers "connected or not"; it does not show an engine version and does not check version compatibility.
+
+As soon as the address, user name, or password changes, the previous test result is cleared and another test is needed. Changing only the name, stage, note, or default flag does not invalidate a passed test. This rule guarantees that the saved address and credentials are exactly the pair that was just verified.
+
+### 3.3 Credential boundary: the list syncs, the password stays local
+
+The engine list's **name, stage, URL, note, and default flag** are stored with your signed-in account. Signing in on another device still shows the same list.
+
+The **Basic user name and password are stored only in this browser**. They are never uploaded or synced to the server and do not travel with the list to other devices. On another device or browser the engine entry is still there, but you must enter that engine's user name and password again before it can be called. The Auth column only shows the saved user name (or `—` when there is none); the password is never displayed anywhere.
+
+Clearing both the user name and password on an existing engine and saving means the engine no longer uses authentication, and the credentials previously saved in this browser for that engine are deleted.
+
+### 3.4 Basic authentication comes as a pair
+
+This version supports **Basic authentication only**; no other authentication type is offered. Fill either both user name and password, or neither (meaning the engine requires no authentication). Filling only one is rejected before saving, because an authentication header with half the pair cannot pass the engine's check.
+
+## 4. Relationship to other modules
+
+| Where it is used | How it uses My Engines |
+| --- | --- |
+| Process and decision deployment | Choose the target engine and credentials. The dialog prefers the default engine on open, or the first engine when there is no default. Deployment or authentication failures point you back to My Engines to fix the URL or credentials. |
+| Business app run section and **Run engine** | Choose an engine to inspect the processes and decisions deployed on it. When no engine is configured or credentials cannot be read, the empty or error state links to My Engines. |
+| My Business Architecture | An independent area lower on the same page. It shares only the page entry; it does not read the engine list or use engine credentials. |
+
+For choosing an engine during deployment and diagnosing failures, see [How to publish for review and deploy to an engine](/en/howto/build/publish/).
+
+## 5. Trade-offs and limits
+
+* **Central list vs local credentials**: keeping connection details in an account-synced list gives deployment and run screens one shared source; keeping user names and passwords in each browser means they must be re-entered on a new device. This trade-off keeps passwords out of synced or exported data.
+* **Mandatory test before save vs editing at any time**: testing first prevents saving an unreachable URL or an invalid password; the cost is that while an engine is unreachable, its name, note, or default flag cannot be saved either until connectivity, CORS, or the address is fixed.
+* **Sole engine forced as default vs free choice**: forcing the only engine to be the default removes the ambiguous "one engine but no default" state; allowing several engines to have no default lets deployment fall back to the first entry rather than guessing. This reduces accidental production selection, but always check which engine carries the **Default** badge before deploying.
+* **Basic only vs multiple auth schemes**: Basic user name and password covers the most common engine connection and keeps the form simple. Engines that require tokens, OAuth, or other schemes cannot be connected through this list yet.
+* **System ordering vs manual ordering**: ordering by stage and most recent update brings recently adjusted engines forward, but you cannot pin a team-specific order. Use clear naming conventions when you need to locate engines quickly.
+
+## Getting started
+
+* Check every list column, dialog field, test result, and message: [My Engines interface reference](/en/reference/engines/engines/)
+* Connect your first or next engine: [How to connect a cloud engine](/en/howto/build/engine-add/)
+* Rotate an address or password, or switch the default: [How to change an existing engine](/en/howto/build/engine-edit/)
+* Learn about the business architecture on the same page: [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/)
+* Deploy a process to a connected engine: [How to publish for review and deploy to an engine](/en/howto/build/publish/)

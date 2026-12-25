@@ -1,0 +1,34 @@
+---
+title: How to set the agent output format
+description: Choose the agent output format, fill example or variables and instructions, and allow AI polishing.
+sidebar:
+  order: 54
+---
+
+After this guide the agent returns answers shaped by your format and instructions for people or downstream systems. Details: [Agent configuration interface reference — Output tab](/en/reference/build/agent/#6-output-tab).
+
+## Prerequisites
+
+* The agent detail page is open on **Output**.
+
+## Steps
+
+1. Choose an **Output format**: **Plain text** (safest, good to read aloud), **Markdown** (headings, lists, bold; longer answers), **JSON** (fixed structure for other systems), or **Variable list** (fields listed for other systems).
+2. Fill the matching details:
+   * for **JSON**, write an example in **Output example**; **Format** tidies it;
+   * for **Variable list**, fill **Variable name**, **Type**, **Required**, **Example**, and **Description** rows; names must match fields in the answer.
+3. Write **Output instructions**: what to write and in what order.
+4. For **Plain text** or **Markdown**, optionally turn on **Allow ORION AI to polish the answer** to rewrite before display.
+5. Select **Save**.
+
+## Expected result
+
+* A valid JSON example shows "Valid format", an invalid one shows "Invalid format"; saving is blocked with tooltip "The output example is not valid JSON. Fix it before saving." and switches to Output.
+* Empty variable list shows "No output variables yet" and "Enter the first variable name in the blank row below."; blank rows are not saved; required fields must appear or output is incomplete.
+* ORION AI polishing is offered only for Plain text and Markdown; JSON and variable list are machine-read, so rewriting is not offered.
+
+## Related reading
+
+* [Agent configuration interface reference — Output tab](/en/reference/build/agent/#6-output-tab)
+* [How to write agent persona and runtime limits](/en/howto/build/agent-behavior/)
+* [About agents](/en/bestpractices/aboutagent/)

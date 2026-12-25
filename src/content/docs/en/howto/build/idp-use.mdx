@@ -1,0 +1,37 @@
+---
+title: How to connect Document AI to a process
+description: Select Document AI in a process, fill the file variable, and optionally override prompts or schema.
+sidebar:
+  order: 71
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+After this guide the node processes the specified file types and returns validated structured output to later process nodes. Reference: [Document AI configuration reference — Process panel](/en/reference/build/idp/#8-process-panel-document-ai-section).
+
+## Prerequisites
+
+* The configuration resolved every pre-publish checklist item and is **Published**; output schema is valid and model configured (see [How to configure document extraction](/en/howto/build/idp-configure/)).
+* The target workspace's business app and a process are open, with a file-type process variable holding the document.
+
+## Steps
+
+1. Place an External Task service task on the canvas and select it.
+2. In **Quick set** of the **General** group, switch to **Capability Center** and choose the configuration (skip "Unpublished" or "Invalid Schema" records).
+3. In the **Document AI** section at the top of the node, fill **File variable** with the process variable name holding the document, e.g. `invoiceFile` — one name, no expression.
+4. Optionally expand the section and override System prompt, Extraction prompt, or Output JSON Schema (**Format** available) for this node only.
+5. Save the process and verify on a run.
+
+## Expected result
+
+* Selecting writes the topic, reference, and parameters; runtime reads the document from the file variable, accepts only allowed types, rejects files exceeding limits before parsing, and returns schema-validated output to the process.
+* File variable validation: empty asks for a file variable; an expression explains it evaluates to a file object rather than a variable name; an invalid name must start with a letter or underscore and contain letters, digits, underscores; multiple names are rejected with only one supported.
+* If the configuration is deleted in the Capability Center, the node top shows it was not found; saved node-level overrides remain effective.
+
+## Related reading
+
+* [Document AI configuration reference — Process panel](/en/reference/build/idp/#8-process-panel-document-ai-section)
+* [How to configure document extraction](/en/howto/build/idp-configure/)
+* [About Document AI](/en/bestpractices/aboutidp/)

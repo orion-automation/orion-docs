@@ -1,0 +1,104 @@
+---
+title: Skill configuration interface reference
+description: "Reference for the skill detail page: header, tabs, Stella authoring assistant, import/export, and save behavior."
+sidebar:
+  order: 13
+---
+
+This reference describes the skill detail page by area: header, tabs, Stella, import/export, and save behavior. Purpose and trade-offs: [About skills](/en/bestpractices/aboutskill/); task routes: [Related tasks](#related-tasks).
+
+## 1. Structure and header
+
+Tabs: **Basic info**, **Trigger rules**, **Parameter contract**, **Orchestration**.
+
+| Header control | Purpose | Conditions and feedback |
+| --- | --- | --- |
+| Name, version tag, tags | Identity and metadata. | Name read-only; unsaved dot with tooltip "Unsaved changes". |
+| **Stella** | Open or collapse the assistant drawer. | On other tabs controls the **Skill authoring assistant**; on Orchestration controls the canvas design assistant. Can switch to full width when narrow. |
+| Languages | Multilingual name, description, tags with AI translation. | See [How to maintain component languages](/en/howto/build/component-i18n/). |
+| Import | Open **Import skill configuration** to replace the skill config as a snapshot. | Draft only; save afterwards. |
+| Export | Download current draft (with unsaved changes) as `.orion-skill`. | — |
+| Save | Write draft to the record. | Briefly "Saved"; failure "Save failed"; warns before overwriting an unparseable old config. Leaving asks "You have unsaved changes. Leave anyway?". |
+
+## 2. Basic information tab
+
+| Field / display | Purpose | Rules and messages |
+| --- | --- | --- |
+| Skill definition key | Stable identifier and process ID of orchestration. | Read-only; hint "Automatically taken from the process ID on the Orchestration tab and cannot be edited here." Missing ID: "The orchestration process has no process ID yet, so the skill has no definition key and processes cannot reference it." with **Name it in Orchestration**. |
+| Status and last updated | Read-only Draft / Published and update time. | — |
+| Description | What this skill record is for; shown in component lists. | — |
+| Tags / Version tag / Icon | Retrieval and recognition metadata. | Version tag is free text. |
+
+## 3. Trigger rules tab
+
+Three fixed rule blocks; blocks cannot be added or deleted. One rule per line; blank lines ignored. Each block shows its filled rule count (e.g. "N rules").
+
+| Block | Purpose | Examples |
+| --- | --- | --- |
+| Applies to | Requests this skill should handle. | "Employee onboarding", "Purchase request approval". |
+| Never applies to | Requests this skill must not handle and who should handle them. | Explain which role or skill should handle that request instead. |
+| Constraints | Hard rules after matching. | "Amounts over 100,000 need second-level approval"; "Contracts must be reviewed by Legal". |
+
+The Trigger rules tab badge shows how many of the three blocks have content.
+
+## 4. Parameter contract tab
+
+### 4.1 Input and output contracts
+
+Both tables share columns: **Field name**, **Variable**, **Type**, **Required**, **Description**, **Example**. Blank rows are never saved.
+
+| Table / column | Purpose and rules |
+| --- | --- |
+| Input contract | Inputs passed to the process when the skill is called. **Field name** is the external name; **Variable** is the process variable receiving it (placeholder "Same as field name by default"; blank means same name). Header hint explains: "Variables handed to the process when calling the skill — left is the external field name, right is the variable receiving it in the process (blank means the same name)." |
+| Output contract | Results returned to the caller. **Field name** is the external return name; **Variable** is the process variable producing it; same placeholder and rule as inputs. |
+| Type | String, number, integer, boolean, object, or array. |
+| Required | When checked, the field must be provided / must appear. |
+| Description / Example | Meaning and sample value; output fields can be picked quickly for the result card. |
+
+### 4.2 Chat result card
+
+Located below the parameter contract; applies only to agents using **Chat** access that call this skill: after success, actual process output is rendered as a structured card in the reply. Card data comes directly from process output, rendered by configuration; the model never rewrites or completes it.
+
+| Control | Purpose | Rules |
+| --- | --- | --- |
+| Display (`Display`) | Choose **Auto detect**, **Custom config**, or **No result card**. | Auto detect decides fields from actual output; No result card means no extra structured card after success. |
+| Card title (optional) | Custom title. | Placeholder "Leave blank for the default title". |
+| Custom field table | Shown for **Custom config**; columns **Label**, **Output field / path**, **Display type**. | Configure which fields to show; with no fields configured it falls back to auto detect. |
+| Label | Name shown on the card. | Blank uses the field name. |
+| Output field / path | Which process output supplies the value. | Pick from the output contract or type a custom field/path such as `order.orderNo`. |
+| Display type | **Text**, **Primary**, **Status**, **Amount**, **Date**. | Primary (IDs/codes) supports one-click copy. |
+| Drag handle | Reorder fields on the card. | — |
+
+## 5. Orchestration tab
+
+The skill's own process orchestration canvas. First load shows "Loading orchestration designer…"; once a process is drawn, a brand dot appears beside the Orchestration tab with tooltip "Flow drawn". Name or change the process ID on the canvas; the definition key in Basic info follows. Capability Center resources such as connectors can be used on the canvas.
+
+On this tab, header **Stella** opens the canvas design assistant for nodes and flows; it does not write Basic info, Trigger rules, Parameter contract, or the result card. Other tabs open the skill authoring assistant.
+
+## 6. Stella authoring assistant
+
+| Area / control | Purpose | Notes |
+| --- | --- | --- |
+| Title and empty state | Panel title "Skill authoring assistant"; empty state shows `Write "{name}"` and filled rule blocks / parameters (`{rules} rule blocks · {params} parameters`). | Explains: describe when to use, what to pass, what to return; Stella writes basic info, trigger rules, parameter contract, and result card; you review and save. |
+| Input and suggestions | Describe the skill or click a suggestion. | Suggestions: draft three rule blocks from the skill name; complete input/output contracts from business purpose; generate a result card from inputs, outputs, and intent; write a list description with 2–3 tags; check rule and contract consistency. |
+| Send / Stop | Send and wait for the assistant to organize content. | Processing shows "Organizing the skill content…"; Stop available. |
+| Updated this turn | Lists changed fields in this turn. | Completion shows "Updated N items"; no changes writes no draft; failure "Not completed: reason", retry or **Run again**. |
+| Run again / Clear conversation | Regenerate from the last request / start a new topic. | Clearing confirms "This will delete `{count}` messages in this conversation; skill content is not affected." |
+| What Stella can do for a skill | Expand capability details. | Writes basic info (one-line description, tags, version tag), three rule blocks, parameter contract, checks consistency, generates the chat result card (auto detect / custom fields / none). |
+
+**Boundaries**: Stella edits only basic info, trigger rules, parameter contract, and chat result card; it never changes the definition key, orchestration canvas, or icon, and never saves for you — edits live only in draft tabs.
+
+## 7. Import and export
+
+Header **Import** opens **Import skill configuration**: paste `.orion-skill` content or **Choose file**, **Parse**, then **Import**. Hint: "Paste the skill file exported from this page (`.orion-skill`) here, or pick the file directly. Recognized by content, not by suffix."
+
+* Full replacement: definition key, input/output contracts, three rule blocks, icon, and orchestration all follow the file; entries missing from the file are cleared in the draft; the skill definition key also comes over, so avoid collisions.
+* Parse shows "Skill configuration read from the export file"; draft only until **Save**. Legacy files are normalized; missing `orionSkill` marker, empty content, invalid JSON, or newer versions report errors without overwriting the draft.
+* **Export** downloads the current draft (with unsaved changes) as `.orion-skill`. Shared flow: [How to import or export component configuration](/en/howto/build/component-transfer/).
+
+## Related tasks
+
+- [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
+- [How to configure the chat result card](/en/howto/build/skill-result-card/)
+- [How to author skill content with Stella](/en/howto/build/skill-stella/)
+- [How to orchestrate a skill process](/en/howto/build/skill-orchestrate/)

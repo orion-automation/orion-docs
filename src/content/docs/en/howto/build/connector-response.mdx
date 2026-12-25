@@ -1,0 +1,34 @@
+---
+title: How to write response fields back to process variables
+description: Map status code, response body, and response fields to process variables for later nodes.
+sidebar:
+  order: 21
+---
+
+After this guide, the response returned when a process calls the connector is stored in process variables for later nodes. Field definitions: [Connector interface reference — Response tab](/en/reference/build/connector/#7-response-tab).
+
+## Prerequisites
+
+* A connector with method and endpoint URL configured (see [How to integrate a REST endpoint](/en/howto/build/connector-request/)) is open.
+* You have a real response JSON or know the field paths to extract.
+
+## Steps
+
+1. Open the **Response** tab.
+2. Fill **Store status code in variable** with a process variable name, e.g. `orderStatus`.
+3. Fill **Store response in variable** with a process variable name, e.g. `orderDetail`.
+4. Paste a real response JSON in **Response sample**; **Format JSON** tidies it.
+5. To extract individual fields, add rows in **Response body fields**: **Response field** (path such as `data.orderId`), **Type**, **Process variable**, **Required**, **Description**. Or select **Generate fields from response** from the sample and remove unused rows.
+6. Select **Save**; if this is a new connector, publish it from the Capability Center list.
+
+## Expected result
+
+* Columns are **Response field**, **Type**, **Process variable**, **Required**, **Description**, **Actions**; no Source column. Blank rows are not saved.
+* Status code, full body, and each response field write to their own variables independently; even without field mappings the full body is available through **Store response in variable**.
+* After saving, later process nodes can read the status code and response content from the configured variables.
+
+## Related reading
+
+* [Connector interface reference — Response tab](/en/reference/build/connector/#7-response-tab)
+* [How to test a connector request](/en/howto/build/connector-test/)
+* [How to reference a connector in a process](/en/howto/build/connector-use/)

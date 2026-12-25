@@ -1,0 +1,44 @@
+---
+title: How to assign a process to the architecture and generate its code
+description: Assign each BPMN process to an enabled domain, capability, and process group, then generate and save its process code.
+sidebar:
+  order: 85
+---
+
+After this task, the target processes in the current BPMN have a business domain, business capability (when applicable), process group, and a unique process code. The code is saved with the process immediately and appears in the workspace business architecture view. For fields, option rules, and historical assignments see [My Business Architecture reference — Maintain business architecture dialog](/en/reference/engines/business-architecture/).
+
+## Prerequisites
+
+* At least one process group is **enabled** with a valid business domain code and process group code; see [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/) or [How to import an Excel process architecture](/en/howto/build/business-architecture-import/). When none is enabled, the dialog banner points you to enable process groups.
+* You have opened the target BPMN process file in the business app editor and know the business domain, capability (when that domain has the layer), and process group for each process.
+* You understand that generating a code takes that process group's current serial and saves the process immediately, and that regenerating takes another new number and replaces the existing code.
+
+## Steps
+
+1. Select **Business architecture** on the process editor toolbar (when space is tight, open the collapsed toolbar menu and choose the same item) to open **Maintain business architecture**. Every process in the current BPMN has its own card; identify the target by the process name at the top of the card.
+2. On the target process card, choose an enabled business domain from **Business domain**. Options include only domains with at least one enabled process group.
+3. When the chosen domain has a capability layer, **Business capability** appears: choose the capability, or choose `Not in a capability` when the process belongs to no capability and that domain has direct process groups. The field does not appear for domains without a capability layer.
+4. Choose the process group from **Process group**. Options are the enabled process groups in that domain, filtered by the chosen capability.
+5. Check the read-only **Process code** box: before generation it previews the code that would be taken from the current assignment and serial (for example `STRAT_G02_0007`), and the button reads **Generate**. If it shows "Not generated" or the button is unavailable, the chosen group has incomplete codes or is not enabled; fix it in My Business Architecture and reopen this dialog.
+6. Select **Generate**. The system immediately takes the current serial, increments that process group's serial by one, and saves the process; the button becomes **Regenerate** and a **Code saved** receipt appears beside it. Generation takes effect immediately and is not undone by closing or cancelling the dialog.
+7. For other processes in the same file, repeat steps 2 to 6 on each card.
+8. When everything is done, select **Apply** to close the dialog. After that, avoid **Regenerate** unless necessary: it replaces the current code with one using a new serial, never reuses the old number, and asks no confirmation.
+
+**Two cautions**
+
+* If you change the business domain, capability, or process group after generating, the displayed draft process code is cleared and you need to select **Generate** again. Selecting **Apply** directly then saves the new assignment with no process code (the previous code is cleared too).
+* If you change an assignment before closing but never select **Apply** or generate again, those changes are not saved; results already generated remain saved.
+
+## Expected result
+
+* After Generate, the card shows **Code saved** beside the button and the button changes to **Regenerate**. The matching process group's Next Number in My Business Architecture has already incremented, so the next preview shows the following number.
+* After Apply, the dialog closes and the **Business architecture** button on the process editor toolbar shows a status dot. The assignment and process code are saved with the process content and are carried when the process is exported or deployed to an engine.
+* In the workspace **Business architecture** view, the **Process code** column of the process shows the generated code, and the process can be browsed by business domain, business capability, and process group; the capability map shows the process under the enabled structure.
+* If the process already had an old code, regeneration saves the new code. If external systems or documents still reference the old code, update them separately.
+
+## Related reading
+
+* [My Business Architecture reference](/en/reference/engines/business-architecture/): controls, historical assignments, states, and save behavior of the Maintain business architecture dialog.
+* [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/): how process codes are built, number-taking rules, and the trade-offs of controlled codes.
+* [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/): fix code conflicts, fill missing codes, or adjust serial numbers.
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/): publish and deploy a process carrying its business architecture assignment.

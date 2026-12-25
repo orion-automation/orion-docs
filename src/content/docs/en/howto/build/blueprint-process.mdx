@@ -1,0 +1,39 @@
+---
+title: How to bind service activities to BPMN processes
+description: Bind blueprint activities to BPMN process definitions, mark the relation, and create a new process from the activity.
+sidebar:
+  order: 93
+---
+
+After this guide, the target activity carries one or more BPMN process definitions: the block footer shows the bound count, and the process panel shows a read-only diagram preview, version, and 14-day instance trend, with jumps to the Designer or Run Center. For the panel tabs, preview, search states, design file dialog, and new process fields, see [Service blueprint detailed design and linking reference](/en/reference/lab/service-blueprint-detail/).
+
+## Prerequisites
+
+* A service blueprint is open with at least one Frontstage, Backstage, or Support activity block.
+* **Binding an existing process**: ORION is connected to a process engine (configured in My Engines, reachable with valid credentials), the process is deployed, and your account can see its process definition.
+* **Creating a process**: your account can enter a process design workspace and the target workspace already has a business app; if not, create one in Design first.
+* A test jump opens the Designer or Run Center in a new tab; viewing the preview alone does not modify the process definition.
+
+## Steps
+
+1. Hover over or select the target activity block on the canvas and select **Process** on the floating toolbar (you can also select the process count pill at the bottom of the block, or work in the **Linked processes** section of the Block details drawer). The process panel opens.
+2. Type part of the process name in the search field (placeholder `Type a process name, then Enter`) and pause or press Enter to search. If the engine connection fails, `Query failed: {error}` appears; with no match, `No matching process definition` appears.
+3. Select the target process in the results; it binds to the current activity and becomes a tab. The panel loads an enhanced read-only preview and shows the process name, key, version, and 14-day instance trend. If the process is suspended, **Suspended** appears beside the name.
+4. In the relation button group below the preview, choose **Decomposes**, **Implements**, or **Supports** to state the business relation between the process and the activity; the default is **Implements**. Select the preview or **Enlarge** to check the full diagram if needed.
+5. Select the more actions button (vertical three dots) to the right of the name row to see **Open in Designer** and **Go to Run Center**. The first time you choose **Open in Designer** and have not confirmed a design file, the **Choose the design file for this process** dialog opens: filter by file or project name, select the file marked `This file contains the process`, and select **Open**. After you confirm, the Designer opens in a new tab and the same binding opens that file directly later. **Go to Run Center** opens the process definition's monitor page in a new tab.
+6. To bind more processes to the same activity, select the plus in the tab row (**Link a process**) and repeat the search and selection; switch tabs to view each preview and trend. If you bound the wrong one, select the unlink icon by the current tab name (**Unbind this process**); it removes only that binding and does not affect the definition in the engine.
+7. If the engine has no matching process yet, select **Create a process for this activity** at the bottom of the search results; in the **New process** dialog, choose a **Workspace** and **Business app**, fill **Process name** (for example `Order fulfilment main process`), and select **Create and open**. The process file is created under Orchestration in the selected app, binds automatically to the current activity, and opens in the Designer in a new tab. If the selected workspace has no business app, the dialog shows `This workspace has no business app yet. Create one in Design first.`; create one in Design first.
+8. Close the panel or drawer and confirm the activity block footer shows the process count pill (hover hint `Processes bound: {n}`) and the header save status shows **Saved**; the same bindings and previews also appear in the **Linked processes** section of Block details.
+
+## Expected result
+
+* The target activity block footer shows the process count pill; opening the process panel shows the matching process tabs, read-only diagram, name / key / version, relation type, and 14-day instance trend.
+* After the design file is confirmed once, **Open in Designer** opens that BPMN file directly in a new tab; **Go to Run Center** opens the monitor page for that process definition.
+* After a process is created, the file sits under Orchestration in the selected business app, the activity binds automatically, and the Designer opens in a new tab; if creation fails, the dialog shows `Could not create the process. Try again later.`.
+* Unbinding removes only the link between the activity and the process definition; it affects neither the definition in the engine nor references to that process from other activities or blueprints.
+
+## Related reading
+
+* [Service blueprint detailed design and linking reference](/en/reference/lab/service-blueprint-detail/): process panel, Enlarge, design file confirmation, New process, and "Also used in".
+* [Service blueprint interface reference](/en/reference/lab/service-blueprint/): block footer, toolbar, and relation links.
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/): blueprints and BPMN processes share business semantics, not execution semantics.

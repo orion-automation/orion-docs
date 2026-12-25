@@ -1,0 +1,39 @@
+---
+title: How to integrate a REST endpoint
+description: "Create a connector: set method, URL, parameters, and request body, then save and publish it."
+sidebar:
+  order: 20
+---
+
+After this guide you will have a connector describing how to call your REST endpoint, ready to be referenced by process service tasks. Full field definitions are in the [Connector interface reference](/en/reference/build/connector/).
+
+## Prerequisites
+
+* A **Connector** component exists and its detail page is open; see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/).
+* You know the endpoint's HTTP method, URL, and request format (query parameters, headers, sample body).
+
+## Steps
+
+1. Choose the **Method** (GET, POST, PUT, PATCH, DELETE) on the request row above the tabs.
+2. Enter the full URL or relative path in **Endpoint URL**, e.g. `https://api.example.com/v1/orders/${orderId}`. Use `${variableName}` where process variables are needed; matching path parameter rows are generated in **Params**.
+3. On **Params**:
+   * add query parameters with **Name**, **Value**, **Required**, and **Description**; click the source icon before the value to switch **Constant**, **Variable**, or **Expression**; type bare text for Variable and Expression;
+   * check the auto-generated **Path parameters** rows (do not add them manually);
+   * add request headers, e.g. `Content-Type: application/json` for a JSON body.
+4. If the request has a body, open **Body**: write the **Request body template** (full JSON, **Format JSON** available), or fill **Request body fields** with name, source, required, description, then use **Generate fields from body** if helpful.
+5. On **Basic info**, write **Description** (what the endpoint does, data source, limits), optionally set **Tags**, **Version tag**, and **Icon**.
+6. Select **Save**, then publish from the Capability Center list (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+
+## Expected result
+
+* The live request summary shows the method badge and compiled URL with query parameters, updating as you edit.
+* `${name}` in the URL appears as path parameter rows. Unanchored path parameters show a red message and block saving until you add them to the URL or remove them from the table.
+* An invalid JSON body template shows a warning mark; request body fields are written as strings, so use the template for exact types.
+* The header briefly shows "Saved"; after publishing, the connector can be selected from **Quick set** in a process (see [How to reference a connector in a process](/en/howto/build/connector-use/)).
+
+## Related reading
+
+* [About connectors](/en/bestpractices/aboutconnector/)
+* [Connector interface reference](/en/reference/build/connector/)
+* [How to write response fields back to process variables](/en/howto/build/connector-response/)
+* [How to test a connector request](/en/howto/build/connector-test/)

@@ -1,0 +1,121 @@
+---
+title: Agent configuration interface reference
+description: "Reference for the agent detail page: header, tabs, import/export, and process binding panels."
+sidebar:
+  order: 14
+---
+
+This reference lists controls, fields, options, states, and messages on the agent detail page and process binding panels. Purpose: [About agents](/en/bestpractices/aboutagent/); routes: [Related tasks](#related-tasks).
+
+## 1. Structure and header
+
+Tabs: **Basic info**, **Behaviour**, **Model**, **Skills**, **Output**.
+
+| Header control | Purpose | Feedback |
+| --- | --- | --- |
+| Name, version tag, tags | Agent identity and metadata. | Unsaved dot with "Unsaved changes". |
+| Languages | Multilingual name, description, tags with AI translation. | See [How to maintain component languages](/en/howto/build/component-i18n/). |
+| Import | Open **Import agent configuration** to replace prompts, model, and skills as a snapshot. | Button **Apply to draft**; draft only. |
+| Export | Download current draft as `.orion-agent`. | — |
+| Save | Write draft to the record. | Briefly "Saved", failure "Save failed"; JSON output format with invalid example blocks saving, explains why, and switches to Output. Leaving with unsaved changes confirms. |
+
+## 2. Basic info tab
+
+| Field | Purpose | Notes |
+| --- | --- | --- |
+| Status and last updated | Read-only Draft / Published and update time. | — |
+| Description | What this agent record is for; shown in component lists. | — |
+| Tags / Version tag / Icon | Retrieval and identity metadata. | Tags confirmed with Enter; version tag free text such as `v1` / pilot. |
+
+## 3. Behaviour tab
+
+### 3.1 Access mode and dedicated permission group
+
+| Control / option | Purpose | Conditions and feedback |
+| --- | --- | --- |
+| Access mode | Choose **Chat** or **Workflow Agent Task**. | Decides where the agent is invoked and who may use it. |
+| Chat | Users talk to it directly in the chat entry; access is decided by the dedicated permission group. | Shows the dedicated permission group area. |
+| Workflow Agent Task | Invoked by a process agent task node as the process advances. | No chat group needed. |
+| Dedicated permission group | Chat entry is open only to group members; shows group state and id, with **Copy group id**. | Creating: "Creating the group…"; Ready: "Ready"; failed: "Could not create the dedicated group: reason" with **Retry**; copied: "Copied". Maintain members under Organization › Groups. Legacy manual groups stop applying after save; move those users to the new group. |
+
+### 3.2 Persona and instructions
+
+| Field | Purpose | Placeholder example |
+| --- | --- | --- |
+| Expertise | One sentence on the scope it owns. | "e.g. Validate whether a repair order can proceed based on material stock" |
+| Instructions | Steps and hard constraints: what to do first, when it must not continue. | "First get the work order number from the user and do not continue without it. Then check material requirements and actual stock for each operation…" |
+| Tone and boundaries | Voice, values, and what it must not do. | "Keep a clear, professional, actionable tone; conclusions must be definite, no vague wording." |
+
+### 3.3 Runtime and limits
+
+| Field / control | Purpose | Rules |
+| --- | --- | --- |
+| Agent call process | Process definition key that runs this agent. | Defaults to the built-in agent runtime; fill only for a custom process, which must be deployed on the target engine. |
+| Max reasoning rounds | Loop limit: one round = one reasoning + one skill execution; at the limit no more skills are called and a person takes over. | Unit rounds. Presets: **Everyday business agent** (look up, assess, create records), **Multi-skill agent** (multi-step calls and combined results), **Complex research agent** (multi-round search, verification, replanning). |
+| Runtime limits | Max model calls, max tool calls, max total tokens, max duration (seconds). | Empty shows "unlimited"; exceeding stops later calls and returns an ERROR decision to the process. Rounds govern loop steps; limits govern total spend; all four default to unlimited and adding caps to a running agent changes behavior immediately. |
+
+## 4. Model tab
+
+Shares the model binding form with Document AI; header **Import model**.
+
+| Control / field | Purpose | Rules |
+| --- | --- | --- |
+| Import model | Open **Import from model records**, search by model name, record name, or provider, pick a record, select **Import**. | Copies the record settings into this agent's binding, not a reference. Empty: "The AI Capability Center has no model records yet. Create one under Model first." No match: "No matching models." |
+| Provider | Provider description (official service / self-hosted). | Free text. |
+| Protocol style | Compatible protocol: OpenAI-compatible, Anthropic / Claude, Google Gemini, Azure OpenAI, Custom / internal gateway. | — |
+| Base URL | Model service endpoint. | — |
+| API key | Provider-issued key, masked by default with show toggle. | — |
+| Model name | Model identifier sent in requests. | — |
+| Max output tokens / Temperature / Context window | Sampling and capacity. | With reasoning effort on, temperature is ignored and a notice says "Reasoning effort is on, so temperature will be ignored." |
+| Reasoning effort | Not set / Off / Low / Medium / High / Max. | Higher thinks longer and slower; not set sends nothing. |
+| Declared capabilities | Chat, Vision (image input), Tool calling, JSON mode. | Chat access uses this to decide which attachments are allowed; unchecked means "not declared", not unsupported; switching models does not rewrite these. |
+| Structured output | Sends the "output JSON only" parameter with requests. | Content requirements go on **Output**; unsupported protocol shows "The current protocol has no such parameter; turning it on sends nothing extra." |
+| Transport | **Blocking** or **Streaming**. | — |
+| Extra request body fields | JSON parameters merged into each request body. | — |
+
+## 5. Skills tab
+
+| Control / column | Purpose | Rules and messages |
+| --- | --- | --- |
+| Add | Open **Add skills**; search skill name, definition key, or description; optionally **Select all (current filter)**; **Add N**. | "No matching skills."; all skills already added is reported. |
+| Skill / Skill definition key / Description | Shows wrapped skills. | Missing name: "Unnamed skill"; missing description: "No description". |
+| Actions: open skill details | Open the skill in a new tab. | — |
+| Actions: Refresh info | Re-read current name, definition key, and description from the Capability Center. | Use after a skill changes elsewhere. |
+| Actions: Remove | Unwrap the skill from this agent. | Does not delete the skill record; removed skills stay in the list marked "Not found in the AI Capability Center". |
+| Empty state | "No wrapped skills yet — select Add at top right to pick a few so it has work to do." | Tab badge shows wrapped skill count. |
+
+## 6. Output tab
+
+| Control / field | Purpose | Rules and messages |
+| --- | --- | --- |
+| Output format | **Plain text** (text only, safest, good to read aloud), **Markdown** (headings, lists, bold; good for longer answers), **JSON** (fixed structure for other systems), **Variable list** (lists fields for other systems). | Hint for each format under the selector. |
+| Output example (JSON only) | JSON example of the answer; **Format**. | Valid shows "Valid format", invalid shows "Invalid format"; Save stays clickable but its tooltip says "The output example is not valid JSON. Fix it before saving." and clicking it is blocked and switches to Output. |
+| Output variables (Variable list only) | Columns **Variable name**, **Type**, **Required**, **Example**, **Description**, **Actions**; hint "Fields that will appear in the answer; names must match the answer fields." | Required means the field must appear. Empty: "No output variables yet" and "Enter the first variable name in the blank row below." Blank rows are not saved. |
+| Output instructions | What to write and in what order. | — |
+| Allow ORION AI to polish the answer | Rewrites before display to be friendlier and easier to read. | Only for **Plain text** and **Markdown**; JSON and variable list are machine-read and cannot be rewritten. |
+
+## 7. Import and export
+
+**Import** opens **Import agent configuration**: paste `.orion-agent` content or **Choose file**, review the summary and notes, then **Apply to draft**.
+
+* Summary: "Skills N · Prompts x/3 · Max N rounds", plus access mode and chat audience management. Replaces prompts, model, and skills as a whole; draft only until save.
+* A specified call process notes "Call process: key — confirm this process exists in the target environment after import"; missing rounds are imported with the current default and need checking in Behaviour; Chat access regenerates the dedicated group, so confirm members in Behaviour; legacy exports note old model settings do not carry over.
+* Empty, invalid JSON, missing `orionAgent` marker, missing config, or newer version report errors without overwriting the draft. **Export** downloads the current draft as `.orion-agent`. Shared flow: [How to import or export component configuration](/en/howto/build/component-transfer/).
+
+## 8. Process agent binding
+
+| Entry / control | Purpose | Rules and feedback |
+| --- | --- | --- |
+| Add element · Enhancements · Agent task | Drag **Agent task** from the **Enhancements** tab of Add element (or use the create agent task entry) to create a call activity invoking the agent runtime. | — |
+| Agent task properties · Called element · **Agent resource** | Choose a Capability Center agent. | Writes the agent reference and `agentKey`, and writes required inputs of wrapped skills as node input parameters (missing process variables receive `Not available`); an unchanged node name follows the agent name and restores on unbind. The config itself is not written into the process; runtime reads it by reference. |
+| Read-only **Agent skills** below the agent task | Lists wrapped skills, with open-in-new-tab action per row. | Unbound: "Undefined — this task has not bound an agent yet." Missing record: "Undefined — the bound agent no longer exists in the capability center." No skills: "This agent wraps no skill." Missing skill record: "Skill record missing"; loading: "Reading agents…". |
+| User task properties · **Agent resource** | Select a **Chat** agent to assist with the manual task. | Lists only Chat-access agents; empty: "No chat-enabled agent in the capability center yet."; legacy non-chat binding is greyed with "Not a conversation agent". Stores the reference only, writes no inputs and does not rename the node; the work UI reads config by reference. |
+
+## Related tasks
+
+- [How to set agent access mode and chat permissions](/en/howto/build/agent-access/)
+- [How to write agent persona and runtime limits](/en/howto/build/agent-behavior/)
+- [How to configure a model for an agent](/en/howto/build/agent-model/)
+- [How to add and manage skills for an agent](/en/howto/build/agent-skills/)
+- [How to set the agent output format](/en/howto/build/agent-output/)
+- [How to bind an agent in a process](/en/howto/build/agent-use/)

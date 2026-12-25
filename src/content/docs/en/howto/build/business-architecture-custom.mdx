@@ -1,0 +1,37 @@
+---
+title: How to add a custom domain, capability, or group
+description: Add a custom domain, capability, or process group, name, code, and enable it, and learn what deletion affects.
+sidebar:
+  order: 83
+---
+
+When the preset platform catalog does not cover part of your business, you can add business domains, capabilities, and process groups yourself in My Business Architecture. Custom entries take part in enabling, coding, serial numbers, and process assignment like preset entries, and can be renamed or deleted. For every control and rule see [My Business Architecture reference](/en/reference/engines/business-architecture/).
+
+## Prerequisites
+
+* You are signed in to ORION and have opened **My Business Architecture** under **Build › My Engines**.
+* You know which level the new entry belongs to: add a **business domain** at the top, add a **business capability** inside a domain when needed, and add a **process group** as the concrete assignment unit, either under a domain or under a capability.
+* You have names and valid codes ready (start with a letter, only uppercase letters and digits, at most 12 characters).
+
+## Steps
+
+1. Add a domain: select **Add Domain** on the right of the toolbar. An expanded custom domain appears at the end of the table; its name input is empty with the placeholder "Untitled", and its **Code** already holds an unused fallback code such as `D01`. Enter the domain name and change the code if needed.
+2. Add a capability (optional): on the last row of the target domain, select **Add Capability**. Its name input is empty with the placeholder "Untitled" and its code is auto-filled with a `C` number; enter the capability name. A capability only groups process groups, does not enter process codes, and does not create process groups automatically.
+3. Add a process group: to attach it directly to the domain, select **Add Process Group** on the last row of that domain; to attach it to a capability, select **Add Process Group** on the last row of that expanded capability. The new group's name input is empty with the placeholder "Untitled", its code is auto-filled with an unused `G` number in that domain, it starts disabled with serial 1. Enter a name and adjust code or serial if needed.
+4. To use the new process group immediately for process assignment, check its **Enabled** checkbox; otherwise it remains in the tree disabled and can be enabled later.
+5. On the process group row added in step 3, confirm **Process Code Preview** shows a complete code such as `D03_G01_0001`. If it shows "Incomplete code" or a red marker appears, fix the code or resolve the duplicate as indicated.
+6. Wait for the status row to show **Saved**. Adding, renaming, and code edits all save automatically; there is no separate Save button.
+
+## Expected result
+
+* New entries appear under the intended domain or capability; custom names render as editable inputs and custom process groups have a small custom dot to the left of the name. New process groups start disabled, and the status row count updates as you check them.
+* Custom entry rows gain a delete icon. Deleting a business domain also deletes all its capabilities and process groups; deleting a capability moves its process groups back under the domain without deleting them; deleting a process group affects only itself. Each deletion opens a confirmation first.
+* Newly enabled process groups become options in the process editor's **Business architecture** dialog and can generate process codes; the workspace capability map follows the enabled structure.
+* After adding or renaming, the status row eventually shows "Saved"; pending changes are submitted automatically when you leave the page.
+
+## Related reading
+
+* [My Business Architecture reference](/en/reference/engines/business-architecture/): editable rules per level, default codes, deletion confirmations, and table columns.
+* [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/): differences between preset and custom entries and the reasoning behind them.
+* [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/): adjust enablement, codes, and serial numbers.
+* [How to assign a process to the architecture and generate its code](/en/howto/build/business-architecture-assign/): use the new process group to take a process code.

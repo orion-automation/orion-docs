@@ -1,0 +1,37 @@
+---
+title: How to create, publish, and unpublish Capability Center components
+description: Create a Capability Center component, configure and save it, then publish, unpublish, or remove it.
+sidebar:
+  order: 10
+---
+
+All six component categories — Connector, External Worker, Model, Document AI, Skill, and Agent — are created from the Capability Center list. A new component starts as a draft; after configuring and saving it, publish it so business apps can use it. Control definitions are in the [Capability Center list reference](/en/reference/build/capability-center/).
+
+## Prerequisites
+
+* Signed in to ORION, with **Build** opened from **Open app menu**, then **Capability Center** in the left navigation.
+* The target category is activated (its tab has no lock icon). With no components yet, use **Create** in the empty state.
+
+## Steps
+
+1. Select the category tab: **Connector**, **External Worker**, **Model**, **Document AI**, **Skill**, or **Agent**.
+2. Select **Create** on the right of the toolbar (or in the empty state), enter a component name in the dialog, and select **Create**. The new component appears as a **Draft**.
+3. Open the new component, configure it using its interface reference, and select **Save** in the header. For configuration routes, see the module's how-to (for example, [How to integrate a REST endpoint](/en/howto/build/connector-request/)).
+4. Return to the Capability Center list and open the component's **Actions** menu (row or card three-dot icon), then select **Publish**.
+5. Check `Once published, "{name}" goes live and can be referenced by business apps in the workspace.` and confirm.
+6. To take it down, select **Unpublish** in the same menu and confirm `"{name}" will be taken down back to draft; business apps referencing it may break.`
+7. To delete it, select **Remove** and confirm `After removal, "{name}" cannot be recovered. Proceed with caution.`
+
+## Expected result
+
+* On success the create dialog closes and the new component appears in the current category as **Draft**; failure shows "Create failed, please retry" or the specific reason.
+* Saving shows "Saved" briefly in the header. Saving never publishes a component automatically.
+* Publishing changes status to **Published** and the second menu item to **Unpublish**; unpublishing returns it to **Draft** and changes the item back to **Publish**. Failures show "Publish failed" / "Unpublish failed" with a reason.
+* Removing deletes the component from the list and reduces the total; failures show "Remove failed" with a reason. Removal cannot be undone; unpublishing does not delete anything.
+
+## Related reading
+
+* [About the Capability Center](/en/bestpractices/aboutcapabilitycenter/)
+* [Capability Center list reference](/en/reference/build/capability-center/)
+* [How to maintain component languages](/en/howto/build/component-i18n/)
+* [How to import or export component configuration](/en/howto/build/component-transfer/)

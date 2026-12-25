@@ -1,0 +1,47 @@
+---
+title: About external worker templates
+description: What an external worker template is, how it differs from an app resource, and why template and runtime stay separate.
+sidebar:
+  order: 22
+---
+
+An external worker template is a Capability Center component describing the **call contract of an External Task**: which topic's external program handles the task, and which input variables the node carries. The template answers "how is the task handed out and what does it carry"; the code that runs, plus timeouts, retries, and credentials, live in the business app's external worker resource.
+
+## 1. The problem it solves
+
+An external task must be dispatched to a program outside the engine. Repeating topic entry and local variable definitions on every node is error-prone, and copies drift when one program serves several processes.
+
+A template turns "what inputs this external program needs" into a reusable, publishable contract. Referencing it from a node writes the topic and input parameters at once; when the template adds a required variable, the node reports what is missing and can add it in one click.
+
+## 2. What it is and is not
+
+* **It is a template for process-side task configuration**: topic and input variables (variable name, display name, required, value mode, value), with a design-time preview of what the node sends to the engine.
+* **It is not the runnable external program**: no business code, process management, timeouts, retries, or credentials here — those belong to the app's external worker resource. Template exports are `.orion-worker-template`, not interchangeable with an app's `.orion-worker`.
+* **It does not schedule runtime execution**: publish it in the Capability Center for use in processes; after template changes, synchronize the topic or add missing parameters on the process node.
+
+## 3. Key concepts
+
+| Concept | Meaning |
+| --- | --- |
+| Topic | Task topic; the template's topic must match what the external program subscribes to, or the engine never dispatches to it. |
+| Input variables | Values passed to the external program as local variables. Variable name is the engine-side local name; display name is for people and never written to the process. |
+| Value mode | How the value is produced: Constant sent as-is; Variable and Expression evaluated by the engine; Script executed by the engine and its result used. |
+| Validation | Checks topic, variable names, required values, `${…}` balance, and script syntax before saving; blocking errors and reminders are shown separately. |
+| Preview | Substitutes sample values into variables/expressions to show the topic and parameters sent to the engine; substitutes only, does not evaluate or save. |
+
+## 4. Relationship to other modules
+
+Templates are referenced by External Task nodes in processes; the node's **Template parameters** area fills values and shows sync state (topic match, missing parameters, template updated). The business app's external worker resource is the actual runtime definition; templates have no direct dependency on models, connectors, skills, or other modules.
+
+## 5. Design trade-offs and limits
+
+* **Template vs runtime separation**: process designers care only about the node contract while operators manage credentials and runtime settings separately; both must exist for the task to work, and the template never checks whether the external program is online.
+* **Four value modes only**: constants, variables, expressions, and scripts cover common data sources without arbitrary logic orchestration; put complex computation in the external program or other nodes.
+* **Conservative validation, warnings for intent**: destructive mistakes (missing topic, duplicate names, script syntax errors) block saving; risky but intentional patterns (constant containing `${…}`, empty script) only warn, leaving the decision to you.
+* **No execution test**: preview shows what would be sent but never calls the external program; verify availability in the external system or its logs.
+
+## Start here
+
+* [External worker template interface reference](/en/reference/build/worker/)
+* [How to define an external worker template](/en/howto/build/worker-template/)
+* [How to bind an external worker template in a process](/en/howto/build/worker-use/)

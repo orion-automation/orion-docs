@@ -1,0 +1,50 @@
+---
+title: About connectors
+description: What a connector is, the problem it solves in processes, and its design trade-offs.
+sidebar:
+  order: 21
+---
+
+A connector is a reusable Capability Center component that stores the **complete definition of one REST call**: method, endpoint URL, query and path parameters, request headers, request body, and what to write back to process variables from the response. When a process reaches a service task referencing it, the engine fills the request from process instance variables, sends it, and hands the result to later nodes.
+
+## 1. The problem it solves
+
+Processes often call external systems: checking order status, creating tickets, notifying approvals. If every service task repeats addresses, auth headers, field mappings, and error handling, the same interface exists in many copies across processes; one change must be repeated everywhere, and nobody can easily tell which interface is used where or whether its configuration is correct.
+
+A connector lifts this call definition out of individual processes into a publishable asset shared across business apps. Process designers pick an already verified connector and only supply business variables on the node.
+
+## 2. What it is and is not
+
+* **It is a reusable interface call definition**: request shape and response handling expressed as configuration, executed when referenced by a process.
+* **It is not a manual REST client**: the **Test** button only verifies a real call while configuring; test values are never saved into the component. Its value comes from being referenced by process service tasks using instance variables.
+* **It does not manage credentials or business orchestration**: authentication is supplied through configured headers etc.; when to call, how to retry, and where to branch on failure are decided by the process.
+
+## 3. What a connector contains
+
+| Part | Purpose |
+| --- | --- |
+| Method and endpoint URL | Which HTTP call to send where; `${variable}` in the URL is replaced at runtime. |
+| Params and headers | Query, path, and header entries taking a Constant, Variable, or Expression. |
+| Body | JSON template or field table; field values are written as strings. |
+| Response write-back | Store status code, full response body, or response fields into process variables. |
+| Test | Send one real request from the page to inspect status, body, and headers and separate config issues from network limits. |
+| Import and export | Generate configuration from OpenAPI, cURL, JSON samples, or an existing connector; export a snapshot for migration or backup. |
+
+## 4. Relationship to other modules
+
+Connectors serve process orchestration: once referenced from a business app they become the implementation of a service task. A business app can also import a connector as its own resource, while the Capability Center maintains the shared standard definition. From the properties panel **Quick set**, designers can select a published connector directly. Connectors do not depend on models and differ from tool calls inside a Skill or Agent: they target deterministic HTTP interfaces, not model decisions.
+
+## 5. Design trade-offs and limits
+
+* **Shared asset vs per-process configuration**: one authoritative definition per interface, at the cost of a wider blast radius on change — publishing and unpublishing are explicit, and unpublishing requires checking referencing apps.
+* **Declarative config vs arbitrary code**: parameters, body, and response mappings cover common integrations with variables and expressions; request body fields are all strings, so use the body template when exact number, boolean, or structured types matter.
+* **In-browser test limits**: testing directly from the page is convenient but sends real traffic, may modify external data or cost money, and can be blocked by CORS or network limits — no response does not always mean a wrong configuration; copy as cURL to verify elsewhere.
+* **Full replacement vs incremental generation**: files and existing connectors replace everything; OpenAPI, cURL, and JSON samples fill only what they recognize. Both require saving before becoming a record.
+
+## Start here
+
+* [Connector interface reference](/en/reference/build/connector/)
+* [How to integrate a REST endpoint](/en/howto/build/connector-request/)
+* [How to write response fields back to process variables](/en/howto/build/connector-response/)
+* [How to test a connector request](/en/howto/build/connector-test/)
+* [How to reference a connector in a process](/en/howto/build/connector-use/)

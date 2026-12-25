@@ -1,0 +1,39 @@
+---
+title: How to maintain the architecture scope and codes
+description: Search and enable process groups, edit domain and group codes, set serials, and check previews while auto-save runs.
+sidebar:
+  order: 82
+---
+
+After this task, the process groups your organization uses are enabled, their domains and groups have valid codes and serial numbers for process codes, and the process editor and workspace capability map follow this structure. Every change saves automatically; there is no Save button to find. For every column, rule, and message see [My Business Architecture reference](/en/reference/engines/business-architecture/).
+
+## Prerequisites
+
+* You are signed in to ORION and have opened **Build › My Engines**, then **My Business Architecture** in the **Process Governance** area at the bottom.
+* You know which process groups the organization actually uses, and the coding conventions for business domains and process groups.
+* On first entry you see the preset business domain catalog with every process group disabled; an existing configuration restores the state saved in this browser.
+
+## Steps
+
+1. Use the **Search** box to find a business domain, capability, or process group by name or code. You can also select an arrow next to a domain or capability to expand it, or **Expand All** in the column header to expand everything. Only the first business domain is expanded on first entry.
+2. In the **Enabled** column, check the process groups you need. To enable every process group under a whole domain or capability together, check the checkbox on that domain or capability row (a partially enabled row shows a dash; clicking a row whose groups are all enabled again disables all of them).
+3. In the **Code** column, enter a business domain code for each domain and a process group code for each needed group. Codes must start with a letter, contain only uppercase letters and digits, and be at most 12 characters. Lowercase input becomes uppercase automatically, illegal characters such as spaces and underscores are removed, and input beyond 12 characters is truncated.
+4. Enter the **Next Number** for each process group as needed (the next serial to use, an integer from 1 to 999999). Press Enter or move focus to apply it. Do not increment it by hand for processes that already have codes; generating a process code increments it automatically.
+5. Check the **Process Code Preview** column: a process group row should show a complete code such as `STRAT_G02_0007` (domain code_group code_four-digit serial). Domain and capability rows show the enabled statistics of their groups, not process codes.
+6. Clear red markers: when a code cell turns red, fix its format using the tooltip rule (starts with a letter, uppercase letters and digits only, at most 12 characters). When a red warning icon appears, resolve duplicate domain codes or two process groups producing the same full process code before continuing.
+7. Wait for the status row to show **Saved**. It may briefly show "Saving…" during edits; if red "Changes were not saved. Please try again" appears, retry the change and confirm it becomes "Saved". Pending saves are submitted automatically when you leave the page.
+
+## Expected result
+
+* The enabled badge in the status row updates to the new `Enabled {enabled} / {total}`; enabled process group rows have a light background tint, and domain and capability statistics update too.
+* Process code previews follow the latest codes and serial numbers, with no "Incomplete code" or duplicate warning icons.
+* The status row finally shows "Saved". In the process editor's **Business architecture** dialog, only enabled domains, capabilities, and process groups can be selected; the enabled structure also appears in the workspace capability map.
+* Disabled process groups do not appear as assignment options. When they are needed later, enable them here; no new entries are required.
+
+## Related reading
+
+* [My Business Architecture reference](/en/reference/engines/business-architecture/): table columns, batch switches, coding rules, and auto-save states.
+* [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/): why a process code has three segments and why settings stay in this browser.
+* [How to add a custom domain, capability, or group](/en/howto/build/business-architecture-custom/): add entries when the preset catalog is not enough.
+* [How to import an Excel process architecture](/en/howto/build/business-architecture-import/): establish or update the scope in bulk from an existing architecture sheet.
+* [How to assign a process to the architecture and generate its code](/en/howto/build/business-architecture-assign/): take numbers in processes once scope and codes are ready.

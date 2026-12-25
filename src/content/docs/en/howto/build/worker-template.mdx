@@ -1,0 +1,37 @@
+---
+title: How to define an external worker template
+description: Define an external task topic and input variables, check validation and preview, then save and publish.
+sidebar:
+  order: 30
+---
+
+After this guide you have an external worker template: an External Task node referencing it writes the topic and input variables, and the external program receives task data as local variables. Details: [External worker template interface reference](/en/reference/build/worker/).
+
+## Prerequisites
+
+* An **External Worker** template exists and its detail page is open (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* You have agreed with the external program on its topic and expected input variable names.
+
+## Steps
+
+1. On **Basic information**, fill **Description**, **Tags**, **Version tag**, and choose an **Icon**; use **Languages** for translated metadata if needed.
+2. On **Configuration**, enter the agreed topic in **Topic name**, e.g. `process-order` (letters, digits, underscores, dots, colons, dashes only).
+3. Add rows to **Input variables**:
+   * **Variable name** is the engine-side local name (letters, digits, underscores, not starting with a digit, unique); **Display name** is for people only;
+   * check **Required** when a value is mandatory; choose the **Value mode** — **Constant**, **Variable**, **Expression**, or **Script** — and fill **Value**. Type bare text for Variable and Expression, without `${…}`.
+4. For Script mode, click the value cell, choose **Script language** (JavaScript / Groovy), write the script, and select **Apply**. Long values in other modes have an enlarge button.
+5. Check the validation area under the table: fix all red errors (missing topic, missing or invalid or duplicate variable names, required but empty, unclosed `${…}`, script syntax errors); review each amber warning.
+6. Optionally expand **What this step sends to the engine** at the bottom and enter sample values to verify the topic and variable forms.
+7. Select **Save**, then publish from the Capability Center list.
+
+## Expected result
+
+* Blocking issues prevent saving and show the first error; once fixed, saving shows "Saved" briefly.
+* Preview shows constants as exact values, variables/expressions as raw text with referenced variables, scripts as "Script"; sample values are not saved and create no unsaved changes.
+* After publishing, the template can be selected from **Quick set** in process service tasks (see [How to bind an external worker template in a process](/en/howto/build/worker-use/)).
+
+## Related reading
+
+* [External worker template interface reference](/en/reference/build/worker/)
+* [About external worker templates](/en/bestpractices/aboutworker/)
+* [How to bind an external worker template in a process](/en/howto/build/worker-use/)

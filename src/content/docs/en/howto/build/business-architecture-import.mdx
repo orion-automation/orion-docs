@@ -1,0 +1,39 @@
+---
+title: How to import an Excel process architecture
+description: Import an architecture sheet, review parsed levels and warnings, and decide whether to disable groups outside it.
+sidebar:
+  order: 84
+---
+
+After this task, your existing process architecture sheet is read into business domains, business capabilities, and process groups and merged into My Business Architecture, without creating entries one by one. Import updates the code, name, and enabled state of matched entries and adds missing ones. By default it also disables process groups that are not in the sheet. For complete reading, merge, and error rules see [My Business Architecture reference — Import Excel dialog](/en/reference/engines/business-architecture/).
+
+## Prerequisites
+
+* A process architecture sheet in `.xlsx` or `.xlsm` format. For legacy `.xls`, save it as `.xlsx` in Excel first.
+* The sheet has a header row containing both a `编码` column and a `名称` column, and identifies levels with a `层级标识` or `层级名称` column: L1 is business domain, L2 business capability, L3 process group. G grouping rows and L4 business processes are skipped automatically.
+* An optional status column controls whether process groups are enabled after import; empty or unrecognized values are treated as enabled.
+* You have decided whether this sheet represents the organization's full current architecture, which determines whether to keep the default check on "Disable process groups that are not part of this import".
+* You are signed in to ORION and have opened **My Business Architecture** under **Build › My Engines**.
+
+## Steps
+
+1. Select **Import Excel** on the right of the toolbar to open the Import Business Architecture dialog.
+2. Select **Choose file** and pick the prepared sheet. After reading, the dialog shows a summary; if the wrong file was chosen, select **Choose another**.
+3. Verify the summary `Read "{sheet}": {domains} domains · {capabilities} capabilities · {groups} process groups` against the sheet. If the gray line `{count} row(s) need attention (missing code / name / duplicate code).` appears, check those rows in the original sheet; warnings do not block import, and rows without codes receive generated fallback codes. For any red error, fix the file as indicated and choose it again.
+4. Confirm the checkbox **Disable process groups that are not part of this import**, checked by default. Keep it checked when the sheet is the full architecture, so existing groups outside it are disabled (never deleted) after import. Clear it when you only want to add or update entries in the sheet and keep other groups as they are.
+5. Select **Import**. The import merges and saves immediately without a second confirmation.
+
+## Expected result
+
+* The dialog closes, the architecture tree expands fully, and the status row shows `Imported: {addedDomains} domains, {addedCapabilities} capabilities, {addedGroups} process groups added; {updatedGroups} process groups updated; {disabled} disabled.`
+* Existing domains, capabilities, and process groups matched by code or name have their code, name, and enabled state updated; unmatched rows are added as custom entries that can be renamed or recoded in the table. Existing process groups keep their Next Number; new groups start at 1.
+* The import is already saved immediately; no auto-save wait is needed. With the disable option checked, a non-zero "disabled" count means groups outside the sheet were turned off; with it unchecked, outside groups keep their previous enabled state. Import never deletes entries.
+* The sheet's status column treats only explicit disabled values (such as `停用`, `disabled`, `否`) as disabled; empty or other values are treated as enabled. When a domain is marked disabled, its process groups are imported disabled.
+* Import never assigns processes or generates process codes. Next, assign processes and take codes with [How to assign a process to the architecture and generate its code](/en/howto/build/business-architecture-assign/). The imported result is stored only in this browser; other devices need another import or configuration.
+
+## Related reading
+
+* [My Business Architecture reference](/en/reference/engines/business-architecture/): column aliases, level recognition, status values, merge rules, and error messages.
+* [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/): why the architecture lives in this browser and the trade-offs of import vs manual maintenance.
+* [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/): adjust codes, serial numbers, and enabled state after import.
+* [How to assign a process to the architecture and generate its code](/en/howto/build/business-architecture-assign/): assign processes and take codes once import is complete.

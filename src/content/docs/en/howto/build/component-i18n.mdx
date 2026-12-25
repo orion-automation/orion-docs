@@ -1,0 +1,34 @@
+---
+title: How to maintain component languages
+description: Maintain Chinese, English, and Japanese names, descriptions, and tags, using AI translation for empty entries.
+sidebar:
+  order: 11
+---
+
+Every component's name, description, and tags can be provided in Chinese, English, and Japanese; an empty language falls back to the default text. **Languages** in the detail header and **Edit name and description** in the list open the same dialog.
+
+## Prerequisites
+
+* A component exists in the Capability Center and you can edit it.
+* At least one language has a name, description, or tags to translate from.
+
+## Steps
+
+1. Open **Edit name and description** from the list's **Actions** menu, or select **Languages** next to the name in the detail header, to open **Name, description and tags languages**.
+2. Switch between **中文**, **English**, and **日本語** tabs and fill in **Name**, **Description**, and **Tags**; press Enter or comma to add a tag, and select the close button on a tag to remove it.
+3. Leave an entry empty to fall back to the record's default name, description, and tags; you do not have to fill all three languages.
+4. With empty entries in the current language, select **AI translate**: empty name, description, and tags are translated from the other filled languages; filled entries are never overwritten, and tags are translated only when the current language has no tag at all.
+5. Select **Clear this language** to empty the current tab.
+6. Select **Save** in the dialog; when editing directly on the detail page, also select **Save** in the header.
+
+## Expected result
+
+* Each language tab shows how many of the three entries are filled; the count turns green when all three are complete.
+* AI translation shows "Translated N entries"; with nothing to translate it shows "Nothing to translate — fill at least one language first"; on failure it shows "AI translation failed: reason".
+* Saving from the list closes the dialog and refreshes the name, description, and tags in the list; failure keeps the entries and shows a reason.
+* Unsaved edits on the detail page show the unsaved marker; leaving asks for confirmation.
+
+## Related reading
+
+* [Capability Center list reference](/en/reference/build/capability-center/)
+* [About the Capability Center](/en/bestpractices/aboutcapabilitycenter/)
