@@ -1,0 +1,37 @@
+---
+title: How to search process instances
+description: Search by instance ID or combined conditions to locate a process instance and open its details or definition.
+sidebar:
+  order: 3
+---
+
+Use the instance ID or combined conditions on the `Process Instances` query page of the Run module to find the target instance, then open its detail drawer or go to its process definition. For complete fields and controls see [Process instance search interface reference](/en/reference/run/process-instances/); for the overall structure of the Run module see [Run module interface reference](/en/reference/run/run/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin`, and you can open the Run module.
+* You have the complete instance ID of the target instance, or conditions that can filter it (process definition name or Key, initiator, business key, time range, and so on).
+
+## Steps
+
+1. Open the `Process Definitions` list page and click `Query Instances` on the list toolbar to open the query page.
+2. To search for a known instance quickly, paste the complete instance ID into the quick search box at the top of the page; it queries immediately after you paste. If you type manually, press Enter to submit. Quick search works together with the other conditions you have set.
+3. To query by conditions, click `Advanced query`, and fill in the conditions by tab in the `Set query conditions` dialog; multiple conditions apply at the same time: `Identity & Definition` filters by instance ID or process definition, `Business, State & Incidents` by business key, state, initiator, incidents, and so on, `Time Ranges` by the execution time of instances, activities, or jobs, `Relations & Activities` by parent and child processes and activity IDs, and `Variables & OR` for variable and OR queries (both JSON values must be arrays). For complete fields see [Process instance search interface reference](/en/reference/run/process-instances/).
+4. Click `Query` to submit; click `Reset conditions` to clear the draft in the dialog; click `Cancel` or `×` in the upper-right corner to close the dialog and discard your changes. If a JSON value is not valid, the dialog stays open and shows a message.
+5. Locate the target instance in the result list: by default it is sorted by start time in descending order; you can click column headers to sort, and use the pagination or page size at the bottom to view other pages.
+6. Click `Instance ID` to open the `Process Instance Detail` drawer on the right side of the page and view `Basic Information` and `Activity Instances`; click a `Process Definition` cell to open the detail page of the corresponding version of that process definition.
+7. Continue by instance state: for a running instance see [How to monitor a running process instance](/en/howto/run/process/instance-runtime/); for a finished instance see [How to review the history of a process instance](/en/howto/run/process/instance-history/).
+
+## Expected result
+
+* The list shows only matching instances; on first entry it shows `No query has been run`, when nothing matches it shows `No matching process instances`, and when loading fails it shows `Failed to load process instances` and `Retry`.
+* After a query, the toolbar shows `Clear`, refresh, and `Auto refresh`; when you need scheduled refresh, turn on `Auto refresh`, which refreshes every 3 seconds.
+* After you click an instance ID, the detail drawer slides out on the right side of the page, and the current query conditions and the list are kept.
+
+## Related reading
+
+* [Process instance search interface reference](/en/reference/run/process-instances/): complete fields, controls, and messages of the query page.
+* [How to find a process definition and open its details](/en/howto/run/process/): open the query page from the process definition list.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): view the current state of a running instance.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): review the history of a finished instance.
+* [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/): locate failure records from the dashboard.

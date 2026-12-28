@@ -1,0 +1,46 @@
+---
+title: Process instance · History · Audit tab
+description: "Activity executions of this process instance in the History view: columns, states, and linkage with the canvas."
+sidebar:
+  order: 36
+---
+
+The `Audit` tab lists every step this instance executed in the history: each execution of a node or sequence flow, who was responsible, when it started and ended, how long it took, and whether it completed normally or was canceled. Following it reconstructs the order of execution and finds the step that took longest or was canceled midway. It appears only in the History view. For the page shell and view switching, see [Process instance interface reference](/en/reference/run/process-instance/); for toolbar actions and the tab overview, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Activity execution records
+
+One row is one activity instance (one execution of a node or sequence flow); when the same node is executed several times in a loop or as multiple instances, each execution gets its own row.
+
+| Column | Meaning |
+| --- | --- |
+| `Activity` | Name of the node or sequence flow that ran; selecting it highlights the node on the canvas without filtering this table. |
+| `Type` | Type identifier of the element (such as `userTask`, `serviceTask`), given by the engine and not translated. |
+| `Assignee` | For a user task that has been assigned, the identifier of the assignee; other rows show `—`. |
+| `Start Time` / `End Time` | When this execution started and ended; newest start time first by default. An execution that has not ended has no end time and shows `—`. |
+| `Duration` | Elapsed time from start to end; `—` while not ended. |
+| `State` | `Running`, `Completed`, or `Canceled`; see [1.1 What the states mean](#11-what-the-states-mean). |
+| Expand column | Expands all raw fields (record ID, parent activity instance ID, execution ID, task ID, called process instance ID, canceled flag, complete scope, removal time, and so on); each cell can be copied. |
+
+### 1.1 What the states mean
+
+| State | Meaning |
+| --- | --- |
+| `Running` | The activity has started but has not ended; the process is currently at or passing through this step. |
+| `Completed` | The activity ended normally and the process continues. |
+| `Canceled` | The activity was interrupted before it ended normally, for example because the process instance was terminated or the activity was canceled; the process does not continue from this step. |
+
+## 2. Canvas linkage
+
+* After a node is selected on the canvas, a selected activity tag appears on the right side of the tab bar and this table shows only the execution records of that activity; clearing the tag restores all records. In the History view, only the `Audit` list is filtered by the activity selected on the canvas.
+* After a node is selected on the canvas, the `View activity history` entry on the node opens the `Activity history` dialog: choose one execution of the activity, then `View details` shows which changes that execution made to variables.
+
+## 3. Empty and error states
+
+When there are no execution records, or no match after filtering by the selected activity, it shows `This instance has no activity executions`; if a selected activity tag is still present on the canvas, clear it before concluding there are no records. When loading fails, it shows `Failed to load audit records`, and `Refresh` in the toolbar reloads.
+
+## 4. Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and the tab overview.
+* [Process instance · History · Variables tab](/en/reference/run/process-instance-history-variables/): checking variable values and their change history.
+* [Process definition history view reference](/en/reference/run/process-history/): viewing history data by process definition.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): locating the course of execution along audit records.

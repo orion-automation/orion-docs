@@ -1,0 +1,48 @@
+---
+title: How to import or export component configuration
+description: Export a component's current draft as a file, import it into another record or environment, and know what gets replaced.
+sidebar:
+  order: 12
+---
+
+When you finish, you can save a component's configuration as a file and move it to another record, environment, or tenant for continued use. All six categories support export and import; export writes the current draft (including unsaved changes), and import replaces only the draft, so you still need to select `Save` in the header. For what the Capability Center is for, see [About the Capability Center](/en/bestpractices/aboutcapabilitycenter/).
+
+## Prerequisites
+
+* The Capability Center already has the component record to export, or the target record to import into.
+* Exported files may contain plain-text API keys; store them as sensitive files.
+
+## Steps
+
+1. On the source component detail page, select `Export` in the header to download the configuration file of the current draft.
+2. Open the target component detail page and select `Import` in the header.
+3. Paste the content or select `Choose file`, then select `Parse` to view the summary; for an Agent the summary appears directly, with no `Parse` button.
+4. After checking the summary, select `Import`; for an Agent the button is `Apply to draft`.
+5. Review the tabs and select `Save` in the header; to let business apps reference it, [publish](/en/howto/build/component-manage/) it.
+
+:::caution[Import replaces the whole draft]
+Except for incremental sources such as a connector's OpenAPI, cURL, or JSON sample, import replaces the entire draft: entries that are not in the file are cleared, and nothing is saved or published automatically. If the file is invalid, lacks the export marker, or comes from a newer version, it cannot be imported, and the draft is not overwritten.
+:::
+
+## Expected result
+
+* The export contains the current draft, including unsaved changes; you can finish editing record A, export it, and then import it into record B.
+* After import, the draft is replaced with the file's content; some types list prerequisites to confirm when changing environments, such as model keys, custom topics, call processes, and permission groups.
+* Your changes are saved for real only after you select `Save` in the header; the publish state does not change, and you still publish from the list.
+
+## File differences by component
+
+| Component | Extension | Notes |
+| --- | --- | --- |
+| Connector | `.orion-connector` | Also has `OpenAPI`, `cURL`, and `JSON sample` (which update only the parts recognized in the content and keep other settings); `ORION connector file` and `AI Capability Center` are full snapshots. |
+| External Worker | `.orion-worker-template` | Not interchangeable with a business app's `.orion-worker`; in legacy files, `Variable` is imported as `Expression`. |
+| Model | `.orion-model` | Contains plain-text API keys; confirm the key works after changing environments. |
+| Document AI | `.orion-idp` | Contains prompts, model, file types, and the output JSON Schema; a custom topic must match the worker subscription; some legacy settings may not carry over; the key is plain text. |
+| Skill | `.orion-skill` | The skill definition Key travels with the file; watch for conflicts in the same environment; contracts, trigger rules, and orchestration are replaced as a whole. |
+| Agent | `.orion-agent` | Replaces prompts, model, and skills as a whole; the call process must exist in the target environment; chat access rebuilds the permission group, so confirm members on the `Behaviour` tab; cross-environment skill references may show as not found. |
+
+## Related reading
+
+* [Capability Center list reference](/en/reference/build/capability-center/)
+* [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)
+* [How to maintain component languages](/en/howto/build/component-i18n/)

@@ -1,0 +1,33 @@
+---
+title: How to configure the chat result card
+description: Choose the chat result card mode and configure its title, fields, display types, and order for chat replies.
+sidebar:
+  order: 41
+---
+
+After this guide, when an agent using `Chat` access calls this skill successfully, the reply shows a structured card with the actual process output. For card rules and field definitions, see [Skill configuration interface reference — Chat result card](/en/reference/build/skill/#42-chat-result-card).
+
+## Prerequisites
+
+* The skill has declared, under **Output specification**, the return fields to show on the card.
+* The skill will be called by an agent using **Chat** access.
+
+## Steps
+
+1. Open this skill's detail page, switch to the **Parameter contract** tab, and in the **Chat result card** area choose **Display**: **Auto detect** picks fields from the actual process output; **Custom config** lets you specify fields and order; **No result card** returns only the plain result after success.
+2. When you select **Custom config**, fill in **Card title (optional)**; leave it blank to use the default title.
+3. Configure the fields to show row by row in the field table: **Label** uses the field name when left blank; **Output field / path** picks a field name from the output specification above or takes a field path (such as `order.orderNo`); **Display type** is **Text**, **Primary**, **Status**, **Amount**, or **Date**. `Primary` is for IDs or codes and supports one-click copy on the card.
+4. Drag the handle at the start of a row to change the field order on the card; up to 12 fields can be configured.
+5. Select **Save** in the header; you can also generate a draft with Stella first and then review it (see [How to author skill content with Stella](/en/howto/build/skill-stella/)).
+
+## Expected result
+
+* When a `Chat`-access agent calls the skill successfully, the reply shows the actual process output with the configured title, fields, display types, and order; card content comes directly from process output and is not rewritten or completed by the model.
+* When custom config is selected with no fields configured, the card uses auto detection; when none of the configured fields has a value in the process output, no card is shown; blank rows are not saved.
+* With no result card, the skill still runs and returns results; the reply just does not show a card.
+
+## Related reading
+
+* [Skill configuration interface reference — Chat result card](/en/reference/build/skill/#42-chat-result-card)
+* [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
+* [How to author skill content with Stella](/en/howto/build/skill-stella/)

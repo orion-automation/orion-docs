@@ -1,0 +1,35 @@
+---
+title: How to save, compare, and restore service blueprint versions
+description: Save blueprint versions with notes, compare a version with current content, and restore safely with an automatic backup.
+sidebar:
+  order: 94
+---
+
+After this guide, you know how to keep blueprint versions before a review, inspect the differences between a version and the current content item by item, and roll back after a mistake using the automatic backup taken before restore. For version entries, comparison sections, and restore confirmation, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/).
+
+## Prerequisites
+
+* A service blueprint exists; Version history is available only in edit mode, not in Report mode.
+* You know the point to archive; each blueprint keeps up to 20 version snapshots.
+
+## Steps
+
+1. Open this blueprint, finish this editing round, confirm the save status shows `Saved`, and select `Version history` on the toolbar.
+2. Enter a version note (for example, a version before review), and select `Save version` or press Enter. A new version appears at the top of the list, showing the note, document version, save time, and activity count.
+3. Keep editing the blueprint, for example by adjusting stages, adding or removing activities, or editing text, tags, properties, metrics, links, or dictionaries, and wait for auto-save to finish.
+4. Open `Version history` again and select `Compare` on the target version. The comparison view lists changes by Document properties, Stages, Activities, Links, Stage attributes, and Dictionaries; when there are no differences, it shows `No changes compared with the current document`. Select `Back to versions` when finished.
+5. To roll back, select `Restore` on the target version; the confirmation shows `Restoring overwrites current content (a backup is saved first).`; select `Restore` again. The canvas returns to that version, and a `Backup before restore` entry appears at the top of the list.
+6. If the restore is not the version you wanted, restore that automatic backup to return to the state before the restore. Unneeded old versions can be deleted; only that snapshot is removed and the current blueprint is unaffected; when more than 20 versions exist, older snapshots are cleaned up.
+7. Close Version history and confirm the save status shows `Saved`.
+
+## Expected result
+
+* The version list keeps the versions you saved, showing notes, save times, and activity counts.
+* `Compare` shows additions, deletions, or changes in document properties, stages, activities, links, stage attributes, and dictionaries read-only, without modifying any version or the current content.
+* After `Restore`, the current content becomes the selected version and a backup before restore is added; deleting a version affects only that snapshot.
+
+## Related reading
+
+* [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/): version entries, comparison sections, and restore confirmation.
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/): the trade-off between auto-save, version snapshots, and read-only Report mode.
+* [How to present a service blueprint in Report mode and export it](/en/howto/build/blueprint-review/): enter a review with content from a fixed version.

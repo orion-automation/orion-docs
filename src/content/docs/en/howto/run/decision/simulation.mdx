@@ -1,0 +1,44 @@
+---
+title: How to simulate a decision
+description: Try the deployed version of a decision against one set of inputs to see which rules match and what it outputs.
+sidebar:
+  order: 2
+---
+
+In the `Simulation` panel on a decision detail page, you can try the deployed version of a decision against a set of inputs to see which rule it matches and what it outputs; the whole process starts no process instance and writes no data. For the panel controls and all hints, see [Decisions interface reference](/en/reference/run/decision/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrator group `orionadmin` and can open `Decisions` in the Run module.
+* You have opened the detail page of the target decision; see [How to view decision definitions and decision instances](/en/howto/run/decision/).
+* This version contains at least one evaluable decision table.
+
+## Steps
+
+1. Select `Simulation` on the toolbar of the decision detail page; the panel opens below the toolbar. Select `Simulation` again or select the close button at the upper right of the panel to collapse it.
+2. In `Select decision`, choose the decision to evaluate. When the panel opens, the decision that matches this page is selected by default, and the input box is pre-generated with a JSON skeleton for the inputs it needs.
+3. Enter this set of inputs in `Input context (JSON)`, for example `{"age": 21, "risk": "LOW"}`. Select `Format` when you need to tidy up the layout.
+4. Select `Evaluate`.
+5. Read the result in `Result` below: when rules match, the output JSON is shown; when no rule matches, it shows `(No rule matched)`.
+6. To try another set of inputs, edit the JSON and select `Evaluate` again; to evaluate a different decision, choose it again in `Select decision`.
+
+## Expected result
+
+* When the input is valid and matches rules, `Result` shows the output of this evaluation; when several rules match, it is the combined result of those rules.
+* When no rule matches, `Result` shows `(No rule matched)`, which usually means the input values fall outside the condition range of every rule.
+* When the input is invalid (for example, it is not valid JSON or the top level is not an object) or this version has no evaluable decision table, red text below `Evaluate` explains why and no result is produced; fix it as the hint suggests and try again.
+
+:::note[Simulation writes no data]
+Simulation evaluates only in the local panel: it does not change the deployed decision, does not call the engine, and creates no decision history records. `Decision History` includes only evaluations that actually ran; see [How to view decision definitions and decision instances](/en/howto/run/decision/).
+:::
+
+:::tip[Simulation in the Build module evaluates different content]
+The decision editor in the Build module has the same simulation panel, but it evaluates the current content on the canvas (which may include unsaved changes), while here it evaluates the deployed content of the currently selected version. If the results do not match, first confirm which side you ran the evaluation on.
+:::
+
+## Related reading
+
+* [How to view decision definitions and decision instances](/en/howto/run/decision/): open the detail page and view decision history.
+* [How to deploy resources and manage existing deployments](/en/howto/run/deployment/): publish a new version of a decision.
+* [Decisions interface reference](/en/reference/run/decision/): the structure of the simulation panel and all hints.
+* [Process instance history view reference](/en/reference/run/process-instance-history/): decision execution records inside a process instance.

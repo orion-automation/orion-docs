@@ -1,0 +1,52 @@
+---
+title: How to view decision definitions and decision instances
+description: Find a deployed decision, view its model and info, open an evaluation's inputs and outputs, or clean up history.
+sidebar:
+  order: 1
+---
+
+In the `Decisions` submodule of Run, you can find deployed decisions, open a decision to view its model and definition information, open the inputs and outputs of a decision instance from an evaluation record, and jump to the related process instance when one is linked. For all tabs, columns, and fields, see [Decisions interface reference](/en/reference/run/decision/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrator group `orionadmin` and can open `Decisions` in the Run module.
+* The target decision is deployed. If it is not deployed yet, first see [How to deploy resources and manage existing deployments](/en/howto/run/deployment/).
+
+## Steps
+
+### Find a decision and open its details
+
+1. Open `Run` from the top application menu, then select `Decisions` in the left sidebar.
+2. Switch between the `Decision Definitions` and `Decision Requirements` tabs in the list; use the search box to locate the target by part of its name or key, and select `Refresh list` when you need the latest data.
+3. Select the target row to open its detail page. The decision table of the current version is shown by default; to change versions, use the `Current Version` dropdown at the upper right; to see how decisions relate to each other, select `View DRD` at the upper left of the decision table, then select `Open decision table` on the diagram to return to the decision table.
+4. To keep an archived copy of the model file, select `Export` on the toolbar; the browser downloads a `.dmn` file.
+
+### View the inputs and outputs of one evaluation
+
+5. Find an evaluation record in the `Decision History` table at the bottom; the newest is on top by default. When you know a specific decision instance ID, paste the full ID into the `Decision Instance ID` search box in the table header.
+6. Select the target record; the `Decision Instance` panel opens at the bottom, and the `Inputs` and `Outputs` columns show what this evaluation used and what it produced; the matching rule row is also highlighted on the canvas. Press `Esc` or select the close button to dismiss it.
+7. If this evaluation is linked to a process, select the instance ID in the `Process Instance` column to jump to the History view of that process instance.
+
+### Clean up the history of the current version
+
+8. Select `Delete Decision History` on the toolbar, check the deletion scope in the confirmation dialog (the number of records of the currently selected version), fill in `Delete Reason` as needed, and select `Delete`.
+
+:::danger[Deleting decision history instances cannot be undone]
+The deletion covers all decision history instances of the currently selected version, even while you are searching by `Decision Instance ID`. The decision definition itself is not affected, but deleted history cannot be recovered. Check the version and record count in the confirmation dialog before you act.
+:::
+
+## Expected result
+
+* The list shows the target decision under your search conditions, and after you select a row the canvas on the detail page shows the decision model of the current version.
+* After you switch versions, the canvas, the definition information, and `Decision History` all switch to the selected version together.
+* Selecting an evaluation record shows its inputs and outputs; when a rule matched, its row is highlighted, and when no rule matched, the page says so explicitly.
+* After a successful deletion the page shows `Deleted {count} decision history instances`, and the list returns to page 1 and refreshes; on failure the confirmation dialog shows the reason.
+* If `Decision History` stays empty, the engine is usually not recording decision evaluations (it records them only when the history level is `FULL`); for decision records on the process side, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## Related reading
+
+* [How to simulate a decision](/en/howto/run/decision/simulation/): try the decision of the current version against one set of inputs.
+* [How to deploy resources and manage existing deployments](/en/howto/run/deployment/): publish or update decision resources.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): view decision records inside a process instance.
+* [Decisions interface reference](/en/reference/run/decision/): tabs, columns, fields, and all hints.
+* [Deployments interface reference](/en/reference/run/deployment/): deploying resources and version management.

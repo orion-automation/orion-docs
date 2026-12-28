@@ -1,0 +1,38 @@
+---
+title: How to connect a cloud engine
+description: "Add a cloud engine in My Engines: enter its stage and root URL, set Basic auth, pass the connection test, and save."
+sidebar:
+  order: 80
+---
+
+After this task, My Engines contains a new engine that has passed connection verification, and it can be selected when deploying a process or decision or when choosing an engine at runtime. For fields and messages see [My Engines interface reference](/en/reference/engines/engines/).
+
+## Prerequisites
+
+* You know the root URL of the engine service (without `/engine-rest`); if authentication is needed, you have the Basic user name and password.
+* The current browser can reach the engine address and the engine allows access from the current ORION site; otherwise the connection test reports that it could not connect.
+
+## Steps
+
+1. In **Build › My Engines**, select `Add engine` in the page header.
+2. In `Name`, enter a name you can recognize at a glance in the list and selectors.
+3. In `Stage`, select `Dev`, `Test`, `QA`, or `Prod` (defaults to `Dev`). Stage affects only classification and sorting; it does not limit deployment permissions.
+4. In `Engine URL`, enter the engine's root address without `/engine-rest`. For HTTPS, the host and path are enough; for plain HTTP, enter the full `http://` address.
+5. Check `Default engine` if deployment and run selectors should prefer this engine; when it is the only engine in the list, it is already checked and cannot be cleared.
+6. If the engine requires authentication, enter both `User name` and `Password`; otherwise leave both empty. Entering only one is rejected on save.
+7. Select `Test connection` and confirm it shows connected. If it fails, use the result to check the address, user name and password, network, or cross-origin settings; after changing the address, user name, or password, test again.
+8. Select `Save`.
+
+## Expected result
+
+* After a successful save the dialog closes and the new engine appears in the list with its name, stage, full engine URL, authentication user name (`—` when not configured), and note; the default engine carries a `Default` badge and comes first in its stage.
+* Saving without a passed test is stopped with a message to complete the connection test first; when the test fails, saving has no effect.
+* The engine can be selected when deploying a process or decision or when choosing an engine at runtime; before deployment, its address and authentication user name are shown read-only.
+* Name, stage, URL, note, and default flag are saved with your account and remain visible on another device; the user name and password are stored only in the current browser and must be re-entered on another device. If after saving the page shows `The engine was saved, but the user name / password could not be stored in this browser, so you will need to re-enter them next time.`, the engine is already saved; enter the authentication again the next time you edit it.
+
+## Related reading
+
+* [My Engines interface reference](/en/reference/engines/engines/): fields, test results, and all messages.
+* [About My Engines](/en/bestpractices/aboutengines/): the default engine, credential boundary, and design trade-offs.
+* [How to change an existing engine](/en/howto/build/engine-edit/): change the address, rotate the password, or switch the default engine.
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/): deploy processes or decisions with the newly connected engine.

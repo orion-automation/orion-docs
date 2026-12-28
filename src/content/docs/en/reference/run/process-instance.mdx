@@ -1,0 +1,77 @@
+---
+title: Process instance interface reference
+description: "Shared parts of the process instance detail page: entry points, canvas, toolbar, actions, summary row, and page states."
+sidebar:
+  order: 19
+---
+
+The process instance detail page focuses on one specific instance: a read-only diagram on top and an information panel below, with tabs for its overview, variables, incidents, jobs, tasks, and execution records. Each instance has two sets of tabs and toolbar actions, `Runtime` and `History`: use `Runtime` to handle an instance that is still running, and `History` to review what already happened.
+
+This page covers the parts shared by both views. For the actions and tabs of each view, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/) and [Process instance history view reference](/en/reference/run/process-instance-history/); for the overview tab shared by both views, see [Process instance · Overview tab](/en/reference/run/process-instance-overview/); for searching instances across processes in bulk, see [Process instance search interface reference](/en/reference/run/process-instances/).
+
+## 1. Entry points
+
+The following entries open the instance detail page:
+
+* Instance IDs in the record tables of the process definition detail page (process instances, incidents, job definitions, user tasks, and so on), and `Open this instance` on an incident or external task row.
+* Instance IDs in `Incident Process Instances` on the dashboard.
+* The `Called Process Instances` tab of a process instance: selecting a whole row opens the detail page of the child instance.
+* `Root instance ID` and `Super instance ID` in the `Related Instances` group of the `Overview` tab, and the history of a decision definition detail: these entries open the History view directly.
+* An instance ID on the process instance search page only opens the detail drawer on the right side of that page; it does not navigate to the instance detail page.
+
+A finished instance opens in the `History` view by default; once you switch views manually, the page keeps your choice.
+
+## 2. Canvas and activity selection
+
+The canvas shows the process diagram read-only for the process definition version the instance belongs to; elements on the diagram cannot be modified. In the Runtime view, nodes are annotated with the number of running activity instances and the number of incidents; in the History view, they are annotated with statistics such as completed and canceled activities, and nodes and sequence flows the instance never traversed are dimmed.
+
+Selecting a node on the canvas selects an activity, and a `Selected activity` tag appears on the right side of the tab bar; selecting the same node again or the `×` on the tag clears the selection. Switching views keeps the selected activity; opening another instance resets the selected activity, highlights, the current tab, and any open dialog.
+
+* **Filtering records by activity**: In the History view, the selected activity becomes a filter of the `Audit` tab. Selecting an activity name in another record table only highlights that node on the canvas; it does not change the selected activity or filter the list.
+* **Viewing activity history**: In the History view, once a node is selected, `View activity history` appears next to that node on the canvas and opens the execution history dialog of the node.
+* **Agent skill card**: When the selected node is associated with an agent task, the canvas shows that agent's skill card, which can open the monitoring page of the skill process.
+
+## 3. Toolbar and view switching
+
+The toolbar floats in the upper right of the canvas and contains the instance action buttons, `Refresh`, `Auto refresh`, `Definition version`, and the `Runtime` / `History` switch. On narrow screens the action buttons show only icons; hovering shows the name.
+
+| Control | Effect |
+| --- | --- |
+| `Refresh` | Reloads the data of the current page: the instance snapshot, activity statistics, tab counts, and the data tables. |
+| `Auto refresh` | When on, refreshes the same way every 3 seconds; off by default. The switch is shared with the process definition detail page and the process instance search page, and pauses while the browser tab is in the background. |
+| `Definition version` | Shows `v{version}`; selecting it returns to the detail page of the process definition the instance belongs to and positions that version. |
+
+If a refresh fails, the current screen content is kept and the page is not cleared. After an action completes (suspend, activate, send message, modify variables, terminate, and so on), the page refreshes its data in place and stays on the current tab.
+
+### 3.1 View switching
+
+Switching between `Runtime` and `History` replaces both the tab set and the toolbar actions with those of the selected view. Each view remembers the tab it last showed; switching to another instance returns to `Overview`. The History view additionally offers `View activity history` on the canvas and adds tabs such as decisions, logs, and audit.
+
+### 3.2 Toolbar action overview
+
+| Action | Where it appears | Effect and consequences |
+| --- | --- | --- |
+| `Suspend` / `Activate` | Runtime | One button whose label switches with the current state of the instance. Suspending stops the instance, and its jobs, external tasks, and timers are suspended as well; activating resumes them all, and due timers fire immediately. The two are inverses of each other. |
+| `Add variable` | Runtime | Writes one or more root-scope variables to the instance (every node in the process can read them). Variables are written one by one; if one fails midway, the ones already written are not rolled back automatically. |
+| `Send message` | Runtime | Sends a message to the instance by message name and injects variables. The message takes effect asynchronously; a successful submission does not mean the instance has already processed the message. |
+| `Modify instances` | Runtime | Opens the process modification page directly without a dialog, carrying the current version and the ID of this instance; the edit scope is still selected on the scope step of the process modification page, where the changes are also chosen. |
+| `Terminate process instance` | Runtime | Cannot be undone; the instance stops immediately. The dialog offers options to skip custom execution listeners, skip input/output mappings, and keep related subprocess instances. |
+| `Delete history variables` | History | Deletes all history variables of this instance and their change records; cannot be restored and does not affect runtime variable values. |
+| `Delete process instance` | History | Permanently deletes the history data of the instance; cannot be restored. It does not terminate an instance that is still running, and history cannot be deleted while the instance is running. |
+
+For the fields, options, and failure handling of each action dialog, see the reference pages of the two views.
+
+## 4. Instance summary row and page states
+
+A permanent instance summary row sits below the tab bar and shows `Business Key`, `State`, `Start Time`, `End Time`, and `Started by` (empty values show `—`); it stays visible when the panel is collapsed. When space is tight, a `Show full instance information` button at the end expands `Process Instance Summary` to show all five fields.
+
+* The summary row is not shown until the instance data finishes loading; the `Overview` tab shows a loading state meanwhile.
+* When the instance does not exist or its history data has been cleaned up, the `Overview` tab shows `Instance not found or already cleaned up`; the other tabs still display their own data sources.
+
+## 5. Related reading
+
+* [How to find a process definition and open its details](/en/howto/run/process/): process definition details and instance entries.
+* [How to search process instances](/en/howto/run/process/find-instance/): searching and opening instances across all engines.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): the route through the Runtime view.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): the route through the History view.
+* [How to edit a running process instance](/en/howto/run/process/modify/): how the process modification page works.

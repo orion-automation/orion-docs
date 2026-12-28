@@ -1,0 +1,38 @@
+---
+title: How to update the product license
+description: "How to paste new license content from the vendor and replace the product license for the whole engine immediately."
+sidebar:
+  order: 11
+---
+
+After this task, the product license of the current engine is replaced with the new license, and the status, expiry time, and days remaining on the license card refresh accordingly. For license fields and status meanings, see [System interface reference](/en/reference/admin/system/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin` and can open `Organization › System`.
+* You have obtained a new license from the vendor that matches the current engine or environment, with complete content.
+* You have confirmed that now is the time to replace the license: the update immediately overwrites the current product license for the whole engine, and the old license cannot be restored.
+
+## Steps
+
+1. Open `Organization › System`, switch to the `License` tab, and check the current status and expiry time on the `Product license` card.
+2. Select `Update license`.
+3. Paste the full license content provided by the vendor into `License content`.
+4. Select `Update`; do not close the window while the update is being submitted.
+5. If the dialog shows a failure reason, fix the license content according to the reason and select `Update` again; if you cannot resolve it, select `Cancel` to abandon this update.
+
+:::danger[The update takes effect immediately and cannot be undone]
+After you confirm the update, the new license immediately replaces the current product license for the whole engine, and the old license cannot be restored. If the engine rejects the license, nothing changes and the current license remains in effect.
+:::
+
+## Expected result
+
+* Updated successfully: the dialog closes, the top notification shows `License updated`, and the status, `Expires`, and `Days remaining` on the license card refresh to match the new license.
+* If the update fails, the dialog stays open and shows the reason; the current license is unaffected, and you can fix the content and retry.
+* After the update, check the card to confirm that the status, such as `Valid`, `Expiring soon`, `Expired`, or `No expiry`, matches your expectation.
+
+## Related reading
+
+* [System interface reference](/en/reference/admin/system/): the License tab, the update dialog, and engine parameters.
+* [Dashboard interface reference](/en/reference/admin/dashboard/): the Product license card in the platform status area.
+* [About the Organization module](/en/bestpractices/aboutorganization/): scope of the product license and consequences of updating it.

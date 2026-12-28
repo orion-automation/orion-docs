@@ -1,0 +1,32 @@
+---
+title: Process instance · Called process instances tab
+description: "Child process instances started through call activities: columns, links, the agent badge, and Runtime vs History."
+sidebar:
+  order: 25
+---
+
+The `Called Process Instances` tab lists the child process instances this instance actually started through call activities, so you can follow a parent instance to the subprocesses it started. The Runtime view lists only child instances that are still running; the History view lists all child instances, including finished and terminated ones. For the page shell, see [Process instance interface reference](/en/reference/run/process-instance/); for the toolbar and tab overview, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/) and [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Columns and actions
+
+| Column | Meaning |
+| --- | --- |
+| `Process Instances` | Instance ID of the child; selecting the row or this cell opens the child instance detail page. |
+| `Process definition` | Key of the child's process definition (the definition ID when the key is unavailable); selecting it opens the process definition detail page. When the child is an agent execution with run data available, the cell carries an agent badge (model, model and tool call counts, tokens); selecting the badge opens the agent execution detail dialog without leaving this page. |
+| `Calling activity` | The call activity that started the child (node name and ID, or just the ID when it has no name); `—` when it cannot be matched (not recorded in history or cleaned up, or not started by a call activity). Selecting it highlights the node on the canvas without navigating or filtering. |
+| `Business Key` | Business key of the child; `—` when none was passed in. |
+| `Created` | Start time of the child; in the Runtime view it is filled in from history, and shows `—` when unavailable. |
+| `State` | Current state of the child; see the next section for values. |
+
+`Process Instances`, `Process definition`, and `Business Key` can be sorted by the column header. When there are no child instances, the page shows `This instance has not called any process instances`.
+
+## 2. Runtime and History
+
+Both views share the same table and links. The Runtime view lists only running child instances, where `State` is `Running` or `Suspended` and `Created` cannot be sorted. The History view lists all child instances, including finished and terminated ones; `State` also includes `Completed`, `Externally Terminated`, and `Internally Terminated`, and `Created` can be sorted by the column header, newest first by default.
+
+## 3. Related reading
+
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): toolbar actions and the tab overview.
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar and tab overview of the History view.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): jumping from a parent instance to a child instance.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): reviewing the history of finished child instances.

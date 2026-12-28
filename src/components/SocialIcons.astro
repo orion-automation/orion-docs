@@ -12,11 +12,10 @@
  *   3. 按钮排在图标之后，`social-icons::after` 那条分隔线因此落在按钮右侧，
  *      形如「按钮 | 主题 语言」，按钮自成一组。
  *
- * ## 按语言分域名与文案
- *   · 中文（默认语言，key 为 `root`）→ hub.oriori.cn ／「试用 ORION」
- *   · 英文（`en`）                    → hub.oriori.ai ／「Try ORION」
- *   · 日语（`ja`）                    → hub.oriori.ai ／「ORION を試す」
- * 两个域名在 2026-10-17 时都还没有解析/上线，地址由产品侧约定，发布后即可直接用。
+ * ## 入口地址与文案
+ *   · 所有语言统一打开 ORION 体验环境：
+ *     https://dpa.eorionsolution.com/process/beta/#/home
+ *   · 文案按语言区分：中文「试用 ORION」／英文「Try ORION」／日文「ORION を試す」
  *
  * ⚠️ 判断语言用 `Astro.locals.starlightRoute.locale`，但**默认语言页取到的是
  *    `undefined` 而不是 `'root'`** —— 不能拿它直接做索引，要先折算。
@@ -36,15 +35,11 @@ const links = config.social || [];
 /** 默认语言在 i18n 配置里的 key（本项目 `locales` 写的是 `root`）。 */
 const DEFAULT_LOCALE_KEY = 'root';
 
-/** 各语言对应的产品入口域名。 */
-const TRY_ORION_BY_LOCALE: Record<string, string> = {
-	[DEFAULT_LOCALE_KEY]: 'https://hub.oriori.cn',
-	en: 'https://hub.oriori.ai',
-	ja: 'https://hub.oriori.ai',
-};
+/** 所有语言共用的产品体验入口。 */
+const TRY_ORION_URL = 'https://dpa.eorionsolution.com/process/beta/#/home';
 
 const currentLocale = Astro.locals.starlightRoute.locale ?? DEFAULT_LOCALE_KEY;
-const tryOrionUrl = TRY_ORION_BY_LOCALE[currentLocale] ?? TRY_ORION_BY_LOCALE[DEFAULT_LOCALE_KEY];
+const tryOrionUrl = TRY_ORION_URL;
 
 /**
  * 按钮文案。中文用「试用」而不是直译的「尝试」，它是产品入口的常见叫法；

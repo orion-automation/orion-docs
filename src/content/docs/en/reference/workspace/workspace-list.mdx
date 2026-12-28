@@ -1,0 +1,100 @@
+---
+title: Workspace list reference
+description: Tabs, invitation list, search, columns, sorting, row actions, dialogs, archiving, pagination, and list states.
+sidebar:
+  order: 1
+---
+
+The workspace list is the default page under `Workspace` on the left after entering the `Build` module. It is used to browse the workspaces you created or take part in and to create, edit, and archive them. For how the three layers relate, see [About workspaces](/en/bestpractices/aboutworkspace/).
+
+## 1. Top toolbar
+
+| Element | Description |
+| --- | --- |
+| `My workspaces` | Workspaces I created and have not archived; the number after the name is the number of workspaces of this kind. |
+| `Participated` | Workspaces others created that I have joined as a collaborator; the number after the name is the number of workspace invitation entries in the current tenant, which may not match the number of rows below. |
+| Search box | Filters the list in the current tab by name, case-insensitive and ignoring leading and trailing spaces; it does not match tags or collaborators, and does not search across tabs. Typing returns to page 1. |
+| `Create workspace` | Opens the create dialog; see [Section 5](#5-create-dialog). |
+
+### Workspaces you were invited to list
+
+Only on the `Participated` tab and only when there is an invitation list does an arrow appear to the right of the tab. Switching to the tab automatically expands the invitation overlay, titled `Workspaces you were invited to`, with the first entry selected by default; once an entry is selected, the list below shows only the workspaces in that scope. When the list is empty, the tab count is 0 and there is no arrow.
+
+When the current account has no workspace of its own, the `My workspaces` tab is grayed out and cannot be selected, shows no count, and on hover shows the tip `This account has no workspace of its own`; the page switches to `Participated` automatically.
+
+## 2. List columns
+
+| Column | Meaning |
+| --- | --- |
+| `Workspace name` | Selecting anywhere on the row opens the workspace detail page; on the `Participated` tab the currently selected invitation scope is carried along. |
+| `Tags` | Up to 3 are shown directly; when there are more, an `All` pill appears, which changes to `Collapse` when expanded; expanding or collapsing does not open the detail page. |
+| `Collaborators` | Up to 3 avatars (the first character of the name; hover for the full name), with the rest shown as `+N`; when there are no collaborators it shows `None`. |
+| `Last updated` | Time of the most recent update, shown in the interface language. |
+| `Created` | Time the workspace was created, shown in the interface language. |
+| `Actions` | The `…` button at the end of the row, which opens the row action menu; see [Section 3](#3-row-action-menu). |
+
+The `Last updated` and `Created` column headers can be sorted: selecting one the first time sorts in descending order (newest to oldest), and selecting it again toggles ascending or descending order; until a sort is chosen, the list keeps its original order. Sorting applies to all results after the current filter, not only the current page.
+
+## 3. Row action menu
+
+| Menu item | Effect and consequences |
+| --- | --- |
+| `Rename` | Opens the `Edit workspace info` dialog, where the name and tags can be changed together; see [Section 4](#4-edit-workspace-info). |
+| `Archive` | Appears only on rows that are not archived. Opens the `Archive Workspace` confirmation dialog; after confirmation the workspace is removed from the list; see [Section 6](#6-archive-confirmation). |
+
+## 4. Edit workspace info
+
+The dialog title is `Edit workspace info`, and it opens from `Rename` in the list row menu.
+
+| Field | Description |
+| --- | --- |
+| `Workspace name` | Required, pre-filled with the current name; while it is empty, `Update` is unavailable. |
+| `Tags` | Existing tags carry a `×` that removes them; a tag is added by typing it in the input and pressing Enter, up to 5; empty values, duplicate tags, and input beyond the limit are not added. |
+
+The bottom buttons are `Cancel` and `Update`. After a successful update the dialog closes and the name and tags in the list refresh immediately; on failure a message `Rename failed. Please try again.` appears, the dialog stays open, and the original name and tags are kept.
+
+## 5. Create dialog
+
+Opened by selecting `Create workspace`, titled `Create workspace and initialize a business app`, and focuses `Workspace name` automatically when it opens.
+
+| Field | Description |
+| --- | --- |
+| `Workspace name` | Required, initially empty. |
+| `Initial business app name` | Required, pre-filled with `Business Process App` by default, and can be changed to fit the business domain. |
+
+The dialog explains that after naming the workspace, an initial business app also has to be initialized; resources such as BPMN, DMN, forms, and connectors are then designed and built under the business app, and new business apps can also be added manually under the workspace at any time. When either field is empty, `Create` is unavailable.
+
+The buttons are `Cancel` and `Create`; while submitting, `Create` shows a spinner, and `Cancel`, close, and the overlay are unavailable. On success the dialog closes and goes straight to the newly created initial business app page. When the workspace has been created but creating the initial business app fails, the dialog stays open and shows the error (such as `Failed to create the initial business application`), keeping the entered content.
+
+## 6. Archive confirmation
+
+Opened from `Archive` in the list row menu or `More actions` › `Archive Workspace` on the detail page, titled `Archive Workspace`.
+
+* The body text is `"{name}" will be removed from the workspace list. This cannot be undone.`, where `{name}` is the name of the workspace.
+* The input hint is `Type "{name}" to confirm:`; when the entered text matches the name character for character after leading and trailing spaces are trimmed (case-sensitive), `Archive` becomes available; when it does not match, the hint `Name does not match. Type it exactly.` appears.
+* While submitting, the button shows `Archiving…`, and close, cancel, the overlay, and Esc are all disabled.
+* On success the workspace disappears from the list, with no recycle bin or restore entry; on failure the dialog stays open, shows the reason below the input, and can be retried or canceled.
+
+:::danger[Archiving cannot be undone]
+Archiving permanently removes the workspace, and neither the list nor the detail page offers a way to restore it. If business apps inside need to be kept, export an app package before archiving; see [How to export and import business apps](/en/howto/build/app-transfer/).
+:::
+
+## 7. Pagination
+
+The pagination bar at the bottom of the list shows the current record range and the total. The default is 20 per page, and it can be changed to 10, 20, 50, or 100; when there are many pages, it offers jumping to a page. Switching tabs, changing the search term, or changing the sort returns to page 1.
+
+## 8. Loading, empty, and error states
+
+| Situation | Behavior | Next step |
+| --- | --- | --- |
+| Loading for the first time | Shows `Loading workspaces…` | Waiting for loading to finish. |
+| No workspaces at all, or no search matches | Both cases show `No matching workspaces found` | The search term can be cleared, or `Create workspace` selected to create one. |
+| The list fails to load and there are no rows to show | Shows `Failed to load workspaces. Check your connection and try again.` and the specific reason, with `Retry` below | `Retry` reloads the list. |
+| Refresh fails while a list is already shown | Keeps the shown list and does not show an error block | Reloading later. |
+
+## Related actions
+
+* [How to create a workspace](/en/howto/build/workspace/)
+* [How to manage workspace details](/en/howto/build/workspace-detail/)
+* [How to maintain the README and collaborators](/en/howto/build/workspace-readme/)
+* [How to follow the quickstart tour to build your first process](/en/howto/build/workspace-guide/)

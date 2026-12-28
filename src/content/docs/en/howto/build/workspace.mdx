@@ -1,0 +1,58 @@
+---
+title: How to create a workspace
+description: Create a workspace with an initial business app in Build, then find, rename, tag, or archive workspaces.
+sidebar:
+  order: 1
+---
+
+When you finish, you have a standalone workspace and its initial business app, and you can find it by name, change its name and tags, or archive it when it is no longer needed. For how the three layers relate, see [About workspaces](/en/bestpractices/aboutworkspace/); for full definitions of fields and messages, see [Workspace list reference](/en/reference/workspace/workspace-list/).
+
+## Prerequisites
+
+* You have decided on the workspace name and the name of the initial business app; the initial app is named `Business Process App` by default and can be renamed after your business domain.
+* To archive a workspace, your account must be the owner of that workspace; other collaborators cannot see the archive entry.
+
+## Create a workspace
+
+1. Open the `Build` module, select `Workspace` in the left navigation, and select `Create workspace`.
+2. Enter a name in `Workspace name`.
+3. In `Initial business app name`, keep the default `Business Process App` or change it to a name that shows the business purpose.
+4. Select `Create` in the dialog. `Create` is unavailable when either field is empty; fill in both and select it again.
+
+:::note[Go straight to the new app after creation]
+After creation succeeds, it does not stop on the list but goes directly to the new initial business app page; subsequent processes, decisions, forms, connectors, and other resources are all created inside business apps. To return to the list, select `Workspace` in the breadcrumb or `Workspace` in the left navigation.
+:::
+
+## Find and switch workspaces
+
+1. Switch between `My workspaces` and `Participated`: the former holds workspaces you created, and the latter holds workspaces others invited you to collaborate on.
+2. On the `Participated` tab, select the arrow to the right of the tab to expand the `Workspaces you were invited to` list, choose the scope to view, and the list below switches accordingly.
+3. Enter a name in the search box to filter; tags and collaborators are not matched; clearing the keyword restores the full list.
+
+## Rename and add tags
+
+1. At the end of the target workspace row, select `…` and choose `Rename`.
+2. In "Edit workspace info", change `Workspace name`; in `Tags`, press Enter to add a tag and select `×` on a tag to remove it; at most 5 tags.
+3. Select `Update`.
+
+## Archive a workspace
+
+1. At the end of the target workspace row, select `…` and choose `Archive`; on the detail page, the entry is under `More actions` › `Archive Workspace`.
+2. In the input box of the "Archive Workspace" dialog, type the workspace name exactly, case-sensitively; a typo shows `Name does not match. Type it exactly.` and the `Archive` button is unavailable.
+3. Select `Archive` and wait for `Archiving…` to finish.
+
+:::danger[Archiving cannot be undone]
+After archiving, the workspace disappears from the list, with no recycle bin or restore entry. To keep the apps inside it, export app packages first as described in [How to export and import business apps](/en/howto/build/app-transfer/).
+:::
+
+## Expected result
+
+* After creation succeeds, it goes directly to the initial business app page of the new workspace; when you return to the list, the new workspace appears on the `My workspaces` tab. When creation fails, the dialog stays open, keeps what you entered, and shows the reason (such as `Failed to create the initial business application`); if the message says the initial business app failed to be created, the workspace may already have been created, so return to the list to check before deciding whether to retry, to avoid creating a duplicate workspace with the same name.
+* After renaming and tag updates succeed, the dialog closes and the list immediately shows the new name and tags; on failure it shows `Rename failed. Please try again.`, so try again later.
+* After archiving succeeds, the workspace disappears from the list; on failure, the dialog stays open and shows the reason, and you can retry or cancel.
+
+## Related reading
+
+* [Workspace list reference](/en/reference/workspace/workspace-list/): complete description of tabs, columns, row menu, and dialogs.
+* [How to manage workspace details](/en/howto/build/workspace-detail/): view the overview, business apps, and resources after entering a workspace.
+* [How to maintain the README and collaborators](/en/howto/build/workspace-readme/): invite collaborators and assign roles.

@@ -1,0 +1,50 @@
+---
+title: How to manage business apps in a workspace
+description: Create, find, rename, and delete business apps on the workspace detail page, and see where import and export start.
+sidebar:
+  order: 3
+---
+
+Business apps live inside workspaces, and each app keeps its processes, decisions, forms, connectors, business objects, and documents together. Creating, finding, renaming, and deleting all happen on the `Business Apps` tab of the workspace detail page; for working with resources inside an app, see [How to manage business apps and resources](/en/howto/build/app/).
+
+## Create a business app
+
+1. Open the workspace detail page and, in the upper right of the `Business Apps` tab, select `Create Business App`.
+2. Enter a name in `App Name` and add a purpose in `Description` (optional). The description is only entered at creation; it is not shown afterwards and cannot be changed.
+3. Select `Create App`. On success, it goes directly to the new app's detail page without stopping on the list; on failure, it shows `Failed to create app. Please try again.`, and you can submit again.
+
+## Find and open a business app
+
+1. Business apps are listed in a table with four columns: `App name`, `Resources`, `Updated`, and `Actions`. `Resources` is the number of design resources in the app; when it cannot be read, it shows `—`, not 0.
+2. When there are many apps, filter by app name in the search box at the top of the tab; when nothing matches, it shows `No matching business apps found`.
+3. Select any row to open the app detail page. The app detail page has no rename, export, or delete entry; these actions are all in the app row menu on this tab.
+
+## Rename a business app
+
+1. At the end of the app row, select `⋯` and choose `Rename`.
+2. Enter a new name in `Name` and select `Save`.
+
+After renaming, the app list, breadcrumbs, and app home page title all show the new name.
+
+## Delete a business app
+
+:::danger[Deletion cannot be undone]
+Deleting removes the app together with all its resources, including processes, decisions, forms, connectors, business objects, and documents; it cannot be undone and there is no recycle bin.
+:::
+
+1. At the end of the app row, select `⋯` and choose `Delete`.
+2. Type the app name exactly, case-sensitively, as prompted in the confirmation dialog `Type "{name}" to confirm:`. If the input does not match, it shows `Name does not match. Type it exactly.`; `Delete` becomes available only when it matches.
+3. After confirmation, the app disappears from the list, and the resource count and test run statistics update accordingly.
+
+## Import and export entries
+
+* **Import App**: Selecting `Import App` on the `Business Apps` tab creates a new business app in the current workspace and then imports into it.
+* **Export App Package**, **Import Resources into App**, **Import ORION Legacy Version**: At the end of the app row, select `⋯` and choose the corresponding menu item.
+
+For file requirements, steps, and things to note, see [How to export and import business apps](/en/howto/build/app-transfer/).
+
+## Related reading
+
+* [Workspace detail reference](/en/reference/workspace/workspace-detail/): the Business Apps tab and the various dialogs.
+* [Business app reference](/en/reference/workspace/business-app/): layout and resource types inside an app.
+* [How to manage business apps and resources](/en/howto/build/app/): create and edit resources after entering an app.

@@ -1,0 +1,37 @@
+---
+title: Process definition · Called decisions tab
+description: "Decision definitions referenced by business rule tasks: decisions, DRDs, calling activities, and dynamic references."
+sidebar:
+  order: 8
+---
+
+The `Called Decisions` tab lists the decision definitions referenced by business rule tasks in the current version's diagram. It reads the deployed model, so the Runtime and History views show exactly the same content. It sits alongside `Called Processes`: one shows which processes the diagram calls, and the other shows which decisions it evaluates. For the tab bar and count rules, see [Process definition runtime view reference](/en/reference/run/process-runtime/) and [Process definition history view reference](/en/reference/run/process-history/).
+
+## 1. Columns and actions
+
+When several business rule tasks reference the same decision, they merge into one row, and each row shows the latest version of that decision key. Keys written on the diagram but not deployed, and dynamic references written as expressions, are noted below the table.
+
+| Column | Meaning and actions |
+| --- | --- |
+| `Decision` / `Version` | Decision name (the key when unnamed) and version. Selecting opens that decision definition's detail page at the version shown in the list. |
+| `DRD` | Name of the decision requirements diagram it belongs to, showing which decision diagram it comes from; when the name is missing it shows the key, and when neither is available it shows `—`. |
+| `Decision Definition ID` | Selecting copies it, for identifying this decision definition in logs or troubleshooting. |
+| `Calling activities` | The business rule tasks on this version's diagram that reference it (node name and ID). Selecting one only highlights and locates that node on the process diagram without changing list filters; selecting the same activity again clears the highlight. |
+| Expand row | Expands the raw fields of the decision and its DRD (key, version tag, resource file, deployment ID, tenant, history TTL, calling activity IDs, and others); values can be copied. |
+
+## 2. When the table is empty
+
+| Case | Meaning and handling |
+| --- | --- |
+| The diagram has no business rule task | There are no decision references, so an empty table is normal. |
+| References exist, but no decision definition is deployed to the current engine | Decision definitions come from a separately uploaded DMN file; a reference on the diagram does not deploy the decision along with it, and no error is shown. Deploying the decision and refreshing makes it appear. |
+| All references are written as expressions | The decision is determined only at runtime and cannot be listed statically; for actual evaluation records, see the `Executed Decision Instances` tab in a history instance's details. |
+| The business rule task is not implemented by a decision | When it is implemented by a Java class, an expression, a delegate expression, or a connector, it does not call a decision. |
+
+When reading fails, it shows `Failed to load called decisions`.
+
+## 3. Related reading
+
+* [Process definition · Called processes tab](/en/reference/run/process-called-processes/): process definitions statically called by call activities on the diagram.
+* [Decisions interface reference](/en/reference/run/decision/): decision definitions, decision requirements definitions, and decision instances.
+* [How to view decision definitions and decision instances](/en/howto/run/decision/): checking models and evaluation records on the decision detail page.

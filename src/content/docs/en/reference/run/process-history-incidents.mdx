@@ -1,0 +1,41 @@
+---
+title: Process definition · History · Incidents tab
+description: "Historic incidents of the current version: types, states, columns, cause links, and the history-level requirement."
+sidebar:
+  order: 14
+---
+
+The `Incidents` tab in the `History` view lists every incident that occurred in the current version, including resolved and deleted records, for looking back after the fact at where a process was blocked and whether it was handled. Historic incidents are read-only, and annotations can be viewed only in the expanded row. The Incidents tab in the `Runtime` view lists only incidents that still exist and allows editing annotations; see [Process definition · Runtime · Incidents tab](/en/reference/run/process-runtime-incidents/). For the tab bar and count rules, see [Process definition history view reference](/en/reference/run/process-history/).
+
+## 1. Filters
+
+`Incident type` (`All`, `Failed Job`, `Failed External Task`) and `Incident state` (`All`, `Open`, `Resolved`, `Deleted`) are both single-select, and switching either queries again from page 1. `Failed Job` means a background job (timer or async continuation) ran out of retries; `Failed External Task` means the external task worker reported a failure and retries ran out. An activity filter chip that appears after selecting a node on the diagram keeps only incidents on that node.
+
+## 2. Columns and expanded row
+
+| Column | Meaning and actions |
+| --- | --- |
+| `Activity` | Name and ID of the node where the incident occurred. Selecting it highlights the node on the diagram and sets it as the current activity filter. |
+| `Incident Type` | A pill showing `Failed Job` or `Failed External Task` (custom types are shown as-is); selecting it filters by that type. |
+| `Message` | The incident message, truncated in the column; selecting it opens the `Incident Detail` dialog with the full message, preserving line breaks, and the text can be copied. Sorting is by text order. |
+| `Instance ID` | Selecting it opens the details of the instance this incident belongs to. |
+| `Created At` | When this historic incident was created. |
+| `State` | A read-only pill: one of `Open`, `Resolved`, `Deleted`; use the incident state filter above to filter by state. |
+| Expanded row | Expanding shows all raw fields of this historic incident, including `Ended At`, `Removal Time`, `Configuration`, `History Configuration`, and `Job Definition ID`, plus the three state flags `Open`, `Resolved`, and `Deleted` and a read-only `Annotation`; field values can be copied. |
+
+`Cause Incident ID` and `Root Cause Incident ID` point to an upstream incident that caused this one (possibly in a higher-level instance or another process definition): selecting one jumps to the process instance it belongs to, with a separate copy button beside it; when it cannot be located, `Could not locate the process instance for this incident` is shown.
+
+Sorted by `Created At` descending by default; every column can be sorted.
+
+## 3. Insufficient history level
+
+Historic incidents require the engine to record history at the `full` level. When the level is lower, the tab shows neither the list nor paging and instead reports that historic incidents cannot be queried and that `history: full` is required. Retrying does not help; an administrator needs to adjust the history level.
+
+When no records match, the tab shows `No matching incidents`; when loading fails, it shows `Failed to load incidents`.
+
+## 4. Related operations
+
+* [Process definition history view reference](/en/reference/run/process-history/): tab bar, count rules, and view switching.
+* [Process definition · Runtime · Incidents tab](/en/reference/run/process-runtime-incidents/): open incidents and annotation editing.
+* [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/): drilling down from the dashboard to incident records.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): checking incident records in the instance history.

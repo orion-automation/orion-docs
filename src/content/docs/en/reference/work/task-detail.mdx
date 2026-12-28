@@ -1,0 +1,181 @@
+---
+title: Task details and handling reference
+description: The task header, three tabs, handling buttons, the five More actions, comments, and the Ask Stella assistant.
+sidebar:
+  order: 3
+---
+
+After you select a task on the left side of the `Inbox`, its details appear on the right. This page describes, area by area, what the header, the three tabs, the handling buttons, the five actions in `More actions`, the process history, comments, and the `Ask Stella` assistant show, and what each action does. For filters and the task list, see [Inbox reference](/en/reference/work/inbox/); for the full handling steps, see [How to handle, hand over, and follow a task](/en/howto/work/inbox-detail/).
+
+## 1. Header
+
+| Area | What it shows |
+| --- | --- |
+| Task name | Shown at the top of the area; when the task is a group task with no one assigned yet, the title carries an `Unclaimed` badge. |
+| Process context | The name of the process the task belongs to; when a subject has been filled in for this process, the reference number (subject) follows it. |
+| Attributes before completion | `Due` (date and time, plus remaining or overdue time such as "3 hours left" or "2 days overdue"; shows `—` when there is no due date), `Priority` (`High` / `Normal` / `Low`), and `Created` (creation time). |
+| Attributes after completion | Due, priority, and created time are no longer shown; instead it shows `Finished` (completion time), `Duration` (how long it took from start to finish), and `Outcome` (`Submitted` or `Cancelled`). |
+| Top-right action area | Unfinished tasks show the main button or the outcome buttons, the `More actions` arrow, and `Ask Stella`; completed tasks keep only `Ask Stella`. |
+| Acting on someone else's behalf | To the right of the title, the `Acting for {name}` badge is shown. |
+
+The header does not show a list of the values filled in for the process.
+
+## 2. Tabs
+
+Below the task name are three tabs; switching tabs does not affect the list on the left:
+
+| Tab | Badge | Content |
+| --- | --- | --- |
+| `Form` | None | The form this task needs or has already filled in. When any task is selected, the page starts on `Form`. |
+| `History` | Step count | The steps this process has already gone through; when you switch to this tab, a `Timeline` / `Diagram` switch appears at the right end of the tab row. |
+| `Discussion` | Dot | The comments under this process; when there are comments, a small dot appears at the top-right of the tab label. |
+
+When you switch from one task to another, the tab always returns to `Form`, and the process history also returns to `Timeline`.
+
+## 3. Form
+
+| State | What is shown and what you can fill in |
+| --- | --- |
+| Unclaimed (with the `Unclaimed` badge) | The whole form is read-only: you can see which fields there are, but you cannot change them. When unclaimed, an attempt to submit is blocked with the message `Claim this task first, then fill in and submit.` |
+| Claimed, not finished | You can fill it in; existing content is filled in automatically. |
+| Completed | The whole form is read-only, showing what was submitted at the time. |
+
+When the task has no form to show, one of the following three messages appears in the form area:
+
+| Message | Meaning |
+| --- | --- |
+| `This task has no form assigned.` | This step never needed a form; after claiming, the main button is `Complete`. |
+| `The system form is temporarily unavailable.` | The form for this step cannot be opened for now; below, it also says `Retry later, or press Complete to finish this task as it is.` |
+| `This task uses an external form.` | The form for this step is filled in elsewhere, so there is nothing to fill in here; below, it likewise says you can retry later or press `Complete` to finish the task. |
+
+After submission, if some form fields were not carried with this handling to the following steps (commonly attachments), the area below the form shows `These fields were not merged into variables: {names}` and lists the names of those fields.
+
+## 4. Main button and outcome buttons
+
+Unfinished tasks have a main button at the top right; the arrow next to it opens `More actions`. The main button's text changes with the task state:
+
+| Task state | Main button | Behavior |
+| --- | --- | --- |
+| Unclaimed | `Claim` | Claims the task under your name in one step, with no confirmation and no automatic submission; after claiming, the form unlocks for entry. When you claim in `Group tasks`, the page switches to `My tasks` and keeps this task selected. |
+| Claimed, with a form to fill in | `Submit` | Checks first whether the form is complete (required fields and so on); when it is not, the problems are marked on the form and nothing is submitted; when it passes, it submits and finishes this step. |
+| Claimed, with no form | `Complete` | Finishes this step directly without filling in a form. |
+| The form has outcomes configured (such as `Approve`, `Reject`) | A set of outcome buttons | This set of buttons replaces the main button. Selecting one first opens the `Confirm outcome` dialog, with the body `This task will be completed with the outcome “{label}”. This cannot be undone.` and the buttons `Cancel` and the name of the selected outcome; nothing is submitted until you confirm, and once submitted it cannot be undone. This set is not shown when the task is unclaimed or completed. |
+
+| Result | Feedback in the interface |
+| --- | --- |
+| Submission succeeds | The top of the screen shows `Done — loading the next one…`; the left list and tab counts update together, and when there are more tasks in the list the first one is selected automatically; when the list is empty, the right pane returns to `Pick a task on the left`. |
+| Submission fails | A specific reason appears next to the form, or it shows `Submit failed. Please retry.`; what you entered stays on the form. |
+| Claim fails | A message appears at the top of the screen; a common reason is that someone else has just claimed this task. |
+
+The following situations make buttons unavailable, and the interface explains the reason:
+
+| Situation | What is unavailable | Interface explanation |
+| --- | --- | --- |
+| The process this task belongs to is suspended | The main button, the outcome buttons, and all five items in `More actions` | The interface explains that the process this task belongs to is suspended, that no action can be taken on a suspended task, and that you must wait for an administrator to resume the process before handling it. Suspended tasks usually do not appear in the Inbox list. |
+| The task has been delegated to someone else and they have not handed it back | You cannot directly `Complete` or `Submit` | The interface explains that you must first `Resolve delegation` to hand the task back, then handle it. |
+
+## 5. More actions
+
+The arrow at the top right of an unfinished task opens the `More actions` menu, which always has five items: `Claim`, `Unclaim`, `Set assignee`, `Delegate`, `Resolve delegation`. Completed tasks do not have this menu.
+
+The input box for `Set assignee` and `Delegate` is called `User ID`; it takes the other person's account, and you cannot search by name; the box comes pre-filled with your own account, and you need to change it to the other person's. The system does not check whether the account exists and records whatever you enter, so confirm the account with that colleague or an administrator first.
+
+| Menu item | Confirmation and input | What happens after the action | When it is available | Success message |
+| --- | --- | --- | --- | --- |
+| `Claim` | No confirmation, no input, one step | The assignee becomes you, the task moves from `Group tasks` to `My tasks`, and the form unlocks; the process does not move on. | Only when the task has no assignee and the process is not suspended; unavailable when there is already an assignee, with a hint to use `Set assignee` to change the person. | The top of the screen confirms the claim. |
+| `Unclaim` | A confirmation dialog opens, title `Unclaim`, body `Unclaiming takes you off this task: it goes back to unassigned and anyone may claim it again. The process does not move on.`, buttons `Cancel` / `Unclaim` | Clears the assignee and returns the task to `Group tasks`, where anyone may claim it again; the page switches to `Group tasks` and keeps this task selected; the process does not move on. | Available when the task has an assignee and the process is not suspended; unavailable when there is no assignee. | `Unclaimed; the task is unassigned again` |
+| `Set assignee` | A dialog opens, title `Set assignee`; there is only one required box, `User ID` (the other person's account) | The assignee becomes that person directly and you no longer hold this task; there is no hand-back step and the process does not move on. | Available whenever the task is not suspended (unclaimed, claimed, or delegated). | `Assignee set to {value}` (`{value}` is the account entered) |
+| `Delegate` | A dialog opens, title `Delegate`, body `The assignee becomes that person, and the previous one is recorded as the owner for “Resolve”.`; there is only one required box, `User ID` (the other person's account) | The assignee is temporarily changed to that person and you are recorded as the owner; the task enters delegation and moves from your list to your `Delegated out` and the other person's `Delegated in`; the other person cannot complete it directly and must use `Resolve delegation` to hand it back to you; the process does not move on. | Available whenever the task is not suspended; when it is already delegated, you can delegate again to change the person. | `Delegated to {value}` |
+| `Resolve delegation` | A dialog opens, title `Resolve delegation`, body `The assignee goes back to the owner; the process does not move on.`, no input needed | The assignee goes back to the owner (the original assignee) and the delegation is cleared; the process does not move on. | Only when the task is in delegation, the other person has not handed it back, and the process is not suspended; unavailable for tasks that are not delegated. | `Delegation resolved; the task went back to the owner` |
+
+- When the process is suspended, all five items are unavailable.
+- Unavailable items are grayed out, and hovering over them explains the reason.
+- When an action fails inside a dialog, the reason stays in the dialog so you can change it and try again; when one-click `Claim` fails, a message appears at the top of the screen (for example, the task has already been claimed by someone else).
+
+### Differences between Claim, Set assignee, and Delegate
+
+| Action | Who becomes the assignee | Can you take it back | Does it move the process on |
+| --- | --- | --- | --- |
+| `Claim` | You | Yes, with `Unclaim`; after that anyone may claim it again | No |
+| `Set assignee` | The other person | There is no hand-back step; the task no longer belongs to you | No |
+| `Delegate` | The other person (handling it for you for a while) | Yes; the other person uses `Resolve delegation` to hand it back to you (the interface calls the original assignee the owner) | No |
+
+## 6. Process history
+
+The number after the `History` tab is the count of steps this process has already gone through. After switching to this tab, you can switch between `Timeline` and `Diagram` at the right end of the tab row.
+
+### 6.1 Timeline
+
+- At the top, `Running for …` and `Started …` show how long this process has been running and when it started.
+- Below, each step is listed vertically in order:
+  - The step name is the name of this step in the process; a start or end point without a name shows `Process started` and `Process ended`.
+  - Status labels: the step currently due is marked `Current`, unfinished ones `Running`, cancelled ones `Cancelled`.
+  - Time lines: `Started` (process start), `Created` (when this step became due), `Submitted` (when this step finished), `Ended` (when the process ended or was cancelled); steps taking longer than 1 minute also carry `Duration`.
+  - Assignee line: human steps show the name of the person who handled it; when no one has handled it yet, it shows `Unassigned`.
+- When there are no records yet, it shows `No history recorded for this process yet.`; when the history cannot be read, the page says the history failed to load and you can retry later.
+
+### 6.2 Diagram
+
+- Shows all nodes from this process's diagram: the node of the current task is lit up and nodes not reached yet are faded; the canvas can be dragged and zoomed.
+- Selecting a human step node pops up a small card next to the node: the title is the node name; when there are no handling records yet it shows `No handling records for this step yet.`; when it has been handled, each group of records shows the status (`Done` / `Running` / `Cancelled`; when the same step is sent back and re-handled several times, it is marked `Round {n}`), the time, `Duration` (shown when available), and `Assignee` (a name or `Unassigned`). Selecting the node again, selecting another node, or pressing `Close` on the card collapses it.
+- When the diagram cannot be read, it shows `The diagram for this process is unavailable.`
+- The diagram view does not show the `Running for` line.
+
+## 7. Comments
+
+### 7.1 When comments can be sent
+
+Comments follow the whole process, not only the current task:
+
+- While the process has not ended, you can still comment even if this task is already finished.
+- When the process is at a step that needs no human handling (for example, waiting for the system to process automatically), there is no place to comment.
+- When the process has ended, the comment area has no input box, and the bottom shows only `This process has finished; comments are read-only.`
+
+### 7.2 Sending
+
+| Element | Description |
+| --- | --- |
+| Input box | Docked at the bottom of the right pane and appears only on the `Discussion` tab; placeholder `Write a comment…`, with the hint below `Enter sends · Shift+Enter for a new line`; empty content cannot be sent. |
+| `Send` | After a successful send the input box clears and the comment appears immediately; when sending fails, the content and draft are kept, and the top of the screen shows the reason or `Could not send the comment. Please retry.` |
+
+### 7.3 Display and updates
+
+- Your own comments appear on the right without an avatar or name; other people's comments appear on the left with an avatar and name.
+- Comments are grouped by day; under each comment are the task it belongs to and the time sent, such as "Task name · 14:20"; when it belongs to the task you are currently viewing, it is followed by `· current`; process-level comments that do not belong to a specific task are marked `Process level`.
+- When there are no comments yet, it shows `No comments yet.`
+- While you stay on the `Discussion` tab and the process has not ended, the list updates automatically after a while, with `Refreshing…` at the top; no manual refresh is needed, and opening the `Discussion` tab also updates it once. There is no separate refresh button in the interface.
+- When there are comments, a small dot appears at the top-right of the `Discussion` tab label.
+
+## 8. Ask Stella
+
+### 8.1 Entry point and how it is shown
+
+- The entry is the `Ask Stella` button to the right of the main button in the header; both unfinished and finished tasks have it; when the window is narrow, only the icon is shown.
+- When there is enough room the panel appears to the right of the details, and when not it floats above the page; selecting another area of the page or another task on the left does not close the panel; the way to close it is `Close assistant` at the top-right of the panel.
+
+### 8.2 Opening screen and suggested questions
+
+Before you have asked anything, the panel shows the title `Ask Stella`, one line of explanation, and four suggested questions; selecting one sends it directly:
+
+| Suggested question | Roughly what you get |
+| --- | --- |
+| `What does this task need?` | The key points of this task and what to do next. |
+| `Which form fields must I fill?` | Which fields this form has and which are required. |
+| `Fill this form for me` | Drafts this form from what you describe in words. |
+| `Any other tasks about purchasing?` | Finds other related tasks by keyword. |
+
+At the bottom of the panel it explains that this version only reads the information you hold and will not handle the task for you.
+
+### 8.3 What it can and cannot do
+
+| Can | Cannot |
+| --- | --- |
+| Read this task's summary, form fields, process flow, handling history, and comments; find other tasks by keyword. | Does not submit, approve, or send comments for you. |
+| Show shortcut buttons below the answer, such as `Go to “…”`, `Open my tasks`, `Open process catalog`, and `Open this task`; the page moves only after you select the button. | Does not switch pages or submit outcomes on its own for you. |
+| Mention other agents with `@` in the input box so they answer together. | The built-in Stella is not in the list of agents you can mention with `@`. |
+| `Fill the form for me`: drafts what you say into the current form and switches to the `Form` tab, with the message `Filled those values into the form — check them and press submit yourself.` | Does not submit the form automatically; checking and submitting are up to you. |
+
+- While answering, it shows `Thinking…`, and afterward `Thought process` can be expanded; the answer carries a `Preview` badge.
+- When the assistant is not switched on or cannot be reached for now, it first gives a line of explanation and then answers only from the information on the page.
+- If an agent is assigned to answer for this task, the panel answers with it by default; `Change who answers` at the bottom left of the input box switches between it (marked `Assigned to this task` and `Default`) and `Stella` (`General task assistant`). The two sides keep their own conversations without mixing them; after you switch to another task, who answers is decided again by that task's setting.
+- Switching tasks does not close the panel, but the panel content resets to the opening screen and the previous task's conversation is not kept. Exception: when you jump to another task from `Open this task` in an assistant answer, the panel stays open, and Stella automatically asks `What does this task need?` for you.

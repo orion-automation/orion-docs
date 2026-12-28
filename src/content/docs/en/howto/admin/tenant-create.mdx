@@ -1,0 +1,44 @@
+---
+title: How to create a tenant and assign members
+description: "How to create a tenant with a permanent tenant ID and a name, then add existing users and groups directly."
+sidebar:
+  order: 6
+---
+
+After this task, your organization has a new tenant linked directly to the users and groups you specify. For the create dialog, details tabs, and field rules, see [Tenants interface reference](/en/reference/admin/tenant/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin` and can open `Organization › Tenants`.
+* You have decided the tenant ID and name: the tenant ID cannot be changed after creation; it may contain only letters, digits, and `_ @ . -`, must not start with `-`, and must not duplicate an existing tenant; the name is required.
+* The users or groups you want to add already exist.
+
+## Steps
+
+1. Open `Organization › Tenants` and select `New tenant`.
+2. Enter the identifier in `Tenant ID`; if the interface says the ID is already taken, choose another one.
+3. Enter the tenant name in `Name`, then select `Create`.
+4. Select the new tenant's row in the tenant list to open its details drawer.
+5. Switch to the `Users` tab and select `Add Users`.
+6. Search by user ID, first name, or last name, tick the users to add, and select `Add ({count})`.
+7. Switch to the `Groups` tab and select `Add Groups`.
+8. Search by group ID or name, tick the groups to add, and select `Add ({count})`.
+
+:::tip[Adding users in bulk]
+To add many users at once, use `Import users` on the `Users` tab. See [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/).
+:::
+
+## Expected result
+
+* After a successful creation, the top notification shows `Tenant {name} created.` and the tenant list gains a new row.
+* After members are added, the top notification shows `Added {targets} to this tenant.` and those members appear in the list on the corresponding tab.
+* The `Users` tab lists only users linked directly to this tenant; adding a group does not expand its members here.
+* Users or groups already in the tenant are marked `Joined` and are not added again.
+* To remove a member, select `Remove` on that row and confirm; only the link is removed, and the user or group itself is not deleted.
+
+## Related reading
+
+* [Tenants interface reference](/en/reference/admin/tenant/): list, filters, create and delete, and the three details tabs.
+* [How to import tenants in bulk from Excel](/en/howto/admin/tenant-import/): create several tenants at once.
+* [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/): add users to a tenant in bulk.
+* [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/): configure authorization records for tenant resources.

@@ -1,0 +1,69 @@
+---
+title: How to export and import business apps
+description: Export a business app as an app package, import it into a new or existing app, and import Legacy JSON resources.
+sidebar:
+  order: 9
+---
+
+When you finish, you can package a business app and take it with you, or restore it in another workspace or another app; if you have JSON exported by an older ORION version, you can import just its processes, decisions, and forms. All entries are on the `Business Apps` tab of the `Workspace` detail page: the `…` menu on an app row or the `Import App` button on the right side of the tab. For interface details, see [Workspace detail reference](/en/reference/workspace/workspace-detail/).
+
+## 1. Export an app package
+
+Use this to back up, migrate to another environment, or copy an independent app.
+
+1. On the `Business Apps` tab, select `…` on an app row and choose `Export App Package`. The progress dialog starts automatically once open and has no options.
+2. Keep the page open during export until the dialog shows completion. It shows `Collecting resources in the app…`, `Reading resource versions…`, and `Generating ZIP package…` in that order; you cannot close the dialog at this point, but you can select `Cancel Export`, and canceling generates no file.
+3. When done, the dialog gives the file name, resource count, and version count, and the browser downloads `app-name.orion-app.zip` (for example, `procurement.orion-app.zip`); select `Done` to close.
+
+* **Included**: all resources in the app (`Key Findings` folders, subfolders, and documents, plus processes, decisions, forms, connectors, and business objects), all historical versions of each resource, the default version marker, identifiers, tags, and parent-child hierarchy.
+* **Not included**: app-level engine configuration, workspace members and permissions, and the contents of locally linked `Source Materials` folders (they belong only to this computer).
+* **Security note**: connector and JS Worker configuration may contain credentials; keep the exported file safe and do not pass it around.
+* If export fails, the dialog explains why; select `Retry` or `Close`.
+* There is no Copy business app entry; to get an independent copy, export the app and then create a new app with `Import App` below.
+
+## 2. Import an app package
+
+Use this to restore an `.orion-app.zip`. The two entries differ:
+
+| Entry | Imports to | Name and conflicts |
+| --- | --- | --- |
+| `Import App` on the right side of the `Business Apps` tab | A new app in the current workspace | You can change `App name`, defaulting to the app name in the package; duplicate names get ` (2)`, ` (3)`, and so on automatically, and existing apps are never overwritten |
+| App row `…` → `Import Resources into App` | The specified existing app | The app name cannot be changed; the selected resources are added only as new resources, never overwriting existing resources |
+
+1. Open the entry and drag in an `.orion-app.zip`, or select `Choose ZIP File` to pick one. If the file is not a valid ZIP, lacks a manifest, or was exported by a newer ORION version (showing `This package was exported by a newer ORION version and cannot be imported.`), the dialog shows the error in place; choose the correct file.
+2. Preview `Included resources`: you can filter by type tab, all are selected by default, and you can clear resources you do not want to import. Clearing a parent also clears everything under it, and selecting a child automatically selects its parent.
+3. When creating a new app, enter a new app name in `App name` (defaults to the app name in the package; cannot be empty).
+4. Select `Start Import ({n})`. During import, each row shows `Pending`, `Importing`, `Imported ({n}v)`, or a specific error; you can select `Stop`, and resources already imported are kept.
+5. When it ends, the dialog shows the counts of succeeded, failed, and canceled items. If there are failures, select `Retry Failed ({n})`; to view the result, select `Open App`, or select `Done` to close.
+
+* **No overwriting by name**: import has no option to overwrite, merge, or skip same-name resources. When importing into an existing app, except that an existing `Key Findings` folder at the root is reused, all packaged resources are created new; importing the same package repeatedly creates duplicate resources.
+* **Version restore**: each resource is rebuilt with all versions in the package order, and the version marked as default at export is restored.
+* **Empty package**: the dialog shows `This app package contains no resources.` and there is nothing to import.
+* If a parent fails to import, its contents show `Parent resource was not imported; this resource was skipped`; fix the parent issue first, then select `Retry Failed ({n})`.
+
+## 3. Import ORION Legacy Version
+
+Use this when you have resource JSON exported by an older ORION version rather than an `.orion-app.zip`. It imports only into a specified existing app and cannot create an app.
+
+1. Select `…` on an app row and choose `Import ORION Legacy Version`; the dialog shows the name of the target business app.
+2. Drag in the JSON exported by the older version, or select `Choose JSON File`. If the file is empty, not valid JSON, or has the wrong structure, it reports the problem directly.
+3. Check the summary in the preview: importable item count and version count, type breakdown (BPMN / DMN / form), renamed item count, and skipped item count; you can switch between the `Importable`, `Skipped`, and `All` tabs, and clear items you do not want to import. Select `Start Import ({n})`.
+4. During import you can select `Stop`; when it ends, select `Retry Failed ({n})`, or select `Open App` or `Done`.
+
+* **Only three resource types are imported**: all historical versions of BPMN, DMN, and forms; after import the latest version is the default version. Pages, skills, variable sets, and other types, as well as empty or invalidly formatted entries, are skipped, and the status column shows `Skipped: unsupported type`, `Skipped: empty content`, or `Skipped: invalid content`.
+* **Duplicate names get suffixes automatically**: when a resource of the same type with the same name already exists in the target app or in this batch, a suffix such as ` (2)` or ` (3)` is added, and the row shows `Renamed from "{name}"` below it. Existing resources are never overwritten, and importing or retrying never deletes existing resources.
+* **What the warnings mean**:
+  * `DMN namespace normalized to 1.3`: a DMN in the old format was imported in 1.3 format and can be edited further.
+  * `JSON field list converted to form`: the old form's field list was converted to a basic form; check the layout and fields after import.
+  * `Contains ORION Legacy custom components: {types}`: the form contains old custom components; the component types are kept, but their appearance needs manual confirmation.
+
+## 4. Failures and local demo mode
+
+* If an export fails, an import cannot be parsed, or some entries fail, follow the dialog to fix the problem and retry; entries that were imported successfully are kept, and `Stop` does not delete them either.
+* All three actions are unavailable in local demo mode and show `App packages cannot be exported while in local demo mode.`, `App packages cannot be imported while in local demo mode.`, and `Cannot import into remote business apps while in local demo mode.` respectively; do these in a remote workspace with a normal sign-in.
+
+## Related reading
+
+* [How to manage business apps and resources](/en/howto/build/app/): creating resources and daily operations inside an app.
+* [Business app reference](/en/reference/workspace/business-app/): resource types and directories.
+* [Workspace detail reference](/en/reference/workspace/workspace-detail/): app row menus and dialogs at a glance.

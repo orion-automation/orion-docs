@@ -1,0 +1,35 @@
+---
+title: How to view workspace test runs
+description: Check running and finished instance counts per BPMN process on the Play tab and open them in Run Center.
+sidebar:
+  order: 5
+---
+
+When you finish, you can see which processes deployed to the engine still have instances running and which have finished, and open the instance list directly from a row. The numbers here come from real instances in the engine; local simulations are not counted. For columns, grouping, and subtotal rules, see [Workspace detail reference](/en/reference/workspace/workspace-detail/#6-play-tab).
+
+## Steps
+
+1. Open the details page of the target workspace and switch to the `Play` tab.
+2. Review the rows grouped by business app: each app group is expanded by default, the number after the group name is the count of BPMN processes in that app, and rows inside the group are sorted by resource name. You can collapse app groups you are not looking at right now and focus only on the one you are working on.
+3. Read the four columns row by row:
+   * `Resource`: one BPMN process resource; each row corresponds to one file.
+   * `Process definition key`: all process definition keys in that file, separated by commas for multiple pools; shows `—` when they cannot be resolved.
+   * `Running` / `Finished`: the number of instances of these keys in the engine that are not yet finished and that have already finished.
+4. Check `Subtotal` at the bottom of the table: it is the sum of all rows and matches the number on the `Play` overview card at the top; there is no subtotal at the end of each app group.
+5. To see specific instances, select a row with a process definition key: the browser opens the process instance list of Run Center in a new tab, already filtered by that row's key. A row whose `Process definition key` is `—` cannot be selected; open the matching process first to check whether it contains a process definition.
+6. Handle the following situations as described:
+   * `No flow (BPMN) resources in this workspace yet.` appears: the workspace has no processes to count; create or import BPMN processes in a business app first, see [How to manage business apps and resources](/en/howto/build/app/).
+   * The list fails to load and offers `Retry`: select `Retry` to load it again.
+   * A row shows 0 but the process has actually run: the process definition key for that row may not have been resolved or the count may not have been retrieved; select the row to check the actual instances in Run Center, or, if the row cannot be selected, check the process itself first.
+
+## Expected result
+
+* Every BPMN process under each app group shows its process definition key and the `Running` and `Finished` instance counts; `Subtotal` at the table footer matches the number on the overview card.
+* After you select an available row, the process instance list in the new tab is already filtered by that row's process definition key.
+
+## Related reading
+
+* [How to manage workspace details](/en/howto/build/workspace-detail/): overview cards and tab navigation.
+* [Workspace detail reference](/en/reference/workspace/workspace-detail/#6-play-tab): columns, grouping, and subtotal rules.
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/): instances counted here appear only after a process is deployed to an engine.
+* [How to find a process definition and open its details](/en/howto/run/process/): continue working with process instances in Run Center.

@@ -1,0 +1,36 @@
+---
+title: How to configure a model for an agent
+description: Import a model record or fill in model access, then set sampling, capabilities, structured output, and response mode.
+sidebar:
+  order: 52
+---
+
+After this guide the agent has the model it thinks with. Fields and conditions: [Agent configuration interface reference — Model tab](/en/reference/build/agent/#4-model-tab).
+
+## Prerequisites
+
+* For import, a model record exists in the Capability Center (see [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)). For manual entry, you have the provider's Base URL, model name, and API key.
+
+## Steps
+
+1. Open the agent detail page and switch to the **Model** tab. Select **Import model**, search by model name, record name, or provider in **Import from a model record**, and import a record. Or skip import and fill **Provider**, **Protocol style**, **Base URL**, **API key**, and **Model name** directly. The key is masked by default with a toggle to show it.
+2. Set **Max output tokens**, **Temperature**, **Reasoning effort**, and **Context window** as needed. Temperature is ignored when Reasoning effort is set to anything other than **Not set** or **Off**.
+3. Under **Declared capabilities**, check what the model actually supports: **Chat**, **Vision (image input)**, **Tool calling**, and **JSON mode**. Chat access uses this to decide which attachments can be uploaded; an unchecked box only means not declared.
+4. Turn on **Structured output** when the model must return JSON only, and state what the answer should contain on the **Output** tab. The Anthropic protocol does not support this setting; turning it on has no effect, and the page shows a hint.
+5. Choose **Response mode** (**Blocking** or **Streaming**), and fill **Extra request body fields** with any extra JSON parameters to merge into the request body.
+6. Select **Save** in the header.
+
+## Expected result
+
+* Import copies the model record's parameters into this agent with no link back; if the record's address, key, or parameters change later, select **Import model** again.
+* After saving, later runs of this agent use the new settings, and the header briefly shows **Saved**.
+
+:::caution[Export files contain the key in plain text]
+The API key is stored in plain text in the record and is included when you export an `.orion-agent` file, so keep exported files safe.
+:::
+
+## Related reading
+
+* [Agent configuration interface reference — Model tab](/en/reference/build/agent/#4-model-tab)
+* [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)
+* [How to set the agent output format](/en/howto/build/agent-output/)

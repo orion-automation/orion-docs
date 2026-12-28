@@ -1,0 +1,42 @@
+---
+title: Process instance · History · User operations tab
+description: "Operations performed on this process instance in the History view: changes, notes, and the operation details drawer."
+sidebar:
+  order: 37
+---
+
+The `User Operations` tab lists the operations people performed on this instance: who changed which field of which object, when, and from what to what, and it lets a note be added to an operation to explain the reason. It is used to check afterwards how a task changed assignee, who changed a variable, and to leave the reason for the next person who looks. The list is read-only and its scope is fixed to the current instance; for the site-wide operation log, see [User operation log interface reference](/en/reference/run/user-operation-log/). For the page shell and view switching, see [Process instance interface reference](/en/reference/run/process-instance/); for toolbar actions and the tab overview, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Operation trail list
+
+One row is one operation trail left by a person on this instance. When one operation changes several fields, it is split into several rows that share the same `Operation id`.
+
+| Column | Meaning |
+| --- | --- |
+| `Time` | When the operation happened; newest first by default, and the order can be toggled. |
+| `User` | Identifier of the operating user; `—` when there is no user (for example, an operation triggered automatically by the system). |
+| `Operation` | Operation type identifier, given by the engine. |
+| `Target` | Type and field of the changed object, for example `Task · assignee` for the task's assignee field. |
+| `Change` | Values before and after; empty values show `—`. |
+| `Note` | Note written on this operation. When a note exists it shows the note text, otherwise it shows `Add note`; selecting it opens the `Operation details` drawer. |
+| Expand column | Expands all raw fields (record ID, operation ID, related identifiers, raw before and after values, note, and so on), each of which can be copied. |
+
+## 2. Operation details drawer
+
+Selecting the note cell of any row opens the `Operation details` drawer on the right, in three blocks:
+
+| Block | Content and behavior |
+| --- | --- |
+| `Note` | View, add, edit, or clear the note. When there is no note it shows `No note yet.`; `Add note` or `Edit note` starts editing, and `Save note` saves. The note is stored per `Operation id`: the several records produced by the same operation share one note, and after saving they all show it together. `Clear` asks for confirmation (`Clear this note?`); a failed save shows `Saving failed, please try again.`. Older records without an `Operation id` cannot store a note, and the interface explains this. |
+| `This operation` | Summarizes the time, user, target, and change of this operation. When the record itself comes from changing a note, it is marked `This entry records a change of the note itself, not a business data change.`. |
+| `Identifiers & relations` | Lists identifiers such as record ID, process instance, root process instance ID, and cleanup time, to match this operation to a specific instance and cleanup time. |
+
+When there are no records, it shows `This instance has no user operation records`; when loading fails, it shows `Failed to load user operation logs`, and `Refresh` in the toolbar reloads.
+
+## 3. Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and the tab overview.
+* [User operation log interface reference](/en/reference/run/user-operation-log/): the site-wide user operation log panel and filters.
+* [How to audit the user operation log](/en/howto/run/audit/): querying, notes, and audit trail.
+* [Process instance · History · User tasks tab](/en/reference/run/process-instance-history-tasks/): operation history of a single user task.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): checking who changed what on the instance.

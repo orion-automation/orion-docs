@@ -1,0 +1,81 @@
+---
+title: About My Business Architecture
+description: "What it solves, the three levels, enabled scope, code rules, and links to the process editor and capability map."
+sidebar:
+  order: 32
+---
+
+**My Business Architecture** sits in the **Process Governance** area below **Build › My Engines** (in the same tab group as `Process KPI Library`). It defines your organization's process classification and numbering rules: processes are grouped into **business domain → business capability (optional) → process group**, you check the process groups currently in use, and you maintain codes and next serial numbers; a process gets its process code (such as `STRAT_G02_0007`) in the `Business architecture` dialog in the process editor.
+
+## 1. The problem it solves
+
+With dozens or hundreds of processes, file names alone cannot show the landscape. These rules put every process into a consistent business vocabulary: only enabled process groups can be assigned to a process; the process code is built from the business domain code, process group code, and serial number instead of each team inventing its own name; and assignments and codes are saved with the process, so the workspace can present the process landscape by business domain and process group.
+
+## 2. What it is and what it is not
+
+* **A classification and numbering rule table**: it maintains names, codes, enabled state, and the next available serial number for the three levels.
+* **Not a process model**: BPMN is not created, drawn, or deployed here; assigning a process to a business domain and process group and generating its process code happens in the `Business architecture` dialog in the process editor.
+* **Not an organization chart or permission table**: the three levels classify processes only; they do not represent reporting lines, departments, or user permissions. Process owners and similar roles are maintained in `Process ownership`.
+* **It does not cluster existing processes automatically**: the catalog can be preset, imported from Excel, or added by hand, but each process's assignment is specified one by one; it does not guess from process names.
+
+## 3. Core concepts
+
+### 3.1 The three levels
+
+| Level | Role | Part of the process code |
+| --- | --- | --- |
+| Business domain | Top-level category representing a relatively independent business area. | Yes; the business domain code is the first segment. |
+| Business capability | Optional grouping level inside a business domain. | No; used only for maintenance and recognition. |
+| Process group | Direct parent of a process and the **smallest unit the enable switch acts on**. | Yes; the process group code is the second segment. |
+
+The preset catalog has only two levels, business domain and process group; imports or custom entries can add the business capability level, and a business domain can also keep process groups attached directly to it.
+
+### 3.2 Preset and custom entries
+
+| Entry source | Name | Code and serial number | Can be deleted |
+| --- | --- | --- | --- |
+| Preset by the platform | Shown in the interface language and cannot be renamed in the table. | Editable. | Cannot be deleted, only disabled. |
+| Custom or added by import | Can be renamed in the table; shows `Untitled` when empty. | Editable. | Can be deleted. |
+
+Deleting a business domain deletes all business capabilities and process groups under it as well; deleting a business capability moves its process groups back under the domain without deleting them; deleting a process group affects only itself. Each action asks for confirmation.
+
+### 3.3 Enabled scope decides which process groups are available
+
+The enable switch sits on the **process group**. The checkboxes on business domain and capability rows are batch switches only; they have no independent enabled state and just reflect and set all process groups under them, showing a dash when partially enabled. Only enabled process groups appear as assignment options in the process editor, and they also form the skeleton of the workspace capability map; processes with an assignment outside the enabled structure go to the `Unassigned` area below the map.
+
+### 3.4 Codes, serial numbers, and process codes
+
+A process code has three segments: the business domain code, an underscore, the process group code, an underscore, and a four-digit serial number padded with leading zeros. With business domain code `STRAT`, process group code `G02`, and next number `7`, the code is `STRAT_G02_0007`.
+
+* **Code rules**: start with an uppercase letter, contain only uppercase letters and digits, at most 12 characters; input is converted to uppercase, other characters are removed, and excess length is truncated automatically, and when the result is still invalid (empty or starting with a digit) the rule is shown. Business capability codes are format-checked only and do not enter the process code; the preview shows the full code only when both the business domain code and process group code are valid, and shows `Incomplete code` otherwise.
+* **The next number is the next one to use**: viewing the preview, changing the number, or saving does not consume it; only generating a code in a process takes the current number and increments that process group's number. Regenerating takes another new number and replaces the old code; old numbers are not reused.
+* **Conflict warnings**: when two business domains share a code (the same prefix), or two process groups build the same full code from domain code, group code, and next number, the interface shows a warning mark; the same group code with different numbers is not a conflict. These marks do not block editing, saving, or enabling, but duplicate codes may be generated and should be fixed before generating.
+
+### 3.5 The trade-off of auto-save
+
+The table has no Save button; changes save automatically, and changes not yet finished saving continue to save when you leave the page. The trade-off is that there is no undo for the whole table; only `Disable All` and deleting entries ask for confirmation.
+
+## 4. Relationship with other modules
+
+| Related feature | Relationship |
+| --- | --- |
+| `Business architecture` dialog in the process editor | Reads the enabled structure and next numbers, assigns each process in the BPMN, and generates its code; generating takes a number, increments the next number, and saves the process immediately. |
+| Workspace Business architecture view | Shows name, process code, business domain, business capability, and process group for BPMN processes; the code is saved with the process and remains visible on another device or when viewing a historical version. |
+| Workspace capability map | Lays out by the enabled structure; processes outside the structure go to the `Unassigned` area; when no process group is enabled it prompts you to enable some. |
+| Excel import | Reads an existing process architecture sheet into the three levels and merges it in, keeping the serial numbers of existing process groups and not changing process assignments. |
+
+## 5. Design trade-offs and limits
+
+* **Controlled codes vs. free naming**: three-segment codes are easy to search, align, and compare across versions; the trade-off is that codes cannot be edited by hand, only changed by adjusting the rules and regenerating, and regenerating consumes a new number and replaces the old code, so be careful with processes whose code has been published or referenced externally.
+* **Define the architecture first vs. auto-cluster from processes**: classification stays stable and the enabled scope is controlled; the trade-off is that the architecture has to be maintained first, and processes without an assignment appear as unassigned and need to be filled in one by one.
+* **Three levels vs. a fixed two**: the preset two levels lower the cost of getting started; the optional business capability level fits customers with a three-level architecture sheet, but it does not enter the process code, keeping codes from getting longer or less stable when an intermediate level changes.
+* **Auto-save vs. explicit save**: with hundreds of editable cells, auto-save means no change is left unsaved; the trade-off is that there is no rollback for the whole table and no entry to cancel changes.
+* **Stored only in the current browser vs. synced across devices**: the architecture, enabled scope, and serial numbers are stored in the current browser for the current sign-in account and tenant, convenient for local use; the trade-off is that switching devices or browsers, or clearing browser data, requires importing or configuring again, and there is no export yet. Assignments and process codes on processes are saved with the process document and work across devices.
+
+## Where to start
+
+* Review columns, code rules, import rules, and the process dialog fields: [My Business Architecture reference](/en/reference/engines/business-architecture/)
+* Adjust the enabled scope, codes, and serial numbers: [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/)
+* Add custom entries: [How to add a custom domain, capability, or group](/en/howto/build/business-architecture-custom/)
+* Start from an Excel architecture sheet: [How to import an Excel process architecture](/en/howto/build/business-architecture-import/)
+* Assign processes and generate codes: [How to assign a process to the architecture and generate its code](/en/howto/build/business-architecture-assign/)

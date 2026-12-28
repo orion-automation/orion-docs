@@ -1,0 +1,64 @@
+---
+title: How to deploy resources and manage existing deployments
+description: Upload resource files in Deployments, view what a deployment contains, and redeploy or delete existing deployments.
+sidebar:
+  order: 1
+---
+
+After you upload resource files in the `Deployments` submodule of Run, you can view the resources and contents a deployment contains, redeploy the same set of resources when needed, or delete deployments you no longer need. For list columns, filters, and all hints, see [Deployments interface reference](/en/reference/run/deployment/); for where deployments fit in the Run system, see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrator group `orionadmin` and can open `Deployments` in the Run module.
+* The resource files to publish are ready (process BPMN, decision DMN, forms, connectors, and so on; you can select several at once).
+* The process model has a history time to live set; the engine rejects the deployment when it is not set.
+
+## Steps
+
+### Create a new deployment
+
+1. Open `Run` from the top application menu, then select `Deployments` in the left sidebar.
+2. Select `Deploy` in the page header to open the `New Deployment` dialog.
+3. Drag files into the drop area, or select the drop area to choose files in the file picker (multiple selection is supported). To remove a file you selected by mistake, select `Remove` at the end of its row; adding a file with the same name again replaces the existing one.
+4. Fill in `Deployment name`, `Tenant ID`, and `Activation time` as needed. If you want to redeploy only the resources that changed, select `Deploy only changed resources`, then decide whether to skip duplicate deployments when the name and content are the same.
+5. Select `Deploy` at the bottom of the dialog and wait for the submission to finish.
+
+:::danger[Deployment fails when the process model has no history time to live]
+If the process model has no history time to live set, the engine rejects this deployment, and the dialog shows a failure reason that contains `ENGINE-12018`. Add a history time to live in the process model and submit again (new blank models carry 100 days by default); you can also ask the engine administrator to turn off the history time to live check on the engine side.
+:::
+
+### View the deployment contents
+
+6. After a successful deployment, the new deployment appears on page 1 of the list. Select the row to slide out the deployment details on the right.
+7. In `Resources` on the left, select the resource to view; when the resource corresponds to exactly one process definition or decision definition, the button at the end of the row jumps to that definition's detail page.
+8. `.bpmn` and `.dmn` resources are shown as `Diagram` by default; you can also switch to `XML` to view the source file. To keep an archive, select `Download` to save it under its original file name.
+9. When you need more space, select `Fullscreen`; when done, select `Exit fullscreen` or press `Esc` to return. Select `Close` or select outside the drawer to collapse the details.
+
+### Redeploy
+
+10. In the `More actions` menu of the target deployment row, select `Redeploy`.
+11. Check the deployment name in the dialog; all resources are selected by default. Clear the resources you do not need or adjust the selection with `Select all`, then select `Redeploy`. This creates a new deployment and leaves the original deployment unchanged.
+
+### Delete a deployment
+
+12. In the `More actions` menu of the target deployment row, select `Delete deployment`.
+13. Check the deployment name; to delete the process instances and history data under this deployment as well, select `Also delete process instances and history of this deployment`, then decide as needed whether to skip custom execution listeners or input/output mappings.
+14. Type the deployment name exactly as shown (case-sensitive) and select `Delete`.
+
+:::danger[Deleting a deployment cannot be undone]
+When you do not select deleting the instances together, only the deployment and the resource definitions in it are deleted; when you do, the process instances and history data under the deployment are deleted as well and cannot be recovered. If processes are still running or still referenced, first see [How to find a process definition and open its details](/en/howto/run/process/) to check the impact.
+:::
+
+## Expected result
+
+* After a successful creation the dialog closes, the top of the page shows `"{name}" was deployed`, and the deployment appears in the list; on failure the dialog stays open and shows the failure reason (when it contains `ENGINE-12018`, handle it as described above).
+* When viewing, the left side lists the resources of the deployment and the right side shows the diagram or XML of the selected resource; `Download` saves the original file.
+* After a successful redeployment the top of the page shows `"{name}" was redeployed` and a new deployment appears in the list.
+* After a successful deletion the top of the page shows `"{name}" was deleted` and the deployment disappears from the list; on failure the dialog stays open and shows the reason.
+
+## Related reading
+
+* [How to view decision definitions and decision instances](/en/howto/run/decision/) and [How to simulate a decision](/en/howto/run/decision/simulation/): view or evaluate decisions after deployment.
+* [How to find a process definition and open its details](/en/howto/run/process/): view process definitions after deployment.
+* [Deployments interface reference](/en/reference/run/deployment/): list columns, filters, and all hints.
+* [Decisions interface reference](/en/reference/run/decision/): interface reference for decision resources.

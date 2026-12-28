@@ -1,0 +1,88 @@
+---
+title: Process instance search interface reference
+description: "Searching process instances across definitions: quick search, advanced query conditions, results, and the detail drawer."
+sidebar:
+  order: 6
+---
+
+`Query Instances` searches process instances across process definitions, including finished historic instances. It answers questions such as what state the instances for a business key, a starter, or a time range are in. It is entered from the process definitions page; selecting an instance ID in the results opens a detail drawer on the right side of the page. For the canvas and full tabs of one instance, open its detail page through [Process instance interface reference](/en/reference/run/process-instance/).
+
+## 1. Entry points
+
+* The `Query Instances` button in the main toolbar of the process definitions page.
+* The `View running instances` and `View finished instances` items in the row action menu of each process definition in the list.
+* When a link from another page such as a workspace enters this page with conditions, conditions such as the process definition and the starter are pre-filled and queried directly; after selecting `Clear`, they no longer apply automatically.
+
+## 2. Quick search
+
+The search box at the top of the page looks up by process instance ID only:
+
+* Pressing Enter submits, or pasting a process instance ID queries automatically; an empty value does not start a query.
+* Quick search replaces only the `Process Instance ID` condition; the other active conditions from the advanced query keep applying as well. When the process instance ID is changed in the advanced query, the search box updates too.
+* Clearing quick search removes only this condition; when there are no other conditions, the page returns to the initial unqueried state.
+
+## 3. Advanced query: setting conditions
+
+The `Advanced query` button opens the `Set query conditions` dialog, with five category tabs; all conditions with a value apply at the same time, and list conditions take several values separated by commas or new lines. Switching tabs does not lose what has been entered.
+
+| Tab | Condition | Purpose |
+| --- | --- | --- |
+| `Identity & Definition` | `Process Instance ID`, `Process Instance IDs` / `Excluded Process Instance IDs` | Find or exclude one or more instance IDs exactly. |
+| | `Process Definition ID`, `Process Definition Key`, `Definition Keys` / `Excluded Definition Keys` | Find by process definition. Different versions share the same key; use `Process Definition ID` to narrow to one version. |
+| | `Definition Name (exact)` / `Process Definition Name (contains)` | Find by process name; use the contains option when only part of the name is remembered. |
+| `Business, State & Incidents` | `Business Key`, `Business Key (contains)`, `Business Keys` | The number of this business in the business system (such as an order number). |
+| | `Instance State` | Single choice: `Unfinished (unfinished)` (active or suspended), `Finished (finished)`, `Active (active)` (running and not suspended), `Suspended (suspended)`, `Completed (completed)`, `Externally terminated (externallyTerminated)` (terminated by a user or an API call), `Internally terminated (internallyTerminated)` (the process ended through a terminate, cancel, or error event). |
+| | `Started By`, `Tenant ID` | Find by the user who started the instance or by the tenant it belongs to. |
+| | `Top-level process instances only`, `Instances without a tenant only`, `Has failed jobs with retries left` | Keep only root process instances (excluding subprocesses), only instances without a tenant, or only instances with failed jobs that can still be retried. |
+| `Time Ranges` | `Started After` / `Started Before`, `Finished After` / `Finished Before` | Limit the time the instance started or finished; enter local time, and leave either end empty for no limit. |
+| | `Activity Executed After (inclusive)` / `Activity Executed Before (inclusive)`, `Job Executed After (inclusive)` / `Job Executed Before (inclusive)` | Limit the time activities or jobs actually ran in the instance, including the boundary moments. |
+| `Relations & Activities` | `Root Process Instance ID`, `Super Process Instance ID`, `Sub Process Instance ID`, `Case Instance ID`, `Super Case Instance ID`, `Sub Case Instance ID` | Find by process call chain (the start of the whole chain, the parent instance that called this one, the child instance it called) or by case relation. |
+| | `Current Activity IDs`, `Executed Activity IDs`, `Active Activity IDs` | Find by node IDs in the process diagram: which nodes the instance is at, which it has passed, and which are active right now; an ID is the node ID in the process design, not the node name. |
+
+The **incident conditions** in the `Business, State & Incidents` tab (called incidents here, the same thing as incidents in the Incidents tab): `Incident Type` offers `Failed job (failedJob)` or `Failed external task (failedExternalTask)`; `Incident Status` offers `Open (open)` or `Resolved (resolved)`; `Incident Message (exact)`, `Incident Message (contains)`, and `Incident IDs` locate a specific incident, or check `Only process instances with incidents` or `Only instances with root incidents` (a root incident is the source incident that caused later failures).
+
+`Variables & OR` are expert options:
+
+* `Variable Query JSON`: filters by process variable values; conditions are written as a JSON array where each item gives a variable name, a comparison operator, and a value; checking `Ignore variable name case` or `Ignore variable value case` relaxes the comparison.
+* `OR Query JSON`: several complete sets of query conditions written as a JSON array; a match on any one set hits.
+* Both must submit a JSON array; when the format is invalid the whole query does not run, and the dialog shows `Variables or OR queries must be valid JSON arrays` at the bottom of the tab.
+
+| Button | Action |
+| --- | --- |
+| `Cancel` | Closes the dialog without applying the changes. |
+| `Reset conditions` | Clears the draft in the dialog; active conditions stay as they are. |
+| `Query` | Validates and applies the conditions and queries again from page 1; when validation fails the dialog stays open. |
+
+The `Process Instances` tab in process definition details uses a different filter form; see [Process definition · Runtime · Process instances tab](/en/reference/run/process-runtime-instances/) and [Process definition · History · Process instances tab](/en/reference/run/process-history-instances/).
+
+## 4. Result list
+
+| Column | Meaning |
+| --- | --- |
+| `State` | `Running`, `Suspended`, `Completed`, `Externally Terminated`, `Internally Terminated`, with the same meanings as `Instance State` in the query conditions. |
+| `Process Definition` | Process definition name (the key when there is no name) and version number; selecting it opens the detail page of that process definition version. |
+| `Business Key` | The number of this business in the business system; `—` when empty. |
+| `Instance ID` | Unique identifier of the instance; selecting it opens the detail drawer on the right. |
+| `Start Time` / `End Time` | When the instance started and ended; an instance that has not ended has no end time. |
+| `Duration` | Elapsed time from start to end; `—` when not ended or when there is no valid data. |
+
+* The default sort is newest start time first; selecting a column header sorts by that column; changing conditions or the sort returns to page 1.
+* Before a query is run, it shows `No query has been run`, and `Set query conditions` opens the advanced query; when a query matches nothing, it shows `No matching process instances`; when loading fails, `Retry` queries again with the current conditions.
+* After a query, the toolbar also shows `Clear`, a refresh button, and `Auto refresh`: `Clear` empties the conditions and results and returns to the initial state; `Auto refresh` re-queries under the current conditions every 3 seconds and is off by default.
+
+## 5. Process Instance Detail drawer on the right
+
+Selecting an instance ID slides out the `Process Instance Detail` drawer on the right side of the page without leaving the search page; the list and query conditions stay, and each open reads the data of the instance again. The drawer has two parts:
+
+* `Basic Information`: process name and version, `Process Definition Key`, `Business Key`, `State`, `Tenant`, start and end time, and duration; when the instance has an end reason, `Delete Reason` is shown as well, usually the termination reason.
+* `Activity Instances`: the list of activities this instance executed; each item shows the activity name (the activity ID when there is no name), activity type and ID, start and end time, and duration; an end time of `—` means the activity has not ended. When there are no records, it explains that the history data may have been cleaned up.
+
+The drawer has no entry to the instance detail page; for the canvas, tabs, and toolbar actions, open [Process instance interface reference](/en/reference/run/process-instance/) from the instance entry of the process definition.
+
+## 6. Related reading
+
+* [How to search process instances](/en/howto/run/process/find-instance/): entering this page from the process definitions page and searching by instance ID or conditions.
+* [How to find a process definition and open its details](/en/howto/run/process/): the process definitions page and the panel that hosts the entry to this page.
+* [Process instance interface reference](/en/reference/run/process-instance/): the detail page shell, canvas, and view switching.
+* [Process definitions interface reference](/en/reference/run/process/): the process definitions page and its instance tabs.
+* [Run module interface reference](/en/reference/run/run/): module shell and sidebar.

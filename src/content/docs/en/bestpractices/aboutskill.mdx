@@ -1,0 +1,49 @@
+---
+title: About skills
+description: What a skill is, how an agent calls it and passes parameters, and the trade-offs in trigger rules and result cards.
+sidebar:
+  order: 23
+---
+
+A skill is a Capability Center component that wraps a process orchestration as **a tool an agent can call**. After an agent wraps the skill, it uses the skill description during a conversation to decide whether to call it, which parameters to pass, and how to read the result.
+
+## 1. The problem it solves
+
+With only a process canvas, an agent cannot tell when to choose it, what to pass, or where the result comes from. A skill puts the outward description and the process orchestration in one record: trigger rules decide whether it should be used, the parameter contract agrees on passed and returned values, and the chat result card says how results are displayed. Once the orchestration is deployed to an engine, each call starts a process instance by its definition key and returns the process's actual output.
+
+## 2. What it is and is not
+
+* **A capability contract plus an execution process**: trigger rules, parameter contract, result card, and orchestration canvas together make up a skill.
+* **Not a chatbot**: it has no model or persona; it is called after an agent wraps it, or used through a task bound to an agent.
+* **Not a prompt template**: results come from the actual output of a process instance, not from model generation.
+
+## 3. Concepts to understand first
+
+| Concept | Meaning |
+| --- | --- |
+| Skill definition key | Taken from the process ID on the orchestration canvas; the prefix is fixed as `orionSkill_`, and the part after it may contain only English letters, digits, and underscores. After deployment it is also the process definition key. |
+| Trigger rules | Three fixed rule blocks, one rule per line: **Applies to** says which requests go to this skill; **Never applies to** says which requests should not use it and where they should go; **Constraints** says what limits apply once it is selected. |
+| Parameter contract | Two mappings of "external field name to process variable": **Input schema** is passed by the caller to the process, and **Output specification** is returned by the process; leave the variable blank when it has the same name as the field. |
+| Chat result card | Applies only to agents connected in `Chat` mode: after the skill succeeds, the card shows the actual process output. |
+| Orchestration | The skill's own process canvas, which can bind resources such as connectors and external worker templates. |
+
+## 4. Relationship to other modules
+
+* **Agents**: an agent picks and wraps skills on its Skills tab, and the model is provided by the agent; a skill without a definition key or an orchestration process cannot be used as a tool.
+* **Processes and Run**: after a process task binds an agent, the properties panel lists the skills it wraps in read-only form; after deployment, each call creates a process instance that can be viewed in the Run module.
+
+## 5. Design trade-offs and limits
+
+* **Three fixed rule blocks**: when to use the skill, when not to, and the limits that apply once it is selected each get their own block, so callers and authors can easily match them up; the cost is that no new rule block can be added, and extra rules must be merged into the closest block.
+* **Definition key follows the process ID**: a skill no longer maintains a separate identifier; the cost is that if the process is unnamed it has no key, so agents and referencing callers cannot see it.
+* **Result card bypasses the model**: it shows the actual process output, so nothing is made up; the cost is that the fields must exist in the output, and the card applies only to `Chat`-access agents.
+* **Stella writes drafts only**: it never touches the definition key, the orchestration canvas, or the icon, and it never saves for you.
+* **Skills do not bind a model**: the cost is that descriptions must be clear, or different models will interpret the skill differently.
+
+## Start here
+
+* [Skill configuration interface reference](/en/reference/build/skill/)
+* [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
+* [How to configure the chat result card](/en/howto/build/skill-result-card/)
+* [How to author skill content with Stella](/en/howto/build/skill-stella/)
+* [How to orchestrate a skill process](/en/howto/build/skill-orchestrate/)

@@ -1,0 +1,38 @@
+---
+title: How to maintain the architecture scope and codes
+description: Enable process groups, set domain and process group codes and next numbers, and check process code previews.
+sidebar:
+  order: 82
+---
+
+After this task, the process groups you use are enabled, and your business domains and process groups have valid codes and next numbers that can build process codes; the assignment options in the process editor and the workspace capability map follow this structure. Changes save automatically. For fields and rules see [My Business Architecture reference](/en/reference/engines/business-architecture/). On first entry the platform preset catalog is shown, with every process group disabled; previously saved configuration is shown in the table.
+
+## Prerequisites
+
+* You know which process groups are in use and the coding conventions for business domains and process groups.
+
+## Steps
+
+1. Use `Search` to find an entry, or expand levels with the arrow or `Expand All` (only the first business domain is expanded on first entry).
+2. In the `Enabled` column, check the process groups you need; checking the checkbox on a business domain or business capability row enables all process groups under it in bulk.
+3. In the `Code` column, enter business domain codes and process group codes: start with an uppercase letter, only uppercase letters and digits, at most 12 characters; lowercase is converted to uppercase, other characters are removed, and excess length is truncated.
+4. If needed, enter the serial number the next process should use in `Next Number` (an integer from 1 to 999999, applied on blur or Enter); generating a code increments it automatically, so there is no need to increment it by hand for processes already generated.
+5. Check the full code in `Process Code Preview` (such as `STRAT_G02_0007`). When you see `Incomplete code` or `Duplicate code: these rows would generate the same process key`, fix it first; hints do not block saving, but duplicate codes may be generated.
+6. Wait for the status row to show `Saved`; if it shows `Changes were not saved. Please try again`, this change did not save — make the change again or try again later. Changes not yet finished saving continue to save when you leave the page.
+
+:::caution[The header checkbox covers the whole configuration]
+When all process groups are enabled, selecting the `Enabled` header checkbox asks for confirmation and then turns off every process group in the configuration (including collapsed entries and rows outside the search results), after which you must re-check them one by one.
+:::
+
+## Expected result
+
+* `Enabled {enabled} / {total}` and the enabled counts on business domain and capability rows update, the preview no longer shows `Incomplete code` or duplicate warnings, and the status row shows `Saved`.
+* Enabled process groups appear as options in the `Business architecture` dialog in the process editor, and the workspace capability map follows the enabled structure.
+
+## Related reading
+
+* [My Business Architecture reference](/en/reference/engines/business-architecture/)
+* [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/)
+* [How to add a custom domain, capability, or group](/en/howto/build/business-architecture-custom/)
+* [How to import an Excel process architecture](/en/howto/build/business-architecture-import/)
+* [How to assign a process to the architecture and generate its code](/en/howto/build/business-architecture-assign/)

@@ -1,0 +1,41 @@
+---
+title: How to unlock a user or reset their password
+description: "How to unlock a user locked after failed sign-ins or set a new password, confirmed with your own password."
+sidebar:
+  order: 3
+---
+
+When you are done, a locked user can sign in again, or the user can sign in with a new password. Both actions are in the row actions menu of the user list and affect only the target account. For dialog fields and failure reasons, see [Users interface reference](/en/reference/admin/user/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin`.
+* The target user already exists and you can confirm their user ID in the user list.
+* For a password reset, you know the password of your own signed-in account; the engine uses it to confirm this change, not the target user's old password.
+
+## Steps
+
+### Unlock a user
+
+1. Open `Organization` › `Users`, choose `Unlock user` from the actions menu of the target user's row, and verify the user ID shown in the dialog.
+2. Select `Unlock user`. If an insufficient-permission message appears, the signed-in account is not an engine administrator; this is unrelated to whether the target user is locked, and you need an account with permission.
+
+### Reset a user's password
+
+1. Choose `Update user password` from the target user's row actions menu and verify the target shown in the dialog.
+2. Enter a password that follows the rules in `New password`: at least 6 characters, using English letters, digits, and special symbols only, with no spaces or Chinese characters. Use `Show password` to check it in plain text if needed.
+3. Enter the same password again in `Confirm new password`.
+4. Enter the password you currently use to sign in to ORION in `Your own password`.
+5. Select `Update user password`. Red text in the dialog explains any unmet condition; fix it and submit again.
+6. Tell the new password to the target user through a secure channel.
+
+## Expected result
+
+* After unlocking, the top notification says the user has been unlocked and the user list refreshes; if the user was not locked, nothing changes.
+* After changing the password, the top notification says the password has been updated and the user list refreshes; the new password is not shown again in the interface.
+
+## Related reading
+
+* [Users interface reference](/en/reference/admin/user/): rules and hints for the unlock and update-password dialogs.
+* [How to create a single user and hand over the initial account](/en/howto/admin/user-create/): initial password rules when creating an account.
+* [How to create a group and add members](/en/howto/admin/group-create/): change the groups a user belongs to.

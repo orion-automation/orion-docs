@@ -1,0 +1,85 @@
+---
+title: History cleanup interface reference
+description: Automatic cleanup status, cleanup job states, read-only configuration, and the rules and effects of manual cleanup.
+sidebar:
+  order: 16
+---
+
+`History Cleanup` shows whether the engine automatically deletes historical data by retention period, what state cleanup jobs are in, and lets you trigger a manual cleanup identical to the automatic run when needed. Historical data is permanently deleted once it outlives its retention period. For the background on retention periods and cleanup, see [About the Run module](/en/bestpractices/aboutrun/); for the page shell and administrator check, see [Run module interface reference](/en/reference/run/run/); for pending cleanup counts by batch type, see [Batch interface reference](/en/reference/run/batch/).
+
+## 1. Header and status
+
+| Element | Meaning and behavior |
+| --- | --- |
+| Status marker | Shows `Enabled` or `Disabled` to the right of the title, determined by the engine's current automatic cleanup configuration. Shown as `Disabled` when the engine configuration cannot be read. |
+| `Configuration` | Opens the read-only `History Cleanup configuration` dialog, available in any state; see [3. History Cleanup configuration](#3-history-cleanup-configuration). |
+| `Run cleanup` | Opens the manual cleanup trigger dialog, available only when `Enabled` and not clickable when `Disabled`; see [4. Manual cleanup trigger](#4-manual-cleanup-trigger). |
+| Refresh button (`Refresh cleanup jobs`) | Re-reads the cleanup job list and the engine configuration. |
+
+Only one banner shows above the main content at a time:
+
+| Banner | Shown when and meaning |
+| --- | --- |
+| Disabled notice | Always shown when the status is `Disabled`: the engine deletes no historical data automatically, and manual triggers are rejected. Restoring automatic cleanup requires changing the engine configuration. |
+| Abnormal job notice | Shown with a count when the status is `Enabled` and the list contains `Suspended` or `Retries Exhausted` cleanup jobs: none of these jobs will run again. |
+
+## 2. Cleanup job list
+
+Cleanup jobs are created by the engine on schedule and listed all at once, nearest `Due` time first. Each job is one row; no delete, pause or reschedule action is provided.
+
+| Column | Meaning |
+| --- | --- |
+| `Job id` | Identifier of the cleanup job, used when reporting a problem or matching exception information. |
+| `Status` | Whether the job can run, see [2.1 What the statuses mean](#21-what-the-statuses-mean). |
+| `Due` | Next scheduled run time; a `Suspended` job still shows its originally scheduled time. |
+| `Retries Left` | Retries remaining; `0` means retries are used up. |
+| `Created` | When the job was created. |
+
+### 2.1 What the statuses mean
+
+| Status | Meaning |
+| --- | --- |
+| `Ready` | Not suspended and retries remain; runs at its `Due` time. |
+| `Suspended` | The job is paused and does not run at its due time. |
+| `Retries Exhausted` | Retries left is `0` and the job will not run again. A job that is also suspended shows `Retries Exhausted`, which takes precedence over `Suspended`. |
+
+Jobs whose last run failed are listed separately below the table as red lines in the format `{job ID} · {exception message}`, one line per such job. When there are no cleanup jobs, the empty state differs by status: with `Enabled` it states that there are no cleanup jobs and that the engine creates them on schedule or `Run cleanup` triggers one; with `Disabled` it states that no cleanup jobs are created. A failed load shows `Failed to load cleanup jobs` and `Reload`.
+
+The list footer shows the total number of jobs and the engine-configured `Batch window: {start} – {end}`; when none is configured it shows `No batch window configured`.
+
+## 3. History Cleanup configuration
+
+The `Configuration` dialog shows the engine's current cleanup settings read-only, with no input fields or save button; modifying the automatic cleanup switch or the batch window requires changing the engine configuration.
+
+| Field | Meaning |
+| --- | --- |
+| `Automatic cleanup` | `Enabled` or `Disabled`; determines whether the engine runs cleanup automatically on schedule, and also whether a manual trigger is possible. |
+| `Batch window` | Shows `No batch window configured` when none is configured; when configured, shows `Window starts`, `Window ends` and `Inside window now` (`Yes` or `No`). |
+| `Window starts` / `Window ends` | The time span during which cleanup may run, shown in local time; it may cross midnight (for example starting in the evening and ending early the next morning). |
+| `Inside window now` | Whether the current moment when the dialog opens falls inside the window, indicating whether cleanup is allowed to run right now. |
+
+When no batch window is configured, the engine does not create cleanup jobs on schedule; only a manual cleanup triggered as "run immediately" creates a job.
+
+## 4. Manual cleanup trigger
+
+`Run cleanup` opens the `Run history cleanup` dialog. It triggers one cleanup identical to the pass the engine runs on schedule: permanently deleting historical data that has outlived its retention period, including process, decision and case instances and their related history, plus batches and their historical job logs. Deleted data cannot be recovered.
+
+| Element | Meaning and behavior |
+| --- | --- |
+| `Run immediately (do not wait for the batch window)` | Checked by default each time the dialog opens. Checked: the job is scheduled for the nearest future and runs right away. Unchecked: the job is scheduled for the start of the next batch window. |
+| Unchecked with no window configured | The dialog warns that the engine creates no cleanup job and instead suspends existing cleanup jobs. `Run immediately (do not wait for the batch window)` needs to be checked again. |
+| `Run cleanup` | Submits the manual trigger request; unavailable when the engine is disabled. Shows `Triggering…` while submitting; on failure the dialog stays open and shows the reason returned by the engine at the bottom of the body (`HTTP {status code}` when none is given). |
+
+Manual triggering requires administrator permissions. The page does not check the current account's permissions in advance; when permissions are insufficient the engine rejects the request and the reason appears in the dialog.
+
+When submission succeeds the dialog closes and the cleanup job list is refreshed: with `Run immediately (do not wait for the batch window)` checked the notice is `History Cleanup triggered`; unchecked it is `Scheduled for the next batch window`. The refreshed list is the reference for the actual jobs.
+
+When `Disabled`, the title marker shows `Disabled`, `Run cleanup` is unavailable, the disabled notice replaces the abnormal job notice, and existing jobs and the footer display as usual, except that no new jobs are created.
+
+## 5. Related reading
+
+* [How to clean up history data](/en/howto/run/audit/cleanup/)
+* [How to audit the user operation log](/en/howto/run/audit/)
+* [User operation log interface reference](/en/reference/run/user-operation-log/)
+* [How to view batches eligible for cleanup](/en/howto/run/batch/cleanable/)
+* [Run module interface reference](/en/reference/run/run/)

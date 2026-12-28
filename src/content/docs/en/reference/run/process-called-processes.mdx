@@ -1,0 +1,34 @@
+---
+title: Process definition · Called processes tab
+description: "Process definitions called by call activities: versions, calling nodes, suspension state, and skipped references."
+sidebar:
+  order: 7
+---
+
+The `Called Processes` tab answers one question: which process definitions this version's diagram declares that it calls. It reads the deployed process model of the current version and is independent of running instances, so the Runtime and History views show exactly the same content. For the tab bar and count rules, see [Process definition runtime view reference](/en/reference/run/process-runtime/) and [Process definition history view reference](/en/reference/run/process-history/). For the page shell, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. Columns and actions
+
+Each row is one called process definition; when several call activities reference the same target, they merge into one row. For the child processes an instance actually started, see [Process instance · Called process instances tab](/en/reference/run/process-instance-called-processes/).
+
+| Column | Meaning and actions |
+| --- | --- |
+| `Called Processes` | Name of the called process (the key when unnamed). Selecting opens that process definition's detail page at the version shown in this row. |
+| `Version` | Version of the called process; it lists the version the reference on the diagram points to. |
+| `Calling activities` | The calling activities on this version's diagram that point to it (node name and ID). Selecting one locates and highlights that node on the process diagram and filters the Process Instances, Incidents, and other lists by that activity, the same as selecting the node on the diagram. |
+| `Definition ID` | Selecting copies it, for identifying this definition in logs or troubleshooting. |
+| `State` | `Suspended` means the process definition is paused and cannot start new instances; `Not Suspended` is normal. |
+| Expand row | Expands the raw fields of this call record (version tag, description, resource file, deployment ID, tenant, history TTL, calling process definition ID, and others); each value can be selected and copied for checking. |
+
+## 2. References that do not appear here
+
+The list includes only references that can be resolved directly from the diagram and that the current account can read. When a call target is written as an expression, points to an undeployed process key, has a mismatching tenant, or the target definition is not readable by the account, the reference is skipped, with no error and no placeholder. When the list looks shorter than the call activities on the diagram, one of these cases is usually at work: the target process may not be deployed to the current engine, or the call may be written as a dynamic expression.
+
+When there is nothing to list, it shows `This process definition does not call any other process`; when reading fails, it shows `Failed to load called processes`.
+
+## 3. Related reading
+
+* [Process definition runtime view reference](/en/reference/run/process-runtime/): tab bar, count rules, and definition info bar.
+* [Process definition history view reference](/en/reference/run/process-history/): History tab bar and tab index.
+* [Process definition · Called decisions tab](/en/reference/run/process-called-decisions/): decision definitions referenced by business rule tasks on the diagram.
+* [Process definition · Collaboration tab](/en/reference/run/process-collaboration/): process definitions pointed at by other pools in the collaboration diagram.

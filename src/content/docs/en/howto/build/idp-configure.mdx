@@ -1,0 +1,43 @@
+---
+title: How to configure document extraction
+description: Configure Document AI invocation, model, prompts, and output Schema, resolve the pre-publish check, and publish.
+sidebar:
+  order: 70
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+When you finish, you have a publishable document extraction configuration: it processes only the file types you select, uses the model to extract according to the prompts, and validates the result against a JSON Schema. For fields and hints see [Document AI configuration reference](/en/reference/build/idp/).
+
+## Prerequisites
+
+* A **Document AI** configuration has been created in the Capability Center (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* A usable model record exists (see [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)), and the fields to extract and the output structure are defined.
+* When a custom Topic is used, the executor already subscribes to the same Topic.
+
+## Steps
+
+1. Open this configuration's detail page. On the **Invocation** tab: fill `Topic name` as needed (leave it empty to use the default topic); confirm `Allowed file types` (all selected by default); adjust `Per-file limit`, `Per-call total`, and `Page limit` (applies to PDF only) as needed.
+2. Switch to the **Model** tab: select `Import model` to choose a model, or fill the provider, protocol style, base URL, API key, and model name; make sure the API key is filled.
+3. Switch to the **Prompt & output** tab: in `System prompt`, state the role and hard requirements; in `Extraction prompt`, state which fields to extract and how to judge.
+4. In `Output JSON Schema`, write the expected structure (it must be a JSON object); `Format` is available; a valid one shows `Valid schema`.
+5. Set `Model timeout` and `JSON repair retries` (default retry once, at most twice).
+6. Check the **pre-publish checklist bar** under the tabs and resolve each item: at least one file type, at least one prompt, a valid output Schema, and the model address and model name.
+7. On the **Basic info** tab, fill Description, Tags, Version tag, and Icon as needed; `Languages` in the page header maintains the three-language information. Select `Save`, then return to the Capability Center list to publish.
+
+:::caution[Saving and publishing are different]
+An output JSON Schema that is not a valid JSON object cannot be saved; the remaining missing items only block publishing, so the draft can be saved first and completed later. The pre-publish check only looks at the model address and model name, but an actual run also fails when the API key is missing; make sure the API key is filled before publishing.
+:::
+
+## Expected result
+
+* When the Schema is valid, `Valid schema` is shown; once all checklist items are resolved, the pre-publish checklist bar disappears.
+* After saving, the page header briefly shows `Saved`; once published, the configuration can be selected in the properties panel of a service task in a process (see [How to connect Document AI to a process](/en/howto/build/idp-use/)).
+
+## Related reading
+
+* [Document AI configuration reference](/en/reference/build/idp/)
+* [About Document AI](/en/bestpractices/aboutidp/)
+* [How to connect Document AI to a process](/en/howto/build/idp-use/)

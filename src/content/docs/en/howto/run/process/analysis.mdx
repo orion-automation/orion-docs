@@ -1,0 +1,56 @@
+---
+title: How to analyze process run data
+description: Start an analysis, find the slowest or most anomalous nodes on the heatmap, and drill into duration and causes.
+sidebar:
+  order: 11
+---
+
+Click `Analyze` on a process definition detail page to get an analysis based on completed process instances: a node heatmap is overlaid on the process diagram, showing the slowest or most anomalous nodes, and you can drill into where a node is slow and which assignees or variables are more prone to problems. For metric definitions, tabs, and fields, see [Process analysis interface reference](/en/reference/run/process-analysis/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin`, can open the Run module, and has opened the detail page of the target process definition.
+* The same process definition has at least 2 completed instances (the analysis covers the whole process definition, regardless of version); with fewer, `Start analysis` is unavailable and the page says how many are still missing.
+
+## Steps
+
+### Start an analysis
+
+1. On the process definition detail page, click `Analyze` on the toolbar to open the process analysis page. The statistics panel on the right opens on `Process heatmap`.
+2. Confirm that the page says enough completed instances are available, then click `Start analysis`.
+3. Wait until the right panel shows the analysis is complete. You can leave the page while waiting and come back to check again; if it is still not complete after 10 minutes, click `Check again`; if it says the analysis was cancelled or failed, click `Analyze again`.
+
+### Find bottlenecks with the heatmap
+
+4. Choose a metric at the top of `Process heatmap`: `Mean duration` for the overall picture, `P90 duration` for the slower tail, `Median duration` for the middle level, and `Outlier index` to spot anomalies directly; `Execution time`, `Waiting / waste`, and `Executions` look at execution time, waiting time, or call count respectively.
+5. Look for the darkest activities on the diagram; colors only show relative values between nodes and do not mean an SLA was exceeded. Above the legend, the page shows the number of nodes with data and, when anomalies are detected, the number of anomalous nodes.
+6. Hover over a node to see its execution count, mean duration, and longest run, so you can pick out the nodes most worth attention. If the current metric says no data is available, switch to another metric or click `Analyze again`.
+
+### Drill into a node and anomaly causes
+
+7. Select the node on the diagram and the right panel shows the node details, where you can switch between `Performance` and `Time breakdown`: `Performance` gives duration percentiles and whether the node is an outlier, and `Load samples` shows duration samples; `Time breakdown` separates execution time from waiting.
+8. If the node's `Outlier` is `Yes`, `Anomalous node analysis` appears below. Click `Analyse node` to see `Outlier cases`, `Normal cases`, `Baseline outlier rate`, as well as `Breakdown by assignee` (which assignees encounter more anomalies) and `Variable drivers` (which variable values are more likely to appear in anomalous instances). Automated nodes usually have no assignee dimension, so rely on variable drivers.
+9. If the node is an agent call activity, `Skills inside this agent task` is also listed; click `Mine` on a skill to see its call count and duration.
+10. To get the latest result of the same analysis, click `Reload data`; to run it again, click `Analyze again`.
+
+### View other tabs
+
+11. The right panel also switches to other tabs: `Process dashboard` for the cycle time, node time breakdown, and instance arrival rhythm of the whole process; `Process variants` for the paths actually taken, with comparison of two paths; `Human tasks` for user task volume, handling time, and overdue SLAs; `Stella` is a read-only assistant based on existing analysis results that answers questions and generates and exports reports without modifying the process definition.
+
+## Expected result
+
+* When the analysis is complete, the diagram shows heat areas for the selected metric, and the legend gives the number of nodes with data and the number of anomalous nodes.
+* Selecting a node with statistics shows its duration statistics and time breakdown; nodes detected as anomalous show breakdown by assignee and variable drivers.
+* Leaving the page and coming back reads the previous analysis result first; the same process keeps up to 8 records in `Records`, where you can switch between them.
+* With fewer than 2 completed instances, analysis cannot start; when the current view has no data, the page suggests switching metrics or analyzing again.
+
+:::note[History records the analysis needs]
+Analysis needs at least 2 completed instances and complete activity records; if an instance's history data has been cleaned up, the corresponding metrics show no data. To check the history of a single instance record by record, see [How to review the history of a process instance](/en/howto/run/process/instance-history/).
+:::
+
+## Related reading
+
+* [Process analysis interface reference](/en/reference/run/process-analysis/): metrics, tabs, statuses, and all fields.
+* [Process definition history view reference](/en/reference/run/process-history/): check instances and logs from the process definition side.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): check the complete trace instance by instance.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): troubleshoot job failures or long durations.

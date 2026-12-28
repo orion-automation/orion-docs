@@ -1,0 +1,132 @@
+---
+title: In-app connectors reference
+description: Tabs, fields, test dialog, call plan, five import sources, and save rules for the in-app HTTP connector.
+sidebar:
+  order: 14
+---
+
+An in-app HTTP connector defines one REST call for the processes of the current business app to reference. The file tree entry is `New HTTP API`, and the resource type tag is `HTTP API`. It shares the `connector_` identifier prefix and the same resource type with JS Worker; when opened, the two are distinguished by content. See [JS Worker reference](/en/reference/workspace/js-worker/). This page describes the header, tab fields, testing, call plan, and import and export rules of the in-app connector.
+
+## 1. Relationship to Capability Center connectors
+
+An in-app connector is a resource of the current business app itself; it and the Capability Center's Connector are two separate records:
+
+* Both have the same set of tabs, and the method, URL, parameters, body, response, and call plan fields have the same meaning; for the differences, see [Connector interface reference](/en/reference/build/connector/).
+* The in-app connector has no `Tags`, `Version tag`, or `Status` fields, and no multilingual description or publish and unpublish actions; once saved, it can be referenced by processes in the current app. A Capability Center connector is a standalone component that business apps can reference only after it is published.
+* The in-app connector has `Versions`, `Save as`, undo, and redo; `Import` / `Export` are grouped under `More actions`.
+* The two sides interoperate through `AI Capability Center` import: importing in the editor copies the Capability Center configuration in full into the current draft; afterwards the two sides are saved separately and do not affect each other.
+
+## 2. Header and page structure
+
+On the left of the header are the icon and the resource name; the name is renamed in the file tree or on the tab, not on the editor page. On the right, in order, are the current online version marker, `Save`, `Save as`, `Versions`, undo, redo, `Test`, and `More actions` (Import / Export). When an HTTP API is created, the resource name automatically gets the `.http.json` suffix.
+
+Below the header is a read-only summary: the icon and `Description` (hidden when empty). Below that is the `Method` and `Endpoint URL` input row, visible on all tabs and showing a live preview of the compiled request; when the URL is empty, the preview shows `No endpoint URL`.
+
+The five tabs are, in order, `Basic info`, `Params`, `Body`, `Response`, and `Call plan`; a new connector opens on `Params` by default.
+
+| Control | Effect and consequences |
+| --- | --- |
+| `Save` | Writes the current draft to the resource; when there are no changes the button is grayed out, a successful save briefly shows `Saved`, and a failure shows the reason. There is no publish, deploy, or status switch. |
+| `Save as` | Creates a new version record for the current resource and keeps the original version; later saves write to the new version. |
+| `Versions` | Opens the version panel to view the online version and the history autosaved on this device, and returns to the selected version. |
+| `Test` | Sends a real request with the current draft (including unsaved changes); see [7. Test dialog](#7-test-dialog). |
+| `More actions` → Import / Export | See [8. Import and export](#8-import-and-export). |
+
+## 3. Method, endpoint URL, and basic info
+
+| Field | Meaning and rules |
+| --- | --- |
+| `Method` | One of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`. |
+| `Endpoint URL` | A relative path or an absolute URL; when referencing process variables, write placeholders such as `${orderId}` and set the value mode of the row in the matching parameter table to `Variable`. A relative URL needs a process variable named `baseUrl` to supply the base address at runtime. |
+
+The `Basic info` tab contains:
+
+| Field | Meaning and rules |
+| --- | --- |
+| `Description` | Records the connector's purpose, data source, and limits; once saved it is stored with the resource and read by AI. The summary at the top is read-only; edits are made on this tab. |
+| `Icon` | Custom icon and color; when a process uses this connector, the service task automatically takes this icon. |
+| `Last updated` | Read-only. |
+
+## 4. Params tab
+
+The `Params` tab contains three tables: `Query parameter template`, `Path parameters`, and `Request header template`. Input rows share four columns: `Name`, `Value`, `Required`, `Description`; `Required` and `Description` are only annotations and do not block saving.
+
+| Field | Meaning and rules |
+| --- | --- |
+| Value mode | Before the value, you can switch between `Constant` (written as is), `Variable` (compiled to `${name}`), and `Expression` (compiled to `${…}`); HTTP connectors have no script option. Switching the value mode does not clear the text already entered. |
+| `Query parameter template` | Query parameters appended to the endpoint URL. |
+| `Path parameters` | Generated automatically from `${name}` in the endpoint URL; the table is read-only and rows cannot be added by hand, but rows can be removed. |
+| `Request header template` | The request header table, with suggestions for common header names and MIME types and for variables; when the body is JSON, `Content-Type: application/json` is needed, or the other system often returns 415. |
+
+Path parameters and the endpoint URL must correspond. When the table contains a parameter whose `${name}` is not found in the URL, the page shows the red message `Path parameters are not anchored in the URL — cannot save` and lists the unanchored parameter names, along with `Write {name} into the URL` and `Remove from table`; in this state, `Save` jumps to the `Params` tab and blocks the write.
+
+## 5. Body tab
+
+| Field | Meaning and rules |
+| --- | --- |
+| `Request body template` | JSON text editor that can be collapsed and formatted; invalid JSON only shows a warning marker and does not block saving; `${variable}` placeholders are replaced at runtime. |
+| `Request body fields` | Field table that merges into one JSON object by `Name`, `Value`, `Required`, and `Description`; all values are written as strings, so use the template above when you need exact control of number, boolean, and other types. |
+
+## 6. Response tab
+
+| Field | Meaning and rules |
+| --- | --- |
+| `Store status code in variable` | Optional; writes the actual returned status code (such as 200 or 404) into this process variable; leave empty to skip writing it back. |
+| `Store response in variable` | Optional; writes the complete response body into this process variable; leave empty to skip writing it back. |
+| `Response sample` | Paste a JSON sample or structural text; it can be formatted and used to generate the field table. |
+| `Response body fields` | Row structure: `Response field`, `Type`, `Process variable`, `Required`, `Description`; the type dropdown shows `string`, `number`, `integer`, `boolean`, `object`, `array`. |
+
+`Store status code in variable`, `Store response in variable`, and the field-level `Process variable` can be configured at the same time without conflicting; even when no field mapping is declared, the complete response body is still available.
+
+## 7. Test dialog
+
+`Test` sends a real request for the current draft (including unsaved changes), and the request is sent only after you confirm in the dialog; when `Endpoint URL` is empty, no dialog opens and the page jumps back to the `Params` tab. Test values are used only for this send, are not written to the draft, and are not submitted with a save.
+
+| Area | Effect and rules |
+| --- | --- |
+| Input | At the top, the method and URL to be sent are shown; three tabs, `Params`, `Headers`, and `Body`, list the `${…}` placeholders in the URL, query, headers, and body by `Variable`, `In`, and `Test value` (a relative URL includes `baseUrl`). Missing values show `Still missing: {names}`. |
+| Body | The request body can be changed temporarily for this send; once changed it is marked `Edited for this run`, and you can `Reset to generated`. It can be formatted, and invalid JSON shows a message. `GET` and `HEAD` do not show the body bar and explain that these methods carry no request body. |
+| Send and result | Selecting `Send` turns the button into `Send again`; the result area shows status and elapsed time, the response has `Body` and `Headers` tabs, you can switch between `Format` and `Raw`, and `Copy as cURL` is available. |
+
+| Result message | Meaning and what to do |
+| --- | --- |
+| `Call succeeded · {status} · {ms}ms` | The other system returned 2xx. |
+| `Server returned {status} {phrase} · {ms}ms` | The other system returned non-2xx; check the URL, parameters, and authentication against the status code. |
+| `Timed out (no response within {ms}ms)` | The default timeout is 15 seconds; confirm the URL is reachable or adjust the request and try again. |
+| `Response withheld by the browser (no CORS header)` | The other system has answered, but the browser does not let the current page read the response; a real 401 also appears as a failure. Use `Copy as cURL` in a terminal to check the real status code. |
+| `Could not reach the host` / `No response came back` | The first means the other host was never reached; the second means the request was sent and may already have been processed by the other system, so do not send it again before confirming the result. |
+
+The response body shows at most the first 20,000 characters; when longer, a message notes that only the first part is shown. Testing is not publishing and does not change the connector configuration or saved state.
+
+## 8. Import and export
+
+`Export` downloads the current draft as an `.orion-connector` file with the name, description, icon, and API configuration included; the file can be imported again or moved as a template.
+
+`More actions` → Import opens the `Import connector` dialog; the five tabs each keep what you have entered:
+
+| Tab | Effect and result |
+| --- | --- |
+| `OpenAPI` | Paste an OpenAPI 3.x or Swagger 2.0 JSON document and select an operation to fill in the URL, method, parameters, request body fields, and response body fields. YAML must be converted to JSON first. |
+| `cURL` | Paste a curl command to parse the method, URL, headers, query parameters, and request body; the cookie parameter is skipped. |
+| `JSON sample` | Paste a real JSON payload to list its fields, then choose `As request body fields` or `As response body fields` to fill the matching field table directly. |
+| `ORION connector file` | Reads an `.orion-connector` file (renaming it to `.json` is still recognized by content) and replaces all fields of the API configuration with the snapshot. |
+| `AI Capability Center` | Select a connector from the Capability Center connector list to copy its configuration, replacing all fields of the API configuration with the snapshot; when the current editing surface is not connected to the Capability Center, a message suggests using `ORION connector file` instead. |
+
+The first three only fill in the parts they recognize and keep the original values of unrecognized fields; the last two overwrite all fields (including empty values) as a whole. Import changes only the current draft and does not save automatically; you still need to select `Save`. A parse failure states the reason, for example empty content, invalid JSON, a missing OpenAPI version, no URL in the curl command, a file that is not an export from this platform, or a file exported by a newer version.
+
+In the file tree, `Import` creates a new resource and differs from import inside the editor: after validating the `.orion-connector` or `.orion-worker` file, it asks for a `Name` and an `Identifier`, and on confirmation creates and opens the resource. `Import from AI Capability Center` in the file tree is also used to create an HTTP API resource: select a Capability Center record, then confirm the name and identifier; it imports only HTTP connectors, not JS Workers.
+
+## 9. Saving and boundaries
+
+* Saving writes only the current draft; the page provides no publish, deploy, or publish-to-shelf action, and there is no resource status.
+* With unsaved changes, `Unsaved changes` is shown, and leaving asks `You have unsaved changes. Leave anyway?`.
+* Saving is blocked when path parameters do not match the endpoint URL; invalid request body JSON only warns and does not block saving.
+* The value mode of an HTTP connector offers only `Constant`, `Variable`, and `Expression`; there is no script option.
+* Test requests are sent by the current browser and subject to cross-origin limits; the response body shows only the first 20,000 characters.
+
+## Related references
+
+* [Connector interface reference](/en/reference/build/connector/): tab meanings, save and publish, and process binding entries of Capability Center connectors.
+* [JS Worker reference](/en/reference/workspace/js-worker/): external workers in the same Connectors folder that share the `connector_` prefix.
+* [Business app reference](/en/reference/workspace/business-app/): file tree entries, create dialogs, and resource identifier rules.
+* [How to manage business apps and resources](/en/howto/build/app/): how to create and import connector resources.

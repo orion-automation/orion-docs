@@ -1,0 +1,57 @@
+---
+title: How to review the history of a process instance
+description: Check variable changes, incidents, job logs, tasks, decisions, audit, and user operations; clean up history.
+sidebar:
+  order: 5
+---
+
+Finished and running process instances alike can be switched to the `History` view to check what happened at each step, how variables changed, and how jobs and tasks ended; you can also clean up history data when needed. For the full description of fields, dialogs, and empty states, see [Process instance history view reference](/en/reference/run/process-instance-history/); for the page shell, see [Process instance interface reference](/en/reference/run/process-instance/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrator group `orionadmin`, can open the Run module, and you already have the target instance or the process definition it belongs to.
+* Cleaning up history data cannot be undone; confirm the instance ID and compliance requirements before you act.
+
+## Steps
+
+### 1. Open the History view
+
+1. Open the target instance details: `Process Definitions` in the left sidebar → process definition details → select the target instance row in the `Process Instances` tab. A finished instance opens on the `History` view by default.
+2. If you are currently on `Runtime`, select `History` at the right end of the toolbar.
+
+### 2. Check the summary first, then the tab that answers your question
+
+3. Start with the summary row and `Overview`: the summary row shows `Business Key`, `State` (such as `Completed`, `Externally Terminated`, `Internally Terminated`), start and end times, and `Started by`; in `Overview`, the `Timing & Execution` group shows `Duration` and `End reason`, and the `Related Instances` group shows `Restarted from`, `Root instance ID`, and `Super instance ID`.
+4. Switch to the tab that matches what you need to check:
+   * When a variable was changed: review historic variables on the `Variables` tab and select `Variable history` at the end of a row to see each change (time, revision, activity). Change details require the engine to run with full history, and the interface shows a note about it; a single historic variable can be deleted from its row.
+   * What failed: on the `Incidents` tab, review historic incidents by `Incident state` (`Open`, `Resolved`, `Deleted`); annotations are read-only. On `Job Logs`, review job creation, failure, success, and deletion events; select an exception message to open `Exception stacktrace`. On `External Task Logs`, filter by event, topic, and worker, and select an error message to view `Error details`.
+   * How tasks went: `User Tasks` shows historic tasks in read-only mode; select `Operation history` to see who did what to a task. `Called Process Instances` shows subprocesses started by this instance.
+   * Decision results: `Executed Decision Instances` lists each decision evaluation of this instance; select `Open this decision definition` or `Open this decision instance` to jump to the inputs and outputs of that evaluation.
+   * The timeline of each step: `Audit` shows activity start, end, duration, and state (`Running`, `Completed`, `Canceled`) in time order; selecting a node on the diagram filters this table by that activity, and once a node is selected you can select `View activity history` to see what this execution did to variables.
+   * Who changed what: `User Operations` shows the operation trail; select the note or `Add annotation` to open the operation details and enter a description. For the sitewide view, see [How to audit the user operation log](/en/howto/run/audit/).
+   * Agent executions: when the `Agents` tab is present, select a row to review the progress and errors of that execution.
+5. Keep the two job tabs apart: `Jobs` in the Runtime view shows which jobs are still queued at this moment, while `Job Logs` in the History view shows what happened while jobs ran. When troubleshooting a failure, usually start with the stack trace in `Job Logs`; while the instance is still running, you can return to the Runtime view to adjust retries or due dates.
+
+### 3. Clean up history when needed
+
+6. To delete all history variables, select `Delete history variables` on the toolbar in the `History` view, check the deletion scope in the confirmation dialog, and select `Delete all historic variables`. To delete only one variable, use `Delete historic variable` in its row on the `Variables` tab.
+7. To delete the history of a process instance, select `Delete process instance` on the toolbar and confirm; this deletes all history data of the instance and returns to the process definition page on success.
+   * You cannot delete the history of an instance that is still running: first run `Terminate process instance` in the `Runtime` view (see [How to monitor a running process instance](/en/howto/run/process/instance-runtime/)), then come back to delete it.
+8. To clean up in bulk by retention period, use [How to clean up history data](/en/howto/run/audit/cleanup/) or a batch.
+
+## Expected result
+
+* You can locate variable changes, incidents, job exception stack traces, task history, decision evaluations, activity timelines, and user operation trails in the corresponding tabs; tabs with insufficient history data show an explanation instead of an error.
+* After you delete all history variables, you stay on the current page and the table and tab counts refresh; after you delete instance history successfully, `Historic process instance deleted` appears and the page returns to the process definition page.
+
+:::danger[Deleted history cannot be recovered]
+`Delete process instance` permanently deletes the instance's activities, user tasks, variables and their change records, incidents, job logs, external task logs, comments, and attachments; `Delete history variables` deletes all history variables and their change details. Confirm the instance ID and scope before you act, and back up or use a batch to clean up by retention period when necessary.
+:::
+
+## Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and tab overview of the History view.
+* [Process instance interface reference](/en/reference/run/process-instance/): page shell and view switching.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): checking the current state while an instance is still running.
+* [How to audit the user operation log](/en/howto/run/audit/): sitewide user operation log and notes.
+* [How to clean up history data](/en/howto/run/audit/cleanup/): cleaning up history data by retention period.

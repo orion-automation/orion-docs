@@ -1,0 +1,31 @@
+---
+title: How to add and manage skills for an agent
+description: Add Capability Center skills to an agent, refresh their info, open details, remove wrapping, or fix missing records.
+sidebar:
+  order: 53
+---
+
+After this guide the agent can call the skills you select. Columns and markers: [Agent configuration interface reference — Skills tab](/en/reference/build/agent/#5-skills-tab).
+
+## Prerequisites
+
+* The skills you need already exist in the Capability Center (see [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)).
+
+## Steps
+
+1. Open the agent detail page, switch to the **Skills** tab, and select **Add** to open the **Add skills** dialog; search by skill name, definition key, or description, and check the skills you want. You can also select **Select all (current results)** and then **Add** (labeled `Add {count}`).
+2. Check each skill's **Skill** name, **Definition key**, and **Description** in the list.
+3. Use the list actions as needed: select a **Definition key** to open the skill details (confirming first if there are unsaved changes); select **Refresh info** to update skills that still exist; select **Remove** on a row to unwrap the skill from this agent without affecting the Capability Center record.
+4. Select **Save** in the header.
+
+## Expected result
+
+* Added skills appear in the list, and the Skills tab shows how many skills are wrapped. With no skills, the agent has no skills to call until you add some.
+* A skill deleted from or missing in the Capability Center stays in the list and is marked `No longer found in the AI capability center`; to keep using it, remove it and add the matching skill record again. A missing name shows `Unnamed skill`.
+* After saving, the agent works with this skill list; Max reasoning rounds and runtime limits still cap the loop and spend of each run.
+
+## Related reading
+
+* [Agent configuration interface reference — Skills tab](/en/reference/build/agent/#5-skills-tab)
+* [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
+* [How to bind an agent in a process](/en/howto/build/agent-use/)

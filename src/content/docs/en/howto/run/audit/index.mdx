@@ -1,0 +1,49 @@
+---
+title: How to audit the user operation log
+description: Query operation records by user, operation type, or object ID, review changes, and add or edit audit notes.
+sidebar:
+  order: 1
+---
+
+The user operation log records who changed what and when. Use it to find specific operation records by condition, open details to compare before and after values, and leave notes for the next auditor. For all fields, options, and notices, see [User operation log interface reference](/en/reference/run/user-operation-log/).
+
+## Prerequisites
+
+* Your account is in the organization administrator group `orionadmin` and can open `User Operation Log` in the Run module.
+* You have at least one query clue (such as user, operation type, process instance ID, task ID, or time range). Without a clue, you can browse recent records directly.
+
+## Steps
+
+### Query records
+
+1. From the top application menu, open `Run`, then click `User Operation Log` in the left sidebar.
+2. Click `Filter` in the page header to open the filter conditions.
+3. Fill in conditions by clue: `General` is for finding records by `User`, `Operation type`, `Entity type`, `Category`, `Property`, and time range; if you have specific object IDs, switch to `Affected entity` and search by `Process instance id`, `Task id`, `Job id`, `Batch id`, and so on. Results refresh as soon as a condition changes, with no separate search button.
+4. If conditions are wrong, click `Reset` in the popover; to fetch the latest records, click the refresh button in the header.
+5. Find the target record in the results (newest first by `Time`; click the `Time` column header to reverse the order), then click the row to open `Operation details` on the right.
+
+### Review operation details
+
+6. In `This operation`, check the time, user, operation type, category, target, and changed property; in `Change`, compare the before and after values. `Identifiers & relations` shows the entry ID, operation ID, and related IDs such as process instance and task; use the copy button where needed.
+7. Click the close button at the upper right or press `Esc` to close details.
+
+### Add or clear a note
+
+8. In the `Note` section at the top of details, click `Add note` (or `Edit note` when a note already exists), write your explanation, and click `Save note`.
+9. To delete an existing note, click `Clear` in the `Note` section, then click `Clear` next to the confirmation prompt.
+
+## Expected result
+
+* After saving, the top of the page shows `Note saved`; the `Note` section becomes read-only and displays what you wrote, and the `Note` column in the list also shows it (truncated if too long; hover to see the full text).
+* A note is shared by one complete operation: multiple records produced by the same compound operation show the same note. To correct it, click `Edit note` again.
+* Editing or clearing a note is itself recorded as an operation log entry; it is only an audit annotation and does not change the business data under audit.
+* This page shows records for the whole site. The history view of process definition details has a separate `User Operations Logs` tab that shows only the current version; see [Process definition history view reference](/en/reference/run/process-history/).
+* Records are deleted by history cleanup after their retention period; see [How to clean up history data](/en/howto/run/audit/cleanup/).
+
+## Related reading
+
+* [User operation log interface reference](/en/reference/run/user-operation-log/): full filter field table, list columns, details drawer, and all notices.
+* [How to clean up history data](/en/howto/run/audit/cleanup/): view cleanup jobs and trigger a history cleanup manually.
+* [History cleanup interface reference](/en/reference/run/history-cleanup/): cleanup jobs, read-only configuration, and the manual trigger dialog.
+* [Process definition history view reference](/en/reference/run/process-history/): the operation record tab limited to the current version.
+* [About the Run module](/en/bestpractices/aboutrun/): where auditing and cleanup fit in the Run module.

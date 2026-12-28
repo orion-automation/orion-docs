@@ -1,0 +1,441 @@
+---
+title: Batch interface reference
+description: "Batch page reference: tabs, lists, filters, detail drawer, deletion, cleanup report, create wizard, and 14 batch types."
+sidebar:
+  order: 14
+---
+
+Batches hand an operation that affects many objects to the background to run in smaller pieces. They suit bulk deletion, bulk state changes, bulk variable updates, and other actions that need to reach many instances. The `Batch` page is the list and entry point for these background tasks: review progress, filter out failed batches, open details, delete records, or start a new batch. For the concept and trade-offs of batches see [About the Run module](/en/bestpractices/aboutrun/); for the module shell (sidebar, permission checks, address bar parameters) see [Run module interface reference](/en/reference/run/run/).
+
+## 1. Page entry and toolbar
+
+The entry is `Batch` in the left sidebar. At the top of the content area are the toolbar and tabs; the list card is below.
+
+| Control | Behavior |
+| --- | --- |
+| `New batch operation` | Expands the operation menu. Choosing an item opens the configuration wizard for that operation; see [7. New batch operation wizard](#7-new-batch-operation-wizard). |
+| `Filter` | Shown only on the `In progress` and `Completed` tabs; the number on the button is the count of filter conditions in effect on the current tab. |
+| `Refresh list` | Reloads the current tab's list and the counts of all three tabs. |
+
+## 2. Tabs and lists
+
+### 2.1 The three tabs
+
+| Tab | What it lists | Use it to |
+| --- | --- | --- |
+| `In progress` | Batches that have not finished yet | Review live progress, failed jobs, and suspended batches; this tab is selected by default when the page opens |
+| `Completed` | Batches that have finished | Review total jobs, start and end times, and duration |
+| `Cleanable` | History cleanup report, one row per batch type | Review the retention days and the count that the next cleanup will delete for each type; see [6. Cleanable tab: history cleanup report](#6-cleanable-tab-history-cleanup-report) |
+
+The number after each tab label is that tab's current count (for `Cleanable` it is the number of report rows, which is the number of batch types). Switching tabs returns to page 1, and the two list tabs each remember their own sort state. Filter values are kept after switching tabs, but filter conditions exclusive to `In progress` do not take part in queries on `Completed` and take effect again when switching back. `Batch` and `Started` (plus `Ended` on `Completed`) can be sorted by selecting the column header; `Duration` is not sortable.
+
+### 2.2 In progress list
+
+Each row is a batch that has not finished, sorted by start time descending by default. Selecting any row opens the detail drawer on the right.
+
+| Column | Meaning |
+| --- | --- |
+| `Batch` | Unique identifier of the batch, shown in full. Use it to identify this batch in logs or when asking for help. |
+| `Type` | Batch type name; see [8.1 Type summary table](#81-type-summary-table). Batches of the `Correlate message` type show the raw name `correlate-message` in this column. |
+| `Progress` | Completed jobs / total jobs. When failed jobs exist, `{count} failed` appears next to it; `—` when no progress data is available yet. |
+| `Created by` | User ID of the user who created the batch; `—` when missing. |
+| `Started` | When the batch started. |
+| `State` | `Running` or `Suspended`; a suspended batch no longer advances its jobs. |
+| `Actions` | The "…" menu has only one item, `Delete`; see [5. Delete a batch](#5-delete-a-batch). |
+
+### 2.3 Completed list
+
+Each row is a finished batch, sorted by end time descending by default. The progress of a finished batch is always full, so there is no progress column.
+
+| Column | Meaning |
+| --- | --- |
+| `Batch` | Unique identifier of the batch. |
+| `Type` | Same as in the `In progress` list. |
+| `Jobs` | Total number of jobs in the batch. |
+| `Created by` | User ID of the user who created the batch. |
+| `Started` / `Ended` | When the batch started and ended. |
+| `Duration` | Time from start to end; `—` when either time is missing. |
+| `Actions` | The "…" menu has only one item, `Delete`. |
+
+### 2.4 Empty states and load failure
+
+When there is no data, the current tab shows `No batches in progress`, `No completed batches yet`, or `Nothing to clean up`; when a filter is set but nothing matches, it shows `No matching batches`. If the list fails to load, it shows `Failed to load batches`, the list is cleared and all three tab counts reset to zero; `Retry` reloads the list.
+
+## 3. Filter
+
+The `Filter` overlay is available on the `In progress` and `Completed` tabs. Changing any field takes effect immediately and returns to page 1; when active conditions exist, `Reset` appears next to the title and clears all filter values of both tabs at once.
+
+### 3.1 Filter fields
+
+| Field | Tabs it appears on | Meaning |
+| --- | --- | --- |
+| `Batch id` | `In progress`, `Completed` | Exact match on the batch identifier; the full value must be entered |
+| `Type` | `In progress`, `Completed` | Filters by batch type; the dropdown contains `All` and the 13 types that have display names |
+| `State` | `In progress` | `Running` or `Suspended` |
+| `Created by` | `In progress` | Exact match on the creator's user ID |
+| `Started after` / `Started before` | `In progress` | Filter by a range of batch start times |
+| `Only batches with failed jobs` | `In progress` | Keeps only batches that have failed jobs |
+| `Only batches without a tenant` | `In progress`, `Completed` | Keeps only batches without a tenant |
+
+The `Completed` tab uses only `Batch id`, `Type`, and `Only batches without a tenant`.
+
+## 4. Detail drawer
+
+Selecting any row in a list opens the detail drawer on the right (Enter or Space on a row works too). The drawer shows the details for the tab it was opened from; its title bar holds `Delete this batch` and `Close`. A load failure shows `Failed to load the batch detail` and `Retry`.
+
+The `Progress` group appears only in the drawer opened from `In progress` and lists four counts: `Jobs created`, `Remaining jobs`, `Completed jobs`, and `Failed jobs`. Failed jobs have no separate failure description.
+
+| Group | Field | Meaning |
+| --- | --- | --- |
+| `Basic` | `Batch id` | Batch identifier; the value can be copied with one click |
+| `Basic` | `State` | `Running` or `Suspended`; shows `Completed` when opened from the `Completed` tab |
+| `Basic` | `Total jobs` / `Jobs per seed` / `Invocations per job` | Total number of jobs; jobs generated by each seed job; instances handled by each batch job |
+| `Basic` | `Tenant` / `Created by` / `Started` / `Duration` | Tenant the batch belongs to, creator's user ID, start time, and duration |
+| `Basic` | `Ended` / `Execution start time` / `Removal time` | Shown only when the data is available |
+| `Job definitions` | `Seed job definition` / `Monitor job definition` / `Batch job definition` | Identifiers of the three kinds of job definitions, used to look up specific jobs in the Job Executor |
+
+The only actions in the drawer are `Delete this batch` and `Close`; there are no entries to jump to process instances, the Job Executor, or History Cleanup.
+
+## 5. Delete a batch
+
+There are two entry points: `Delete` in the "…" menu at the end of a row, and `Delete this batch` in the detail drawer's title bar. Both open the same `Delete batch` dialog, which lists `Batch id`, `Type`, `Total jobs`, and `Time range` so the target can be checked before submission.
+
+### 5.1 Two delete scopes
+
+What the dialog deletes depends on which tab the row came from; the two operations are not interchangeable:
+
+| Source tab | What is deleted | Available action |
+| --- | --- | --- |
+| `In progress` | The batch together with its related jobs and job definitions; jobs not yet executed will not run | `Also delete the history` can be checked; see [5.2 Also delete the history](#52-also-delete-the-history) |
+| `Completed` | Permanently deletes the historic record of this batch, along with the related historic job logs | No extra option |
+
+Deletion cannot be undone. Changes the batch has already made are not rolled back with the deletion: deleted instances are not restored, and overwritten variables are not reverted. To only pause running instances without deleting them, use [8.5 Process instance suspension and activation](#85-process-instance-suspension-and-activation).
+
+### 5.2 Also delete the history
+
+`Also delete the history` appears only in the delete dialog opened from `In progress` and is unchecked by default every time the dialog opens. When unchecked, only runtime data is removed: jobs and job definitions are deleted with the batch while history is kept. When checked, the historic batch and its historic job logs are deleted as well. Deletion from the `Completed` tab only deletes the historic record anyway, so this option is not offered there.
+
+### 5.3 Result and failure
+
+After submission the confirm button shows `Deleting…` and the dialog cannot be closed during this time. On success a top notice shows `Batch deleted`, and the current tab and the three tab counts reload; a deletion started from the detail drawer also closes the drawer. If the deleted row was the only one on the current page and the page is not page 1, the list returns to the previous page. On failure the dialog stays open and shows the failure reason at the bottom; retrying or `Cancel` is possible.
+
+## 6. Cleanable tab: history cleanup report
+
+The `Cleanable` tab is not a batch list but a history cleanup report: each row represents one batch type and summarizes how many finished batches of that type are already past the retention period and will be deleted by the next history cleanup. This tab has no `Filter` button and no row action column, and rows do not open details.
+
+### 6.1 What the columns mean
+
+| Column | Meaning |
+| --- | --- |
+| `Type` | Batch type name; one row aggregates all records of that type |
+| `History TTL (days)` | Configured history retention days for that type. `—` means it is not configured: such records are never cleaned up automatically, which is the opposite of a retention of 0 days |
+| `Finished` | Total number of finished batches of that type; this is the only sortable column, sorted descending by default |
+| `Cleanable` | Number of records of that type past the retention period that the next cleanup will delete; shown in a lighter color when it is `0` |
+
+### 6.2 Relationship with history cleanup
+
+Actual deletion is performed by the history cleanup job; the Batch page offers no entry for immediate cleanup by type. Retention periods are maintained in process definitions or the history cleanup configuration; for triggering and configuring cleanup jobs see [History cleanup interface reference](/en/reference/run/history-cleanup/) and [How to clean up history data](/en/howto/run/audit/cleanup/). A single batch record can also have its removal time set on its own; see [8.12 Batch removal time](#812-batch-removal-time).
+
+## 7. New batch operation wizard
+
+### 7.1 Choosing an operation
+
+`New batch operation` expands an operation menu grouped by target object, with 12 operations:
+
+| Group | Operations |
+| --- | --- |
+| `Finished instances` | `Delete finished process instances`, `Set process instance removal time` |
+| `Running instances` | `Delete running process instances`, `Suspend process instances`, `Activate process instances`, `Set job retries`, `Set external task retries`, `Set process instance variables`, `Correlate message` |
+| `Decision instances` | `Delete finished decision instances`, `Set decision instance removal time` |
+| `Batches themselves` | `Set batch removal time` |
+
+`Suspend process instances` and `Activate process instances` are two entries for the same batch type. The three batch types `Process instance modification`, `Process instance migration`, and `Process instance restart` are not in this menu; they are started from the process edit page, the process migration page, and the process restart page respectively, see [8.13 Process instance modification](#813-process-instance-modification) to [8.15 Process instance restart](#815-process-instance-restart). For the purpose, effect, and parameters of each operation see [8. Batch type reference](#8-batch-type-reference).
+
+### 7.2 Wizard structure and steps
+
+At the bottom of the configuration page is a three-step wizard: `Query scope` → `Targets` → `Confirm`; on the right are `Back`, `Next`, or `Create batch`. The next step can be entered only when the current step has no blocking issue; a step that has passed can be switched back to directly through its step button, and later steps cannot be switched to while an earlier step has not passed.
+
+When `Next` is blocked, hovering over it shows the reason; for the specific conditions see [7.7 Blocking conditions before submission](#77-blocking-conditions-before-submission). `Create batch` is available when none of the three steps is blocked, the scope count is greater than 0, and no submission is in progress. When an unrecognized operation address is opened directly, the whole page shows `No batch operation to configure`, and only `Back` is available to choose again.
+
+### 7.3 Step 1: Query scope
+
+This step defines which objects the batch applies to.
+
+Operations that support both data sources first show a `Data source of the query scope` radio group, with `Running instances` selected by default:
+
+* `Running instances`: filters by runtime attributes such as process definition, business key, current activity, and incidents, with no time condition.
+* `Filter by historic data`: additionally supports start time, end time, and other conditions that exist only in history, so a time range can be used; the targets are still running instances. Switching the data source clears the instances checked in the next step.
+
+`Delete finished process instances`, `Set process instance removal time`, `Delete finished decision instances`, `Set decision instance removal time`, and `Set batch removal time` have only the historic data source and do not show this radio group.
+
+The form takes four shapes according to the target object:
+
+| Target object | Operations that use it | Form structure |
+| --- | --- | --- |
+| Process instances (historic data) | The two finished-instance operations, and running-instance operations when `Filter by historic data` is selected | Tabs `Identity & Definition`, `Business, State & Incidents`, `Time Ranges`, `Relations & Activities`, `Variables & OR` |
+| Process instances (running instances) | Running-instance operations when `Running instances` is selected | Tabs `Identity & Definition`, `Business, State & Incidents`, `Relations & Activities`, `Variables & OR` |
+| Decision instances | `Delete finished decision instances`, `Set decision instance removal time` | Sections `Decision Definition`, `Evaluation Time`, `Owning Process`, `Tenant` |
+| Historic batches | `Set batch removal time` | Sections `Batch Identity`, `Tenant` |
+
+**Process instance form**: `Identity & Definition` locates objects by process instance ID, process definition key or name, deployment ID, and so on; `Business, State & Incidents` filters by business key, instance state, started by, tenant, as well as incident type, incident status, and incident message, and allows narrowing to top-level instances only, instances with incidents only, or failed jobs with retries left only; `Time Ranges` appears only for the historic data source and filters by start and end times as well as by the execution time of activities or jobs; `Relations & Activities` filters by root, super and sub process instance ID, case instance ID, current activity, and so on; `Variables & OR` is an expert option for entering a variable query JSON or an OR query JSON (both JSON arrays), with optional ignore-case for variable names or variable values.
+
+For the historic data source, `Instance State` offers `Unfinished (unfinished)`, `Finished (finished)`, `Active (active)`, `Suspended (suspended)`, `Completed (completed)`, `Externally terminated (externallyTerminated)`, and `Internally terminated (internallyTerminated)`; the running-instance source offers only `Active (active)` and `Suspended (suspended)`. Incident type distinguishes failed jobs from failed external tasks, and incident status distinguishes open from resolved.
+
+**Decision instance form**: a note at the bottom says that decision instances are recorded only when the engine history level is full; at a lower level no error is reported, but the scope count is always 0.
+
+**Historic batch form**: a note at the bottom says that this changes the removal time of the batch's own history record, not that of the instances the batch processed.
+
+The count at the bottom of the step is refreshed as conditions change and reads, for example, `{count} running instances in scope`. When no condition is filled, the JSON is incomplete, or conditions conflict, no query is made and the count is not shown as 0: incomplete JSON shows `The JSON in the conditions is incomplete`, and a failed query shows `Could not load instances`.
+
+### 7.4 Step 2: Targets
+
+This step decides whether the batch runs on the whole query scope or only on instances checked within the scope. Two radio options exist, with `Run on the whole query scope` selected by default:
+
+| Option | Behavior and consequence |
+| --- | --- |
+| `Run on the whole query scope` | Only the query conditions are submitted, and the engine re-matches them at execution time: instances that enter the conditions while it runs are also affected. The page shows only the scope count and lists no candidate instances. |
+| `Select instances manually` | Instances are checked from the same query result as the previous step, and only the ID list of the checked instances is submitted; suited to verifying the effect on a small set of objects first. |
+
+Below `Select instances manually` are the candidate table and pagination, with `{count} selected`, `Select page` / `Deselect page`, and `Clear selection` at the top, 20 rows per page. Changing the conditions in the previous step or switching the data source clears all checked instances. When the candidate table is empty it shows `No instances in this scope` (`No batches in this scope` for historic batches) and suggests going back to the previous step to relax the conditions. At least one instance must be checked to continue to the next step.
+
+### 7.5 Step 3: Confirm
+
+From top to bottom, the confirmation page contains the impact card, `Operation parameters`, a warning bar, and `Request to be sent`.
+
+The impact card lists the operation name, `Affects {count} process instances`, the instance source (`Instances from: the query conditions below (the engine matches them while executing)` when running on the whole query scope, or `Instances from: {count} IDs selected manually within the query scope` when selecting manually), the data source (labeled `Scope: {scope}` on the interface, with the value `Running instances` or `Filter by historic data`), and a parameter summary (retry count, number of variables, message name, delete reason; `—` when not filled). Operations with a removal time also show a summary of the removal time.
+
+A fixed notice on the confirmation page reads `The batch starts running in the background as soon as it is created and cannot be rolled back. Confirm that the scope is correct.`
+
+| Parameter | Operations it appears for | Meaning and consequence |
+| --- | --- | --- |
+| `Delete reason` | `Delete finished process instances`, `Delete running process instances`, `Delete finished decision instances` | May be left empty; written into each instance's history record for later audit |
+| `How to determine the removal time` | `Set process instance removal time`, `Set decision instance removal time`, `Set batch removal time` | One of three options, with `Calculate from the retention period` as the default: the removal time is calculated from the history retention period on the process definition, and instances without one are skipped; `Pick a moment in time`: the history cleanup job deletes the records once that moment passes, and a moment earlier than now counts as immediate cleanup; `Clear it (never auto-cleaned again)`: the removal time is cleared so this history is no longer cleaned up automatically, and this operation deletes no data |
+| `Which completion callbacks to skip` | `Delete running process instances` | Three independent checkboxes: `Skip custom listeners` (only end events of built-in listeners fire, so compensations and notifications that depend on custom listeners do not happen), `Skip subprocesses` (subprocesses are not deleted with the main process and become orphan instances that keep running), `Skip input/output mappings` (task input and output mappings are not executed) |
+| `Number of retries` | `Set job retries`, `Set external task retries` | Required, non-negative integer; `0` means no further retries, and later failures raise incidents directly |
+| `Retry due date` | `Set job retries` | May be left empty; an empty value leaves the existing due date unchanged |
+| `Variables to set (JSON object)` | `Set process instance variables`, `Correlate message` | Required for `Set process instance variables`, with at least one key, otherwise no change is made; for `Correlate message` it may be left empty to deliver only the message. Must be a JSON object; variables with the same name are overwritten |
+| `Message name` | `Correlate message` | Required; only instances waiting for a message event with this name are triggered, and other instances are unaffected |
+
+The `Request to be sent` collapsible section can be expanded to view the request body sent verbatim on submission; only one of the instance ID list and the query conditions appears in it.
+
+### 7.6 Submission and result
+
+| State | Behavior |
+| --- | --- |
+| Submitting | `Create batch` shows `Creating…` and is disabled |
+| Success | A top notice shows `Batch created — it is now running in the background`, the page returns to the batch list on the `In progress` tab, and the new batch appears in the list |
+| Failure | The confirmation page stays open and keeps the filled content; the bottom shows `Could not create the batch: {message}`, and an error notice with the same text pops up; `{message}` is the failure reason returned by the engine |
+
+A successful creation only means the batch has been queued in the background; instances do not change immediately. Progress is viewed in the list and detail drawer; see [How to track batch progress](/en/howto/run/batch/track/).
+
+### 7.7 Blocking conditions before submission
+
+The following conditions block `Next` or `Create batch`, and the interface gives the corresponding reason:
+
+| Step | Condition | Consequence and handling |
+| --- | --- | --- |
+| `Query scope` | No condition is filled in | At least one condition is required, otherwise all matching objects would be targeted; for the historic data source, selecting only `Finished (finished)` as `Instance State` does not count as a valid condition and is equivalent to not narrowing the scope |
+| `Query scope` | The variable condition or OR query is not a valid JSON array | The JSON must be corrected before continuing |
+| `Query scope` | `Top-level process instances only` is checked together with `Super Process Instance ID`; or `Leaf instances only (no subprocess)` is checked together with `Sub Process Instance ID` | The engine reports an error immediately; one of the conditions must be removed |
+| `Query scope` | `Tenant ID` is filled in together with the no-tenant option | The engine discards the tenant list; one of the two must be chosen |
+| `Targets` | `Select instances manually` is selected but no instance is checked | At least one instance must be checked |
+| `Confirm` | `Number of retries` is empty or not a non-negative integer | A non-negative integer must be entered |
+| `Confirm` | `Message name` is empty | A message name must be entered |
+| `Confirm` | Variables are not a JSON object, the JSON is invalid, or the object is empty when setting variables | Correct them as prompted |
+
+When the scope count is 0, switching steps is not blocked, but `Create batch` is unavailable and shows `No instances match the current scope, so there is nothing to execute. Go back to Query scope to widen the conditions, or switch to Select instances manually.`
+
+## 8. Batch type reference
+
+### 8.1 Type summary table
+
+The engine has 14 batch types in total. Except for `Correlate message`, the `Type` column in the list shows a display name; `Correlate message` batches appear in the list as `correlate-message`, and the `Type` filter dropdown lists only the other 13 types.
+
+| Type | Target | Created from | Effect |
+| --- | --- | --- | --- |
+| `Historic process instance deletion` | Finished process instances and their history data | `New batch operation` → `Delete finished process instances` | Asynchronous; cannot be undone |
+| `Process removal time` | Removal time of historic process instances | `New batch operation` → `Set process instance removal time` | Asynchronous; deletes no data |
+| `Process instance deletion` | Running process instances that can still be acted on | `New batch operation` → `Delete running process instances` | Asynchronous; cannot be undone |
+| `Process instance suspension` | Suspension state of running process instances | `New batch operation` → `Suspend process instances` / `Activate process instances` | Asynchronous; can be restored by activating again |
+| `Set job retries` | Retry count and due date of jobs of matching instances | `New batch operation` → `Set job retries` | Asynchronous; can be run repeatedly |
+| `Set external task retries` | Retry count of external tasks of matching instances | `New batch operation` → `Set external task retries` | Asynchronous; can be run repeatedly |
+| `Set variables` | Variable set of matching instances | `New batch operation` → `Set process instance variables` | Asynchronous; variables with the same name are overwritten |
+| `Correlate message` (list shows `correlate-message`) | Message events in matching instances that are waiting for this message | `New batch operation` → `Correlate message` | Asynchronous; only triggers instances that are waiting |
+| `Historic decision instance deletion` | Finished decision instances and their evaluation records | `New batch operation` → `Delete finished decision instances` | Asynchronous; cannot be undone |
+| `Decision removal time` | Removal time of historic decision instances | `New batch operation` → `Set decision instance removal time` | Asynchronous; deletes no data |
+| `Batch removal time` | Removal time of historic batch records themselves | `New batch operation` → `Set batch removal time` | Asynchronous; deletes no data |
+| `Process instance modification` | Process activities of a set of running process instances | Process edit page | Asynchronous; appears in the batch list |
+| `Process instance migration` | Process definition version of a set of running process instances | Process migration page | Asynchronous; appears in the batch list |
+| `Process instance restart` | A set of finished process instances, restarted at the specified version | Process restart page | Asynchronous; appears in the batch list |
+
+### 8.2 Historic process instance deletion
+
+| Item | Content |
+| --- | --- |
+| Operation | `Delete finished process instances` |
+| Target | Finished process instances and their full history data (including activity, variable, and task records) |
+| Effect | Permanently deleted; cannot be undone |
+| Query scope | Can only filter by historic data; the scope is finished process instances |
+| Operation parameters | `Delete reason` (may be left empty; written into each instance's history record) |
+| Notes | To only stop records from being cleaned up automatically without deleting data, use [8.3 Process removal time](#83-process-removal-time) |
+
+### 8.3 Process removal time
+
+| Item | Content |
+| --- | --- |
+| Operation | `Set process instance removal time` |
+| Target | Matching historic process instances (including unfinished instances) |
+| Effect | Sets the removal time; deleted together by the history cleanup job when due; this operation deletes no data |
+| Query scope | Can only filter by historic data; does not force finished instances; the count text is `{count} historic instances in scope` |
+| Operation parameters | `How to determine the removal time`, one of three options: `Calculate from the retention period` (default), `Pick a moment in time` (requires choosing `Removal time`), `Clear it (never auto-cleaned again)` |
+| Notes | `Calculate from the retention period` is calculated from the history retention period on the process definition, and instances without a configured retention period are skipped; `Clear it (never auto-cleaned again)` clears the removal time so this history is no longer cleaned up automatically |
+
+### 8.4 Process instance deletion
+
+| Item | Content |
+| --- | --- |
+| Operation | `Delete running process instances` |
+| Target | Process instances that can still be acted on, cleaned up together with their runtime and history data |
+| Effect | Deletes the instances and their runtime and history data; cannot be undone |
+| Query scope | `Running instances` (default) or `Filter by historic data` |
+| Operation parameters | `Delete reason`; `Which completion callbacks to skip`, three checkboxes: `Skip custom listeners`, `Skip subprocesses`, `Skip input/output mappings` |
+| Notes | Skipping custom listeners prevents compensations and notifications that depend on them; skipping subprocesses turns subprocesses into orphan instances that keep running; skipping input/output mappings skips the wrap-up mappings of tasks. To only pause this set of instances, use [8.5 Process instance suspension and activation](#85-process-instance-suspension-and-activation) |
+
+### 8.5 Process instance suspension and activation
+
+| Item | Content |
+| --- | --- |
+| Operation | `Suspend process instances`, `Activate process instances` (two entries, the same batch type) |
+| Target | Matching process instances |
+| Effect | `Suspend process instances` pauses instance progress: jobs stop executing and user tasks are no longer created; `Activate process instances` resumes suspended instances and lets them proceed |
+| Query scope | `Running instances` (default) or `Filter by historic data` |
+| Operation parameters | None; the two entries submit suspend or activate respectively, with no extra switch on the interface |
+| Notes | What is suspended is the selected instances; the process definition itself can still start new instances. To stop an entire version, see [How to suspend or activate a process definition](/en/howto/run/process/suspend/) |
+
+### 8.6 Set job retries
+
+| Item | Content |
+| --- | --- |
+| Operation | `Set job retries` |
+| Target | Jobs of matching instances |
+| Effect | Sets the retry count of jobs to the specified value so that failed jobs can be executed again |
+| Query scope | `Running instances` (default) or `Filter by historic data` |
+| Operation parameters | `Number of retries` (required, non-negative integer; `0` means no further retries, and later failures raise incidents directly); `Retry due date` (may be left empty; an empty value leaves the existing due date unchanged) |
+| Notes | An empty or non-integer retry count is blocked at the `Confirm` step; to retry a single job see [How to monitor and control the Job Executor](/en/howto/run/job/) |
+
+### 8.7 Set external task retries
+
+| Item | Content |
+| --- | --- |
+| Operation | `Set external task retries` |
+| Target | External tasks of matching instances (tasks handed to external workers) |
+| Effect | Sets the retry count of external tasks to the specified value |
+| Query scope | `Running instances` (default) or `Filter by historic data` |
+| Operation parameters | `Number of retries` (required, non-negative integer, meaning as in [8.6 Set job retries](#86-set-job-retries)); no due date parameter |
+| Notes | The targets are external tasks, not engine jobs; there is no `Retry due date` parameter |
+
+### 8.8 Set variables
+
+| Item | Content |
+| --- | --- |
+| Operation | `Set process instance variables` |
+| Target | Matching process instances |
+| Effect | Writes or overwrites the same set of variables in bulk |
+| Query scope | `Running instances` (default) or `Filter by historic data` |
+| Operation parameters | `Variables to set (JSON object)`: required, must be a JSON object with at least one key |
+| Notes | Variables with the same name are overwritten directly; an empty object changes nothing and is therefore blocked |
+
+### 8.9 Correlate message
+
+| Item | Content |
+| --- | --- |
+| Operation | `Correlate message` |
+| Target | Events in matching instances that are waiting for this message name |
+| Effect | Delivers the same message in bulk and triggers waiting message events; variables are written at the same time when provided |
+| Query scope | `Running instances` (default) or `Filter by historic data` |
+| Operation parameters | `Message name` (required); `Variables to set (JSON object)` (may be left empty to deliver only the message without changing variables) |
+| Notes | Only instances waiting for a message event with this name are triggered, and other instances are unaffected; the `Type` column in the list shows the raw name `correlate-message`, and the `Type` filter dropdown does not include it |
+
+### 8.10 Historic decision instance deletion
+
+| Item | Content |
+| --- | --- |
+| Operation | `Delete finished decision instances` |
+| Target | Finished decision instances and their evaluation records |
+| Effect | Permanently deleted; cannot be undone |
+| Query scope | Can only filter by historic data; the query object is decision instances, with sections `Decision Definition`, `Evaluation Time`, `Owning Process`, `Tenant` |
+| Operation parameters | `Delete reason` (may be left empty) |
+| Notes | Decision instances are recorded only when the engine history level is full; at a lower level no error is reported and the scope count is always 0. To only defer cleanup, use [8.11 Decision removal time](#811-decision-removal-time) |
+
+### 8.11 Decision removal time
+
+| Item | Content |
+| --- | --- |
+| Operation | `Set decision instance removal time` |
+| Target | Matching historic decision instances |
+| Effect | Sets the removal time; deleted together by the history cleanup job when due; deletes no data |
+| Query scope | Can only filter by historic data; the query object is decision instances |
+| Operation parameters | `How to determine the removal time`, one of three options with the same meaning as in [8.3 Process removal time](#83-process-removal-time) |
+| Notes | Same shape as process removal time, with decision instances as the target |
+
+### 8.12 Batch removal time
+
+| Item | Content |
+| --- | --- |
+| Operation | `Set batch removal time` |
+| Target | The historic batch record itself, not the instances that the batch processed |
+| Effect | Sets a removal time for historic batch records; deleted together by the history cleanup job when due; deletes no data |
+| Query scope | Can only filter by historic data; the query object is historic batches (`Batch ID`, `Batch Type`, `Completion`, `Tenant ID`, `Only batches without tenant`) |
+| Operation parameters | `How to determine the removal time`, one of three options with the same meaning as in [8.3 Process removal time](#83-process-removal-time) |
+| Notes | A note at the bottom of the scope form reads `This modifies the removal time of the batch history record itself, not of the instances the batch processed.` |
+
+### 8.13 Process instance modification
+
+| Item | Content |
+| --- | --- |
+| List display name | `Process instance modification` |
+| Source entry | Process edit page (the edit entry of a process definition or process instance), not in the `New batch operation` menu |
+| Target | A set of running process instances |
+| Effect | After activities are selected on the process diagram, modifies the activity state, variables, and so on of the instances according to the edit instructions |
+| Visibility on the Batch page | Shown as `Process instance modification` in the `In progress` and `Completed` lists; can be filtered, viewed in detail, and deleted; scope and instructions are filled in on the process edit page |
+| Notes | It requires a process diagram and edit instructions, so it is not in the New batch operation menu; for the full description see [How to edit a running process instance](/en/howto/run/process/modify/) |
+
+### 8.14 Process instance migration
+
+| Item | Content |
+| --- | --- |
+| List display name | `Process instance migration` |
+| Source entry | Process migration page, not in the `New batch operation` menu |
+| Target | Running process instances |
+| Effect | Migrates instances from the original process definition version to the target version, aligning them element by element according to the element mapping |
+| Visibility on the Batch page | Shown as `Process instance migration`; can be filtered, viewed in detail, and deleted |
+| Notes | An element mapping must be configured between the diagrams of the two versions, so it is not in the New batch operation menu; for the full description see [How to migrate process instances](/en/howto/run/process/migrate/) |
+
+### 8.15 Process instance restart
+
+| Item | Content |
+| --- | --- |
+| List display name | `Process instance restart` |
+| Source entry | Process restart page, not in the `New batch operation` menu |
+| Target | Finished process instances |
+| Effect | Restarts the process from the selected starting point at the specified version |
+| Visibility on the Batch page | Shown as `Process instance restart`; can be filtered, viewed in detail, and deleted |
+| Notes | A restart starting point must be selected on the process diagram and a set of finished instances chosen, so it is not in the New batch operation menu; for the full description see [How to restart finished process instances](/en/howto/run/process/restart/) |
+
+## 9. Common messages and handling
+
+| Message | When it appears | Handling |
+| --- | --- | --- |
+| `Failed to load batches` | The list or the tab counts fail to load | The list is cleared and the three tab counts reset to zero; `Retry` reloads the list |
+| `Failed to load the batch detail` | The detail drawer fails to load | `Retry` in the drawer reloads it |
+| `Could not create the batch: {message}` | Creating a batch fails | The confirmation page stays open; after the cause shown in `{message}` is fixed, the batch can be created again |
+| `No instances in this scope` / `No batches in this scope` | The candidate table of `Select instances manually` is empty | The conditions in `Query scope` need to be relaxed |
+| `No instances match the current scope, so there is nothing to execute. Go back to Query scope to widen the conditions, or switch to Select instances manually.` | The scope count is 0 | `Create batch` is unavailable; go back to relax the conditions or switch to manual selection |
+
+## 10. Related operations
+
+* [How to create a batch](/en/howto/run/batch/): choose an operation from `New batch operation` and submit it through the three-step wizard.
+* [How to track batch progress](/en/howto/run/batch/track/): check progress and job counts in the list, filters, and detail drawer.
+* [How to delete a batch](/en/howto/run/batch/delete/): delete an in-progress or completed batch and its history records.
+* [How to view batches eligible for cleanup](/en/howto/run/batch/cleanable/): view the retention period and cleanable count of each type on the `Cleanable` tab.
+* [History cleanup interface reference](/en/reference/run/history-cleanup/): complete reference for retention periods and cleanup jobs.

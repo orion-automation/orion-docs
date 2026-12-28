@@ -1,0 +1,53 @@
+---
+title: How to edit a running process instance
+description: Add edit instructions, choose the instances to change and an execution strategy, then modify activity state.
+sidebar:
+  order: 9
+---
+
+On the `Process modification` page, apply edit instructions in order to running process instances (for example, cancel an activity or resume from before or after an activity). This changes only activity state and does not switch versions; to switch versions, see [How to migrate process instances](/en/howto/run/process/migrate/). For the complete controls, see [Process definitions interface reference](/en/reference/run/process/); for batch progress, see [Batch interface reference](/en/reference/run/batch/); for background, see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin` and can open the Run module.
+* You have opened the detail page of the target process definition and switched to the `Runtime` view; `Modify instances` appears only in the `Runtime` view.
+* The target instances are still running; for finished instances, use [How to restart finished process instances](/en/howto/run/process/restart/).
+
+## Steps
+
+### 1. Add edit instructions
+
+1. On the process definition detail page, confirm the current version and click `Modify instances` on the toolbar to open the `Process modification` page. You can switch versions in the upper-left corner of the page; switching versions clears the instructions you have added and the instances you have selected.
+2. Click the target node on the process diagram and choose an action from the `What to do with “{name}”` menu: `Start before this activity`, `Start after this activity`, or `Cancel all instances of this activity`; for a multi-instance node, you can also act on `On the whole multi-instance` and choose to start before, start after, or cancel the whole group.
+3. Check or adjust the instruction row: click the type button to change the action; `Start on a sequence flow` requires typing `Sequence flow id`, while other types let you `Choose an activity` to type `Activity id` manually or `Pick on the diagram`. Use `Move up` and `Move down` to change the execution order and `Remove this step` to remove an instruction. For cancel-type instructions, you can select `Keep instances created by this change` so that only instances already running before the change are cancelled.
+4. Once every target is chosen, click `Next`. If any instruction has no target or its target id is not on the current version diagram, the page tells you what to fix.
+
+### 2. Choose the instances to change
+
+5. In the `Scope` step, choose a mode:
+   * `Select instances`: use `Filter by business key` or `Filter by process instance id` to find instances and select them in the list; `Select all on this page` and `Clear selection` let you work in bulk.
+   * `Select by condition`: combine conditions such as `Business key contains`, `Only instances that are not suspended`, `Instances with an incident`, or `Filter by variable`; `Instances affected` shows the count the engine currently finds, while the actual scope is re-evaluated by the engine at execution time.
+6. You cannot continue with no instances selected or an empty condition; complete the selection as prompted and click `Next`.
+
+### 3. Choose an execution strategy and confirm
+
+7. In the `Strategy` step, review the `This change` summary and choose `Synchronous` or `Asynchronous (batch)` under `Execution mode`; for a large impact, `Asynchronous (batch)` is recommended. Under `Advanced`, select `Skip input/output mappings` or `Skip custom listeners` as needed.
+8. Click `Apply modification`, then in the `Confirm process modification` dialog check the instruction order, `Scope`, and execution mode; fill in `Annotation` if you need an audit trail, then click `Apply`.
+
+## Expected result
+
+* Synchronous execution shows `Modification applied`; asynchronous execution shows `Batch job submitted`, after which you can follow progress in [How to track batch progress](/en/howto/run/batch/track/).
+* Instructions apply in the order you arranged to the selected instances; in condition mode, the instances actually affected are evaluated by the engine at execution time and may differ from the number shown on the page.
+* On failure, the dialog stays open and shows the reason; fix it and click `Try again`.
+
+:::danger[Cannot be undone after execution]
+Process modification directly changes the state of running instances and cannot be undone. Before executing, check the instruction order, target nodes, and `Scope`; when the impact is large, use `Asynchronous (batch)` and track batch progress.
+:::
+
+## Related reading
+
+* [Process definitions interface reference](/en/reference/run/process/): the detail page and process modification entry point.
+* [How to find a process definition and open its details](/en/howto/run/process/): the page that hosts the entry point.
+* [How to migrate process instances](/en/howto/run/process/migrate/): switch versions instead of changing activities.
+* [How to restart finished process instances](/en/howto/run/process/restart/): handle finished instances.
+* [How to track batch progress](/en/howto/run/batch/track/): track asynchronous execution results.

@@ -1,0 +1,32 @@
+---
+title: How to view batches eligible for cleanup
+description: Check retention days, finished counts, and next-cleanup totals for each batch type on the Cleanable tab.
+sidebar:
+  order: 4
+---
+
+On the `Cleanable` tab of `Batch`, see how many history records of each batch type are past their retention period and how many the next history cleanup will delete. This is a summary report, not a batch list; for column meanings, see the Cleanable section of [Batch interface reference](/en/reference/run/batch/).
+
+## Prerequisites
+
+* Your account is in the organization administrator group `orionadmin` and can open `Batch` in the Run module.
+* History data is deleted by the history cleanup job; for related operations, see [How to clean up history data](/en/howto/run/audit/cleanup/).
+
+## Steps
+
+1. Open `Batch` in the left sidebar and switch to `Cleanable`.
+2. Read the four columns for each row (one batch type): `Type`, `History TTL (days)`, `Finished`, and `Cleanable`. A `—` in `History TTL (days)` means no retention period is configured for that type, so it is never cleaned up automatically; the `Cleanable` number is the count already past retention that the next cleanup will delete.
+3. To sort by backlog, click the `Finished` column header; this table can only be sorted by that column.
+
+## Expected result
+
+* One row represents a batch type, not a single batch; there are no row actions or details.
+* The number is only a projection. Records are actually deleted when history cleanup runs, so they do not disappear on this page.
+* To set a cleanup time for one batch, see batch history removal time in [Batch interface reference](/en/reference/run/batch/).
+
+## Related reading
+
+* [How to clean up history data](/en/howto/run/audit/cleanup/): view cleanup jobs and trigger a cleanup manually.
+* [How to delete a batch](/en/howto/run/batch/delete/): manually delete an in-progress or completed batch.
+* [How to track batch progress](/en/howto/run/batch/track/): view batch execution progress.
+* [Batch interface reference](/en/reference/run/batch/): column definitions and other fields of the Cleanable report.

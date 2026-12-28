@@ -1,0 +1,235 @@
+---
+title: Authorization interface reference
+description: Authorization types, 21 resource types and their permissions, list filters, and create, edit, and delete rules.
+sidebar:
+  order: 6
+---
+
+Organization › Authorization is used to view and maintain authorization records in the engine: who holds, or has removed, which permissions on which scope of which resource type. This page describes records only; it does not state what a person can ultimately do. For shared conventions, see the [Organization module interface reference](/en/reference/admin/organization/); for the concepts, see [About the Organization module](/en/bestpractices/aboutorganization/).
+
+## 1. Page structure
+
+The toolbar contains the resource type dropdown (defaults to `Application`, with no `All` option), `Filter`, `Create authorization`, and `Refresh`. The list shows records of the current resource type; selecting a row opens `Edit authorization`, `Create authorization` opens the create drawer, and a record can be deleted from the end of its row.
+
+## 2. List
+
+### 2.1 Columns
+
+| Column | Meaning |
+| --- | --- |
+| `Identity` | `Everyone`, `User`, or `Group` plus the corresponding ID, or `Identity missing`. |
+| `Type` | `Global`, `Grant`, or `Revoke`, see [Authorization types](#3-authorization-types). |
+| `Resource type` | The object category acted on; an unlisted number is shown as the raw number. |
+| `Resource ID` | The scope; `All instances` means everything (stored as `*`), otherwise a concrete ID. |
+| `Permissions` | The list of permission identifiers; shows `(none)` when there are no permissions; see [Permission identifier glosses](#42-permission-identifier-glosses). |
+| `Actions` | Deletes the record, see [Delete authorization record](#7-delete-authorization-record). |
+
+### 2.2 Resource type and filters
+
+The resource type dropdown decides which class of resource the list shows; switching it refreshes the list immediately.
+
+| Field | Purpose |
+| --- | --- |
+| `Resource ID` | Match by resource ID. |
+| `Authorization type` | Show only `Global`, `Grant`, or `Revoke`; default `All`. |
+| `User IDs` | Filter by user identity; separate multiple IDs with half-width commas; enter `*` to find global records. |
+| `Group IDs` | Filter by group identity; separate multiple IDs with half-width commas. |
+| `Authorization ID` | Exact lookup by the record's own ID. |
+
+Filter conditions take effect immediately after being changed; `Reset` clears the conditions and restores the resource type to `Application`.
+
+## 3. Authorization types
+
+Whether a record adds permissions, removes permissions, or sets a baseline for everyone is decided by its authorization type. There are only three options; a new record defaults to `Grant`, and the type cannot be changed after creation.
+
+| Type | Identity scope | Meaning | Typical use |
+| --- | --- | --- | --- |
+| `Global` | Everyone (`*`), cannot point at a user or group | Sets a baseline that applies to everyone for this resource type | Set one default permission for this resource type for everyone |
+| `Grant` | One user or group | Adds permissions on top of existing ones | Add permissions the global baseline does not grant, or offset a global revoke |
+| `Revoke` | One user or group | Subtracts permissions from existing ones | Take back permissions granted globally: revoke them for one user or group |
+
+A record expresses only one "add" or "subtract". Whether a person can ultimately do something is decided by the engine by combining the records that apply to them in priority order:
+
+* A single object takes precedence over `*` (all instances);
+* A user takes precedence over a group, and a group takes precedence over global;
+* A group grant takes precedence over a group revoke, and a user grant takes precedence over a user revoke.
+
+Revoke records do not necessarily take effect: a deployment can turn off revoke checking, in which case the record is still saved but removes no permissions; whether authorization checking is enabled also depends on the deployment configuration.
+
+## 4. Resource types at a glance
+
+The resource type decides which class of object the authorization acts on, and which permissions can be selected in the permission list. The dropdown lists all 21 types in the order of the table below; a number that is not in the table is shown as the raw number in the list.
+
+| Resource type | Object acted on | What to enter as Resource ID |
+| --- | --- | --- |
+| Application | Application modules, controlling who can enter. | Module name, such as `design`, `run`, `task`; `*` means all applications. |
+| User | Accounts in the organization. | User ID; `*` means all users. |
+| Group | User groups. | Group ID; `*` means all user groups. |
+| Group membership | Which users belong to a user group. | Group ID: whichever group is entered, that group's membership is acted on. |
+| Authorization | Authorization records themselves. | Authorization record ID; `*` means all records. |
+| Filter | Filters saved by users. | Filter ID; `*` means all filters. |
+| Process definition | Process definitions, identified by Key, regardless of version. | Process definition Key; `*` means all process definitions. |
+| Task | A single task instance. | Task ID; `*` means all tasks. |
+| Process instance | A single process instance. | Process instance ID; `*` means all process instances. |
+| Deployment | One deployment and the definitions it contains. | Deployment ID; `*` means all deployments. |
+| Decision definition | Decision definitions, identified by Key, regardless of version. | Decision definition Key; `*` means all decision definitions. |
+| Tenant | Tenants. | Tenant ID; `*` means all tenants. |
+| Tenant membership | Which users and user groups belong to a tenant. | Tenant ID: whichever tenant is entered, that tenant's membership is acted on. |
+| Batch | Batch jobs, such as bulk migration, modification, restart, or deletion of instances. | Batch ID; `*` means all batches. |
+| Decision requirements definition | Decision requirements graphs describing dependencies between decisions. | Decision requirements definition Key; `*` means all. |
+| Report | Report resources in the engine. | Report ID; `*` means all reports. |
+| Dashboard | Dashboard resources in the engine. | Dashboard ID; `*` means all dashboards. |
+| User operation log category | Categories of the user operation log. | Category name, such as `Admin`, `Operator`, `TaskWorker`; `*` means all categories. |
+| Historic task | History records of finished tasks, not running tasks. | Historic task ID; `*` means all historic tasks. |
+| Historic process instance | History records of finished process instances. | Historic process instance ID; `*` means all historic process instances. |
+| System | Engine-level system information and system-level operations. | Fixed to `*`, not editable. |
+
+Note: Group membership takes a **group ID** and Tenant membership takes a **tenant ID**; Process definition, Decision definition, and Decision requirements definition take a **definition Key** (one Key covers all versions); Application takes a module name; System is fixed to `*`.
+
+### 4.1 Permissions available for each resource type
+
+Each resource type lists only the permissions it supports. The table below shows the permissions available for each type, in the same order as the interface list; `READ`, `UPDATE`, `CREATE`, and `DELETE` mean view, modify, create, and delete respectively, and the rest are in [Permission identifier glosses](#42-permission-identifier-glosses).
+
+| Resource type | Permissions available |
+| --- | --- |
+| Application | `ACCESS` |
+| User | `READ`, `UPDATE`, `CREATE`, `DELETE` |
+| Group | `READ`, `UPDATE`, `CREATE`, `DELETE` |
+| Group membership | `CREATE`, `DELETE` |
+| Authorization | `READ`, `UPDATE`, `CREATE`, `DELETE` |
+| Filter | `CREATE`, `READ`, `UPDATE`, `DELETE` |
+| Process definition | `READ`, `UPDATE`, `DELETE`, `SUSPEND`, `CREATE_INSTANCE`, `READ_INSTANCE`, `UPDATE_INSTANCE`, `RETRY_JOB`, `SUSPEND_INSTANCE`, `DELETE_INSTANCE`, `MIGRATE_INSTANCE`, `READ_TASK`, `UPDATE_TASK`, `TASK_ASSIGN`, `TASK_WORK`, `READ_TASK_VARIABLE`, `READ_HISTORY`, `READ_HISTORY_VARIABLE`, `DELETE_HISTORY`, `READ_INSTANCE_VARIABLE`, `UPDATE_INSTANCE_VARIABLE`, `UPDATE_TASK_VARIABLE`, `UPDATE_HISTORY` |
+| Task | `CREATE`, `READ`, `UPDATE`, `DELETE`, `TASK_ASSIGN`, `TASK_WORK`, `UPDATE_VARIABLE`, `READ_VARIABLE` |
+| Process instance | `CREATE`, `READ`, `UPDATE`, `DELETE`, `RETRY_JOB`, `SUSPEND`, `UPDATE_VARIABLE` |
+| Deployment | `CREATE`, `READ`, `DELETE` |
+| Decision definition | `READ`, `UPDATE`, `CREATE_INSTANCE`, `READ_HISTORY`, `DELETE_HISTORY` |
+| Tenant | `READ`, `UPDATE`, `CREATE`, `DELETE` |
+| Tenant membership | `CREATE`, `DELETE` |
+| Batch | `READ`, `UPDATE`, `CREATE`, `DELETE`, `READ_HISTORY`, `DELETE_HISTORY`, `CREATE_BATCH_MIGRATE_PROCESS_INSTANCES`, `CREATE_BATCH_MODIFY_PROCESS_INSTANCES`, `CREATE_BATCH_RESTART_PROCESS_INSTANCES`, `CREATE_BATCH_DELETE_RUNNING_PROCESS_INSTANCES`, `CREATE_BATCH_DELETE_FINISHED_PROCESS_INSTANCES`, `CREATE_BATCH_DELETE_DECISION_INSTANCES`, `CREATE_BATCH_SET_JOB_RETRIES`, `CREATE_BATCH_SET_REMOVAL_TIME`, `CREATE_BATCH_SET_EXTERNAL_TASK_RETRIES`, `CREATE_BATCH_UPDATE_PROCESS_INSTANCES_SUSPEND`, `CREATE_BATCH_SET_VARIABLES` |
+| Decision requirements definition | `READ` |
+| Report | `READ`, `UPDATE`, `CREATE`, `DELETE` |
+| Dashboard | `READ`, `UPDATE`, `CREATE`, `DELETE` |
+| User operation log category | `READ`, `DELETE`, `UPDATE` |
+| Historic task | `READ`, `READ_VARIABLE` |
+| Historic process instance | `READ` |
+| System | `READ`, `SET`, `DELETE` |
+
+Permissions can only be selected from those listed for the current type; an unsupported permission is rejected by the engine. A few types differ notably:
+
+* **Application** has only `ACCESS`: it controls whether the application can be entered and is not split into read, write, update, and delete.
+* **Group membership** and **Tenant membership** have only `CREATE` and `DELETE`: only adding and removing, with no separate read or modify permission.
+* **Deployment** has no `UPDATE`; **Decision requirements definition** has only `READ`.
+* **Historic task** and **Historic process instance** authorize individual historic instances; whether they take part in permission checks depends on the deployment configuration.
+* The same identifier can act differently on different types: `CREATE_INSTANCE` on Process definition starts a process instance, and on Decision definition executes a decision evaluation.
+
+### 4.2 Permission identifier glosses
+
+Permission identifiers are fixed engine names and are not translated. `READ`, `UPDATE`, `CREATE`, and `DELETE` mean view, modify, create, and delete; the remaining identifiers mean:
+
+| Permission identifier | Meaning |
+| --- | --- |
+| `ACCESS` | Enter the application |
+| `SET` | Turn the system on or off |
+| `SUSPEND` | Suspend (pause) this process instance; it continues only after being resumed |
+| `RETRY_JOB` | Retry failed jobs |
+| `CREATE_INSTANCE` | Start a new process instance |
+| `READ_INSTANCE` | View process instances |
+| `UPDATE_INSTANCE` | Modify process instances |
+| `DELETE_INSTANCE` | Delete process instances |
+| `SUSPEND_INSTANCE` | Suspend or resume instances started from this definition |
+| `MIGRATE_INSTANCE` | Migrate an instance to another version of the definition |
+| `READ_TASK` | View tasks |
+| `UPDATE_TASK` | Modify a task, including saving its form |
+| `TASK_ASSIGN` | Assign a task to someone else |
+| `TASK_WORK` | Work on a task, including claiming and completing |
+| `READ_VARIABLE` | Read variables |
+| `UPDATE_VARIABLE` | Change variables |
+| `READ_TASK_VARIABLE` | Read a task's variables |
+| `UPDATE_TASK_VARIABLE` | Change a task's variables |
+| `READ_INSTANCE_VARIABLE` | Read a process instance's variables |
+| `UPDATE_INSTANCE_VARIABLE` | Change a process instance's variables |
+| `READ_HISTORY` | View history records |
+| `UPDATE_HISTORY` | Modify history records |
+| `DELETE_HISTORY` | Delete history records |
+| `READ_HISTORY_VARIABLE` | Read variables in history records |
+| `CREATE_BATCH_MIGRATE_PROCESS_INSTANCES` | Batch: migrate process instances |
+| `CREATE_BATCH_MODIFY_PROCESS_INSTANCES` | Batch: modify process instances |
+| `CREATE_BATCH_RESTART_PROCESS_INSTANCES` | Batch: restart process instances |
+| `CREATE_BATCH_DELETE_RUNNING_PROCESS_INSTANCES` | Batch: delete running process instances |
+| `CREATE_BATCH_DELETE_FINISHED_PROCESS_INSTANCES` | Batch: delete finished process instances |
+| `CREATE_BATCH_DELETE_DECISION_INSTANCES` | Batch: delete decision instances |
+| `CREATE_BATCH_SET_JOB_RETRIES` | Batch: set job retries |
+| `CREATE_BATCH_SET_REMOVAL_TIME` | Batch: set the history removal time |
+| `CREATE_BATCH_SET_EXTERNAL_TASK_RETRIES` | Batch: set external task retries |
+| `CREATE_BATCH_UPDATE_PROCESS_INSTANCES_SUSPEND` | Batch: suspend or resume process instances |
+| `CREATE_BATCH_SET_VARIABLES` | Batch: set variables |
+
+## 5. Create authorization drawer
+
+The entry is `Create authorization`. The resource type decides the available permissions; saving writes the whole permission list to the new record, see [4.1 Permissions available for each resource type](#41-permissions-available-for-each-resource-type).
+
+| Field | Default and options | Meaning and consequence |
+| --- | --- | --- |
+| `Resource type` | 21 types; defaults to the type selected on the toolbar | Decides the object acted on and the available permissions. Switching replaces the whole permission list and resets it to all selected; switching to `System` sets the resource ID to `*` and makes it not editable. |
+| `Type` | `Global`, `Grant`, `Revoke`; default `Grant` | Sets a baseline, adds permissions, or subtracts permissions (see [Authorization types](#3-authorization-types)); cannot be changed after creation. |
+| `Identity` | `User` or `Group` (default `Group`) plus an ID | The user or group the authorization points at. Selecting `Global` fixes it to Everyone (`*`), and it cannot point at a user or group. |
+| `Resource ID` | Default `*` | `*` means all instances; enter the object's ID to narrow it. Application takes a module name (such as `design`, `run`, `task`); System is fixed to `*`. |
+| `Permissions` | The current type's list, all selected initially | A tick includes that permission; only items supported by the current type are listed, with `Select all` and `Unselect all`. When the current type has no maintainable permissions, the whole block is not editable. |
+
+Selecting everything saves as all permissions, selecting nothing saves as no permissions, and any other selection saves the checked list; an unchecked permission is not kept.
+
+| Item | Behavior and consequence |
+| --- | --- |
+| Duplicate pre-check | When type + identity + resource type + resource ID matches a record on the current page, it warns that creation will be rejected by the engine; only records already loaded on the current page are checked, and submission is not blocked. |
+| `Cancel` / close | Discards the creation. |
+| `Create` | Not available while the identity ID or resource ID is empty or while submitting. On success the drawer closes and shows `Authorization created` (with the record reference), and the list refreshes; when the new record's type differs from the toolbar filter, the list switches to that type. |
+| Failure | The drawer stays open and shows the reason (such as a duplicate record or a permission that does not match the resource type), which can be corrected and retried. |
+
+## 6. Edit authorization drawer
+
+The entry is any row in the list, which opens `Edit authorization`; below the title the identity is shown (`Everyone`, `User · {ID}`, `Group · {ID}`, or `Identity missing`). Identity, resource ID, and permissions can be changed.
+
+### 6.1 Read-only fields
+
+| Field | Meaning |
+| --- | --- |
+| `Resource type` | Selected at creation and cannot be changed; changing it requires deleting the record and creating it again. |
+| `Type` | `Global`, `Grant`, or `Revoke`; cannot be changed after creation; changing it requires deleting the record and creating a new one. |
+
+### 6.2 Editable fields
+
+| Field | Meaning and consequence |
+| --- | --- |
+| `Identity` | Prefilled with the current identity; non-global records can switch between `User` and `Group` or change the ID. Changing the identity changes the subject, so the original user or group immediately loses this record. Global records are locked to Everyone (`*`). |
+| `Resource ID` | Prefilled with the current value and can be changed to an object ID or `*`; System is fixed to `*` and not editable. |
+| `Permissions` | Prefilled with the current permissions; `Select all`, `Unselect all`, or individual checkboxes can be used; unchecking a permission and saving removes it. |
+
+The permission area may show the following markers:
+
+| Marker | Appears when | Meaning and consequence |
+| --- | --- | --- |
+| `All permissions` | The record stores all permissions | Every maintainable permission of the type is included and shown as checked; saving writes it back as it was. |
+| `No permissions` | The record stores no permissions | The record exists but grants nothing; nothing is checked; saving writes back no permissions. |
+| `Permissions not in this dictionary` | The record carries identifiers outside the catalog for the current type | They do exist on the record, cannot be changed in the interface, and are kept unchanged on save; they are listed read-only below. |
+
+| Action | Result |
+| --- | --- |
+| `Cancel` | Closes the drawer without saving. |
+| `Save` | Not available while the identity ID or resource ID is empty or while submitting. Saving submits the complete permission list: unchecking removes a permission; all checked saves as all permissions; none checked saves as no permissions; unlisted permissions are kept unchanged. On success the drawer closes and shows `Authorization updated`, and the list refreshes; on failure it stays open and shows the reason. |
+
+## 7. Delete authorization record
+
+The entry is the delete action at the end of a row, which opens the [danger confirmation](/en/reference/admin/organization/#42-danger-confirmation-for-deletion) dialog; there is no delete entry inside the edit drawer. The dialog reference consists of the identity, resource type, and resource ID (shown as `All instances` when the resource ID is `*`).
+
+| Item | Content |
+| --- | --- |
+| Title | `Delete authorization` |
+| Consequence | Permanently deleted, cannot be restored, and no longer takes part in permission checks; the same authorization can only be recreated, which produces a new record. |
+| Confirmation | Type the resource ID exactly; when the resource ID is `*`, type the identity (`Everyone` or the user or group ID) instead; a mismatch prevents confirmation. |
+| Result | On success it shows `Authorization deleted` with the record reference and removes the row; on failure the dialog stays open and shows the reason, which can be corrected and retried, or canceled. |
+
+## 8. Related operations
+
+* [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/)
+* [How to edit or delete an existing authorization record](/en/howto/admin/authorization-maintain/)
+* [How to create a group and add members](/en/howto/admin/group-create/)

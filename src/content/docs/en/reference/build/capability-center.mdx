@@ -1,0 +1,66 @@
+---
+title: Capability Center list reference
+description: "Category tabs, search and sorting, columns, the action menu, the create dialog, and empty or failed list states."
+sidebar:
+  order: 1
+---
+
+The Capability Center list shows the components of the current category and is where components are created, published, unpublished, and removed; detailed configuration happens on the detail page. For what the Capability Center is for, see [About the Capability Center](/en/bestpractices/aboutcapabilitycenter/).
+
+## 1. Category tabs
+
+The tabs are `Connector`, `External Worker`, `Model`, `Document AI`, `Skill`, and `Agent` in that order; the number after each name is the number of components in that category.
+
+If a tab shows `Locked / not activated`, your organization has not enabled this kind of component yet. The tab still opens, but it only asks you to contact an administrator, and components of this kind cannot be viewed, created, or modified.
+
+## 2. Finding, view, and sorting
+
+* The search box matches name, description, and tags within the current category, including Chinese, English, and Japanese content; switching categories clears the keyword.
+* `List` and `Cards` change only how components are displayed, not the data or sorting; the choice is remembered in this device's browser.
+* In list view, selecting the `Component`, `Status`, or `Last updated` column header sorts the list, and selecting it again reverses the direction. Until you pick a sort order, components appear in the order the list comes in, and components that do not yet have a last-updated time or status always stay at the end.
+
+## 3. List and cards
+
+| Column / element | Meaning |
+| --- | --- |
+| `Component` | A `Built-in` marker identifies a system-provided component; selecting the row opens the detail page, and going back returns to the same category tab. |
+| `Description` | Shown in the current interface language; when that language is missing, the default text is shown. |
+| `Tags` | Used for search and grouping; at most three are shown directly and the rest collapse into `+N`. |
+| `Status` | `Draft`: newly created or unpublished; `Published`: published and available for business apps to reference. |
+| `Version` | The version label entered freely by the author. |
+| `Last updated` | Time of the last update. |
+| `Actions` | Row action menu, described in the next section; shared by the list and cards. |
+
+Cards show the icon, name, `Built-in` marker, description, tags, status, and last updated date, without the version; selecting a card opens the detail page, and the menu is the same as in the list.
+
+## 4. Action menu
+
+| Menu item | Effect and consequences |
+| --- | --- |
+| `Edit name & description` | Opens the `Name, description and tags languages` dialog; saving writes immediately and refreshes the list. See [How to maintain component languages](/en/howto/build/component-i18n/). |
+| `Publish` / `Unpublish` | Switches between `Draft` and `Published`. The confirmation dialogs state that a published component can be referenced by business apps and that unpublishing may break business apps already referencing it. Unpublishing keeps the configuration. |
+| `Remove` | Deletes the component and its configuration; the confirmation dialog states that it cannot be undone; on success the component disappears from the list. |
+
+Publishing only changes whether a component is available; it does not check that the configuration is complete for you. The Document AI detail page lists what is still missing, and an External Worker without a topic cannot be saved. If publishing, unpublishing, or removing does not go through, the confirmation dialog stays on screen with the reason, and you can select `Confirm` again once you have dealt with it.
+
+## 5. Creating a component
+
+`Create` in the toolbar and in the empty list both open the create dialog, and a name is required. The new component then appears in the current category as `Draft`. Open it, finish the configuration and save on the detail page, then come back here to publish it.
+
+## 6. Empty list and load failure
+
+| Situation | What you see | What you can do |
+| --- | --- | --- |
+| The current category has no components yet | `No components yet`, with a `Create` entry | Select `Create` to add the first component. |
+| The search has no matches | `No matching components found` | Try another keyword or switch to another category. |
+| The list could not be loaded | `Failed to load components` and the reason | Select `Retry` to load it again. |
+
+## 7. Category detail pages
+
+Component configuration and import/export are described in the interface reference for each category: [Connector interface reference](/en/reference/build/connector/), [External worker template interface reference](/en/reference/build/worker/), [Model access interface reference](/en/reference/build/model/), [Document AI configuration reference](/en/reference/build/idp/), [Skill configuration interface reference](/en/reference/build/skill/), [Agent configuration interface reference](/en/reference/build/agent/).
+
+## Related tasks
+
+* [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)
+* [How to maintain component languages](/en/howto/build/component-i18n/)
+* [How to import or export component configuration](/en/howto/build/component-transfer/)

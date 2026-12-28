@@ -1,0 +1,34 @@
+---
+title: How to build a service blueprint with activity blocks and dependency links
+description: Start from the blank skeleton, add stages and activity blocks across lanes, and link them with five relation types.
+sidebar:
+  order: 91
+---
+
+After this guide, you have a readable service blueprint: clear stage columns, activities placed in the frontstage, backstage, and support layers, and dependency links between activities showing how they cooperate. For controls, see [Service Blueprint interface reference](/en/reference/lab/service-blueprint/); for activity fields, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/).
+
+## Prerequisites
+
+* You understand stages, lanes, and activity blocks; if you are new, read [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/) first.
+* It helps to decide on 3–7 stages and what each layer should hold before you start.
+
+## Steps
+
+1. In the **Service Blueprint** list in **ORI Experience Lab**, select `New service blueprint`, enter a name you will recognize, choose `Blank skeleton` under `Starting point`, and select `Create`. The canvas comes with 4 empty stages, six lanes, and three boundaries.
+2. Adjust stages: edit stage names in the column header, add columns with `Add phase`, reorder them with `Move left` and `Move right`, and select the stage color to change it. `Delete phase` removes the whole column immediately, with no confirmation.
+3. Add activities: in the target stage cell of the `Frontstage actions`, `Back stage`, or `Support processes` row, select the add button and type the activity text; add `Customer actions` the same way in the customer lane. Open `Properties` on the activity toolbar and choose `Activity type` in `Block details` (`Human action`, `System action`, `AI action`, `External service`, `Customer interaction`); activities in the employee layers can set one of five emotion levels with `Emotion`.
+4. Adjust the layout: drag an activity to another stage or lane, nudge it within the cell, or drag a handle to resize it; for a similar activity, use `Duplicate` and then edit the text.
+5. Create a dependency: drag an edge handle of an activity onto another activity to create a `Sequence` link by default; only one link is kept per pair of activities. Hover over a link and select the switch button to cycle through Sequence → Triggered by result → Depends on output → Handoff across lanes → Information exchange, or select the delete button to remove the link.
+6. Repeat to add the remaining activities and links. Switch to `End-to-end process` to check the same activities from another angle, then switch back to `Customer journey` to keep editing; for a whole-diagram summary, open `Overview` and select `Back to canvas`. Confirm the save status shows `Saved`.
+
+## Expected result
+
+* Stages appear in the intended order, activities sit in the right stage and lane, and activity types and emotions show as needed.
+* Dependency links appear between activities and can be switched among the five relations or deleted individually.
+* Both views show the same activities; after reopening the blueprint, stages, activities, positions, and relation types are kept.
+
+## Related reading
+
+* [Service Blueprint interface reference](/en/reference/lab/service-blueprint/): activity blocks, links, lanes, rows, and focus.
+* [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/): activity properties, tags, metrics, problems, and opportunities.
+* [How to bind service activities to BPMN processes](/en/howto/build/blueprint-process/): bind process definitions to activities.

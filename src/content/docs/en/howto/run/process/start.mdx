@@ -1,0 +1,57 @@
+---
+title: How to start a process
+description: Choose a start position, fill in the business key and variables, set start options, and create a new process instance.
+sidebar:
+  order: 6
+---
+
+From the process definition detail page, enter the start page, choose the start position, and fill in the business key and variables; submitting creates a new process instance. For the options on the start page and the dialog fields see [Process definitions interface reference](/en/reference/run/process/); for background on the Run module see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin`, and you can open the Run module.
+* You have opened the detail page of the target process definition, as described in [How to find a process definition and open its details](/en/howto/run/process/).
+* The currently selected version is not suspended; if it shows `Suspended`, first activate it as described in [How to suspend or activate a process definition](/en/howto/run/process/suspend/).
+
+## Steps
+
+### 1. Choose the start position
+
+1. On the process definition detail page, confirm the current version and click `Start Process` on the toolbar to enter the start page. You can also switch versions in the upper-left corner of the start page; suspended versions are marked `Suspended`.
+2. In the `Where` step, choose how to start:
+   * In most cases choose `Default start event`, which creates a complete instance from the default start event of the process.
+   * To start from a step in the middle of the process, choose `Pick a start position`, click the target node on the process diagram, and choose `Start before this activity` or `Start after this activity` in the menu that appears; for a multi-instance node you can also choose before or after for `On the whole multi-instance`.
+3. Adjust the start instructions in the instruction row: click the instruction type button to change it to `Start on a sequence flow` and fill in `Sequence flow id`; click `Choose an activity` / `Change activity` to type `Activity id` or choose `Pick on the diagram`. Use `Move up` and `Move down` to order the instructions, and `Remove this step` to remove one.
+4. Click `Next`.
+
+### 2. Fill in start parameters
+
+5. Fill in `Business key (optional)` as needed. The engine only stores this value; it does not parse it and does not guarantee that it is unique.
+6. To pass process variables, fill in a blank row of the `Variables (optional)` table with a `Name`, choose `Type`, and fill in the value (`Boolean` uses `Yes` / `No`, `Null` needs no value, and `File` uses `Choose file`); `Remove this variable` at the end of a row removes that row.
+7. If the start node is bound to a form, you can click `Fill with form`, fill it in, and click `Fill variables`; the form values are merged into the variable table. You can also start by filling in the variable table directly without using the form.
+8. Click `Next`.
+
+### 3. Choose start options and confirm
+
+9. Under `Start options`, select `Return the variables in the response` as needed. `Skip custom listeners` and `Skip input/output mappings` can be selected only when you use `Pick a start position`.
+10. Click `Start process instance`, and in the `Confirm starting the process instance` dialog check where it starts, the business key, and the instructions; expand `Show the request to be submitted` if you need to. When you use a specified start position, the dialog reminds you that nodes before the selected position will not execute.
+11. Click `Start`.
+
+## Expected result
+
+* The bottom shows `Process instance started`, the new instance ID, and the business key (if any); if you selected returning variables, it also shows the returned variables.
+* Click `Open the process instance` to open the new instance details, or `Back to definition` to return to the detail page; click `Start another` to keep the instructions and options from the previous step, change the business key, and start another instance.
+* If the version is suspended, the start page tells you to activate the definition first and blocks starting.
+* When the engine returns a failure, the dialog stays open and shows `Start failed` and the reason; you can fix it and click `Try again`.
+
+:::caution[Pick a start position skips preceding nodes]
+When you use `Pick a start position`, the instance does not start from the start event, and all nodes before the selected position will not execute. Use `Default start event` when you need to run the whole process.
+:::
+
+## Related reading
+
+* [How to find a process definition and open its details](/en/howto/run/process/): the page that hosts the start entry point.
+* [How to suspend or activate a process definition](/en/howto/run/process/suspend/): activate the definition before starting if it is suspended.
+* [How to restart finished process instances](/en/howto/run/process/restart/): run a finished instance again from the definition.
+* [Process definitions interface reference](/en/reference/run/process/): complete description of the detail page and the start page.
+* [About the Run module](/en/bestpractices/aboutrun/): background and boundaries of the Run module.

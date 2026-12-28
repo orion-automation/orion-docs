@@ -1,0 +1,48 @@
+---
+title: About connectors
+description: What a connector is, how it relates to processes and external workers, and its design trade-offs.
+sidebar:
+  order: 21
+---
+
+A connector is a reusable component in the Capability Center. It stores the **complete definition of one REST call**: request method, URL, parameters, request headers, request body, and which process variables the response writes back to. When a process reaches a service task that references it, the request is sent with the process variables at that moment, and the result is passed to later nodes.
+
+## 1. The problem it solves
+
+Processes often call external APIs. When every node writes its own URL, authentication, and field mappings, the same API is duplicated across processes, hard to keep in sync, and no one can tell who references it. Connectors move these definitions to the Capability Center for unified maintenance and publishing; process designers only select one and supply variables for each instance.
+
+## 2. What it is and is not
+
+* **A reusable call definition**: it uses configuration to describe an external API's request content and response write-back; service tasks in both processes and skill orchestration can reference it.
+* **Not a client for sending requests by hand**: **Test** sends one real request with the current draft, and test values are not saved into the component.
+* **It does not manage credentials or process decisions**: authentication information goes in request header templates; when to call, whether to retry, and which branch to take on failure are decided by the process.
+* **Different from External Worker**: an External Worker hands tasks to an external program, while a connector targets a specific HTTP API; the two live side by side in the business app's **Connectors** folder.
+
+## 3. What a connector contains
+
+| Part | Meaning and consequences |
+| --- | --- |
+| Method and endpoint URL | Decides which request is sent to which address; `${variableName}` reads a process variable at runtime, and a relative path also needs the process variable `baseUrl` for the host. |
+| Parameters and headers | Declares query and path parameters and request headers that take a constant, process variable, or expression; a JSON request body needs `Content-Type: application/json`. |
+| Request body | Write a complete **Request body template** or assemble the body by field; field values are always written as strings. When you need precise types, use the template and keep **Request body fields** empty (when both are filled in, only the field table is used). |
+| Response write-back | The actual status code, full response body, and individual fields can be written to different process variables respectively. |
+| Test, import, and export | **Test** sends one real call with the current draft; you can generate a configuration from OpenAPI, cURL, a JSON sample, or an existing connector, and export an `.orion-connector` snapshot. |
+
+## 4. Relationship to other modules
+
+Connectors serve process orchestration: once referenced, a connector becomes the implementation of a service task. A business app can import a Capability Center record as an in-app Connector resource (HTTP API), and the two are independent configurations; **Quick set** can select either this app's resources or a Capability Center record. Connectors do not depend on models and differ from agent tool calls.
+
+## 5. Design trade-offs and limits
+
+* **Shared asset vs. per-process configuration**: one definition maintained in one place, but a change has a wider impact; saving and publishing are separate, and unpublishing warns that apps referencing the connector may break.
+* **Declarative configuration vs. arbitrary code**: variables and expressions cover common integrations, but request body fields are only written as strings; connectors provide no custom scripts or retry logic.
+* **Boundaries and impact of testing**: testing sends a real request to the address you enter. It is convenient for checking, but it does reach the other system, and write operations may change that system's data; if the browser blocks the response from the other side, the page cannot get the content. That does not necessarily mean the configuration is wrong; you can use **Copy as cURL** in a terminal to check.
+* **Full replacement vs. incremental fill**: export files and Capability Center records replace everything; OpenAPI, cURL, and JSON samples replace only the parts they recognize; both change only the draft and take effect after saving.
+
+## Start here
+
+* [Connector interface reference](/en/reference/build/connector/)
+* [How to integrate a REST endpoint](/en/howto/build/connector-request/)
+* [How to write response fields back to process variables](/en/howto/build/connector-response/)
+* [How to test a connector request](/en/howto/build/connector-test/)
+* [How to reference a connector in a process](/en/howto/build/connector-use/)

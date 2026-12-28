@@ -1,0 +1,37 @@
+---
+title: How to configure service blueprint outcome metrics and data sources
+description: Add outcome metrics to blueprint stages and connect manual, API, BI board, or process mining data sources.
+sidebar:
+  order: 92
+---
+
+After this guide, each stage you need to measure has a metric card in the bottom `Outcomes & metrics` row showing the current value, target, and progress, with a data source chosen by credibility from manual entry, API, BI board, or process mining. For field definitions, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/).
+
+## Prerequisites
+
+* A service blueprint exists with at least one stage.
+* Before connecting an **API**, the endpoint is reachable, and the target site allows the ORION page to read data (cross-origin); authentication tokens are provided by the deployment (the token options in `Authentication` are labeled `Bearer token (injected by the gateway)` and `API key (injected by the gateway)`), so you do not fill them in on the canvas.
+* Before connecting a **BI board**, you have the link; before connecting **Process mining**, your deployment has connected a process-mining service. `Test fetch` sends a real request, so confirm you have permission.
+
+## Steps
+
+1. Open this blueprint, then in the target stage cell of the bottom `Outcomes & metrics` row, select the add button to create a metric card.
+2. Fill in the name, current value, unit, and target; use the direction button or `Direction` to choose `Higher is better (target above current)` or `Lower is better (target below current)`; a progress bar appears when the values read as numbers.
+3. Open the card's `Detailed design` and choose the source type under `Data source`.
+4. Choose `API`: fill in `Endpoint` (starting with `http://` or `https://`), and choose `Authentication` (`No auth`, `Bearer token (injected by the gateway)`, `API key (injected by the gateway)`) and `Refresh` (`Manual only`, `Every 15 min`, `Hourly`, `Daily`). When the number is nested in JSON, expand `Field mapping` and fill in `Value path` and other paths; leave `Value path` empty when the response body itself is the number.
+5. Select `Test fetch`: on success, it shows `Last synced: {time}` and `HTTP {status}, value updated`, and the card's current value updates with it; when no value can be fetched, the previous value is kept and a hint appears next to `Last synced: {time}` — check `Endpoint`, cross-origin settings, or `Field mapping` as the hint suggests, then select `Test fetch` again. Return to the canvas and confirm the update.
+6. Choose `BI board`: fill in `BI Link` and select `Open the board` to verify the link; numbers are not written back automatically and still need to be entered manually.
+7. Choose `Process mining`: fill in `Process` (the process key) and `Reading` (`Cases`, `Automation`, `Completion`, `Avg. duration`, `Blockers`); unit and direction are set automatically. When `This deployment has no process-mining service yet; once wired up, readings can be imported here.` appears, it means your deployment has not connected a process-mining service yet; you can save the configuration first and test it once the service is connected.
+8. Close the drawer and confirm the save status shows `Saved`.
+
+## Expected result
+
+* A metric card appears in the target stage, showing the name, current value, unit, direction, target, and progress bar.
+* With an API or process mining source connected, readings update the current value and are refetched automatically at `Refresh`; a successful fetch shows the `Last synced: {time}` time and the `Response`.
+* A BI board saves the link and `Open the board` opens it; after reopening the blueprint, metrics, directions, and source settings are kept.
+
+## Related reading
+
+* [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/): metric fields, sources, and mapping.
+* [Service Blueprint interface reference](/en/reference/lab/service-blueprint/): the Outcomes & metrics row and Report mode.
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/): the trade-off between process information and outcome readings.

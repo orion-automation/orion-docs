@@ -1,0 +1,53 @@
+---
+title: How to link a local source materials folder
+description: Link a folder as Source Materials, preview files, write into the folder, and recover unreadable versions.
+sidebar:
+  order: 10
+---
+
+When you finish, a folder on your computer appears as `Source Materials` in the left tree of the business app; the AI can read its supported files, and you can preview materials and add files to the folder from inside the app. For the full list of menu items and supported types, see [Key findings and source materials reference](/en/reference/workspace/discovery-materials/); for where Source Materials sits in the Discover stage, see [Business app reference](/en/reference/workspace/business-app/).
+
+## Prerequisites
+
+* A read-write folder on this computer holding the material files you want the AI to analyze (for supported types, see [Supported file types](/en/reference/workspace/discovery-materials/#22-supported-file-types)).
+
+## Link a local folder
+
+1. Open the business app and find `Source Materials` in the `Discover` section of the left tree.
+2. Hover the row, select `More actions` at the end of the row, and choose `Choose local folder`; when no folder is linked, you can also select the empty-state text in the folder directly.
+3. Pick the target folder in the browser's folder picker, and allow access when the browser asks.
+4. After linking succeeds, the folder expands automatically, subfolders appear first, and supported files are listed in the tree.
+
+When the folder has no supported files, the app shows `No supported material files in this folder`; old formats `.doc`, `.xls`, `.ppt`, and `.vsd` and hidden or temporary files starting with `.` or `~` do not appear, so save them in a new format or move them out of the folder first. If the browser denies access, it shows `No permission to read that folder. Please choose it again and grant access.`; pick the folder again and allow access.
+
+## Use and write materials
+
+* Select any material file to preview it read-only on the right; the preview offers no editing or write-back.
+* To put new files into the material folder, select `Upload` in the `More actions` menu of the `Source Materials` row or of a subfolder row; to create a folder, select `New Folder`. Both really write to the folder on your computer, not just register it in the app.
+* The add-materials button at the bottom left of the AI input box on the app home page also adds files to the Source Materials folder; when no folder is linked it opens the folder picker first.
+* When writing fails, the app shows `Could not write to that folder. Check the folder permissions or link it again and retry.` and no file is written; check that the folder is writable or link it again and try once more.
+
+## Change, unlink, and re-enter
+
+* To switch to another folder, select `Link other folder` in the `More actions` menu of `Source Materials`.
+* To stop linking, select `Unlink folder`: the materials and folder tree disappear from the app immediately **with no second confirmation**, but files on your computer are not deleted.
+* The next time you enter this app in the same browser, the link is restored automatically if the browser still keeps access; if the page shows no linked folder, select `Choose local folder` again and allow access.
+
+On tablets or phones that do not support folder linking, the entries are `Open a folder temporarily` and `Choose another folder`: you can only preview read-only, you pick the folder again after a refresh, and `Upload` and `New Folder` are unavailable with the message `On this device materials are read-only: you cannot create files or write back to the folder.`. When the browser supports neither option, it shows `This browser cannot read a local folder. Please try another browser.`.
+
+## Recover a process or decision that cannot be read
+
+Applies only to BPMN processes and DMN decisions. When opening a version shows `The content of this version cannot be read (the diagram and its settings are both empty)`, the list below offers up to 3 recoverable older versions: `Cloud version {name} ({time})` is a non-empty older cloud version of the resource with its full settings at the time; `Snapshot on this computer ({time}, {kind})` is a local history record on this device, where `{kind}` is `saved` or `auto-saved`, and it contains only the body.
+
+Select one to recover and select `Restore`; on success it shows `Restored, reloading`. Restoring writes the content as a new current version; the broken older version stays in the history and is not deleted. When the panel shows `No older version has the diagram either — it has to be imported or redrawn`, no older version is available, and only importing the file again or redrawing will work. Forms, connectors, business objects, and other resources have no older-version recovery panel; they show only the error and `Retry`.
+
+## Expected result
+
+* After linking succeeds, the `Source Materials` folder expands and lists your subfolders and supported material files; selecting a file previews it read-only.
+* Content written with `Upload` and `New Folder` appears directly in the matching folder on your computer.
+* After unlinking, the app no longer shows the materials, and the files on your computer are intact.
+
+## Related reading
+
+* [Key findings and source materials reference](/en/reference/workspace/discovery-materials/): folder menus, supported types, read-only snapshots, and preview messages.
+* [How to manage business apps and resources](/en/howto/build/app/): navigating and creating resources in an app.

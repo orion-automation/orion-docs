@@ -1,0 +1,174 @@
+---
+title: Inbox reference
+description: Inbox layout, task categories, time filters and sorting, search, calendar view, and acting-for-someone mode.
+sidebar:
+  order: 2
+---
+
+Inbox brings together tasks assigned to you, waiting to be claimed, overdue, delegated back and forth, and finished. This page describes each area, control, option, and message; for the form, actions, and history of a selected task, see [Task details and handling reference](/en/reference/work/task-detail/), and for an overview of the module, see [About the Work module](/en/bestpractices/aboutwork/).
+
+## 1. Page layout
+
+| Area | Content |
+| --- | --- |
+| Left task list | Two tool rows sit at the top: the first has the task category tabs, `Act for someone`, and `Sync`; the second has the time filter, sort, the `List` / `Calendar` view switch, and search. Below is a vertically scrollable task list. |
+| Right task details | Details of the task selected in the left column, with a header, the `Form` / `History` / `Discussion` tabs, and action buttons; see [Task details and handling reference](/en/reference/work/task-detail/). |
+| Column width | The divider between the two columns can be dragged left or right to resize the list; double-click it to restore the default width. |
+| When no task is selected | The right column shows `Pick a task on the left` in the center, with a small line explaining that the task form, history, and handling actions appear here after a task is selected. |
+
+* The top of the left column has no large `Inbox` title; the current page is shown by the left navigation and breadcrumb.
+* When the list is not empty, the first task is selected automatically and the right column always has content; after switching category or clicking `Sync`, if the previously selected task is not in the new list, the right column shows the first task of the new list.
+* On wide screens the two columns sit side by side; on narrow screens only one column shows at a time, selecting a task replaces the list with its details, a `List` button appears at the top, and pressing `Esc` does the same as clicking `List` to return to the list.
+* When the list column is narrow, tabs that do not fit move into `More views`; the four open-task time options collapse into a dropdown that still shows the current option name.
+
+## 2. Task category tabs
+
+The first row at the top has six task category tabs in a fixed order; the number on each tab is the count of tasks in that category and does not change with the time filter, sort, or search below.
+
+| Tab | Meaning | Notes |
+| --- | --- | --- |
+| `My tasks` | Tasks already assigned to you and not yet finished. | Default category. |
+| `Group tasks` | Unfinished tasks no one has claimed yet that you can claim. | After claiming, a task moves from `Group tasks` to `My tasks`. |
+| `Overdue` | Tasks under your name whose due time has passed. | Part of `My tasks`; these tasks are counted again in `My tasks`. |
+| `Delegated in` | Tasks others delegated to you and you have not finished handling. | These tasks also appear in `My tasks`. |
+| `Delegated out` | Tasks you delegated to others where the other person has not finished handling them. | No longer shown here after the other person hands the task back or finishes it. |
+| `Completed` | Tasks you finished or that were canceled. | Filtered and sorted by finish time. |
+
+### More views
+
+* When the tab row cannot fit all six categories, the tabs that do not fit move into the `More views` button at the end of the row; the number on the button is the total count of tasks in the collapsed categories. The currently selected category always stays visible in the tab row.
+* Selecting `More views` lists the collapsed categories with their names and counts; choosing one switches to that category and closes the list. When the window or left column becomes wider, collapsed categories return to the tab row automatically.
+
+### Sync
+
+* Sits at the far right of the tab row. Selecting it reloads the task list of the current category and the counts for every category: the list returns to the top and shows the loading state again; in calendar view it reloads the tasks and counts for the current month.
+* The button is disabled and shows a spinning indicator while loading.
+
+### Act for someone and authorization mode
+
+* The entry appears only when your account has an active "authorized to me" delegation; without an active delegation, the tab row does not show `Act for someone`. The number on the button is the count of active delegations. For adding and viewing delegations, see [Delegations reference](/en/reference/work/delegation/).
+* Selecting `Act for someone` lists each delegation with the delegator and scope: full access shows `Full access`; permission-group access shows the authorized group names, up to two, and if there are more it shows `+N`. Choosing a delegation enters acting-for-someone mode.
+
+The page changes as follows in acting-for-someone mode:
+
+| Item | Full access | Permission-group access |
+| --- | --- | --- |
+| Available category tabs | Keeps only `Assigned to {name}` and `Unclaimed for {name}`, defaulting to the first, to view tasks assigned to the delegator and tasks waiting to be claimed. | Keeps only `Unclaimed`, listing tasks you can claim in the groups authorized to you. |
+| Authorization banner | A banner below the tabs showing `Acting for {name}` and the note `Claims and submissions are recorded under their name. Leave when done.`, with the `Leave` button on the right. | Same as left. |
+| Detail header | The task details in the right column also show the `Acting for {name}` mark. | Same as left. |
+| List mark | For tasks that belong to the delegator and are not delegated by you, the row end shows `for {name}`. | Same as left. |
+
+* The banner notes that claims and submissions are recorded under the delegator's name.
+* `Leave` ends acting for someone, returns to normal mode on `My tasks`, and reloads the list and category counts.
+
+## 3. Time filters and sorting
+
+### Time filter
+
+Open categories (`My tasks`, `Group tasks`, `Overdue`, `Delegated in`, `Delegated out`) filter by due time:
+
+| Option | Meaning |
+| --- | --- |
+| `All` | No time limit. |
+| `Overdue` | The due time has passed. |
+| `Today` | The due time falls within today, from midnight today to just before midnight tomorrow. |
+| `7 days` | Falls due within the next 7 days from now, excluding tasks already overdue. |
+
+`Completed` filters by finish time:
+
+| Option | Meaning |
+| --- | --- |
+| `All` | No time limit. |
+| `Finished today` | Finish time is today. |
+| `Last 7 days` | Finish time is today or within the previous 6 days, 7 days including today. |
+
+* The time filter belongs to the current category; switching category or changing month in the calendar clears the selected date range.
+* When the left column is narrow, the four open-task time options collapse into a dropdown showing the current option name.
+
+### Sorting
+
+Sorting is a single-choice dropdown showing the current sort name; there is no separate ascending or descending switch.
+
+| Category | Options (first is the default) |
+| --- | --- |
+| Open categories | `Due soonest`, `Newest first`, `Priority`, `Task name` |
+| `Completed` | `Most recent`, `Earliest`, `Longest first`, `Last started` |
+
+Switching to calendar view replaces the row with the time filter and sort by month navigation; the sort is not shown.
+
+## 4. Search
+
+* The entry is the search button on the list tool row. Selecting it expands the row into a search field, and the time filter and sort step aside temporarily.
+* When the search field has a keyword, pressing `Esc` or selecting the collapse button closes the field and keeps the keyword, so the filter still applies; `Clear search` clears the keyword and stops filtering by it.
+* When there is a keyword, a mark appears on the search button to show that the current list is filtered by that keyword.
+
+| Category | What can be searched |
+| --- | --- |
+| Open categories | Task name, task description, the name of the process the task belongs to, and the subject (also called "business key" in the search field). |
+| `Completed` | Task name, task description, and subject; process names are not included. |
+
+* Search applies on top of the current category, time filter, and sort.
+* In calendar view, search filters both the month calendar and the day-by-day task list below.
+
+## 5. Task list
+
+### List rows
+
+| Part | Open tasks | `Completed` |
+| --- | --- | --- |
+| First row, left | Task name. | Task name. |
+| First row, right | Due time. When there is no due date, shows `—`; within 30 days of now, shows the remaining or elapsed time, such as `Due in 3 hours`, `Overdue by 2 days`, `Due now`; beyond 30 days, shows the specific date and time. Overdue tasks and tasks due today are highlighted. | Finish time, such as `just now`, `20 minutes ago`, `3 hours ago`, `2 days ago`; beyond 30 days, shows the specific date. |
+| Second row | `Process name · business key`; shows `—` when both are empty. | Same as left. |
+| Row start | A vertical bar on the left shows priority; higher priority is more prominent. | No priority mark. |
+| Row end | In acting-for-someone mode, tasks that belong to the delegator and are not delegated by you show `for {name}`. | Not shown. |
+
+* The selected row is marked with a background color and a bold task name.
+* The `Unclaimed` mark appears only next to the title in the right-column task details; list rows do not show it.
+
+### Load more
+
+* When the list scrolls down near the bottom, later tasks load automatically and are appended; there is no paging, and rows that already appeared do not disappear.
+* A status row at the bottom of the list explains the current state: while more remain it shows `Keep scrolling — {count} more`; while loading it shows `Loading more…`; when a section fails to load it shows `This chunk did not load.` and `Retry`; when everything is loaded it shows `No more tasks`.
+
+### Empty state and load failure
+
+Each category has its own message when there are no tasks; for example, `My tasks` shows `Nothing assigned to you.`, `Group tasks` shows `No unclaimed tasks in your groups.`, and `Completed` shows `You finished nothing in this period.`; when loading fails, it shows `Failed to load tasks. Please retry.` and `Retry`.
+
+## 6. Calendar view
+
+### Month navigation and cells
+
+* The `List` and `Calendar` controls at the far right of the list tool row switch views; the selected view has a background color. In calendar view, month navigation replaces that row: `Previous month`, `Next month`, and `Today`; `Today` returns to the current month.
+* The month calendar always shows 6 weeks, arranged Monday through Sunday.
+* Open categories place tasks on the cell of their due date; `Completed` places them by finish date. The page has no switch to view by creation date.
+* Each date cell shows the day number and dots; dots represent the number of tasks that day, up to 3; hovering over a cell shows the count for that day. Overdue dates and today are highlighted.
+
+### Selecting dates
+
+* Selecting a day the first time changes the list below to that day's tasks, and the selection bar says `Click another day for a range`.
+* Selecting another day selects the continuous range from the first day to the second, including both ends.
+* Selecting `Show whole month` on the selection bar, or selecting the same day again, clears the date selection and returns to the whole month.
+* After a range is selected, selecting any day starts a new selection from that day.
+* The selection bar shows the selected date or range (such as `November 25`, `November 25 to November 27`) and the day count `{count} days`.
+
+### Agenda below and notes
+
+* Below the month calendar, tasks are listed grouped by day: each day heading shows the date and `{count} tasks`, and each task shows its task name, `Process name · business key`, and due time or finish time; selecting a task opens its details in the right column.
+* With no date selected, the list below covers the whole month; with a date or range selected, it lists only tasks within the selected dates, while the dots on the calendar still reflect the whole month.
+* When the month has no tasks, it shows `Nothing due this month`; when the selected dates have no tasks, it shows `Nothing in these days`.
+* For open categories with no date selected, the bottom of the calendar notes `{count} more have no due date and are not on the calendar`; when there are too many tasks to show all, it notes `Showing the first {count}`.
+* When loading tasks for the month fails, it shows `Failed to load tasks. Please retry.` and `Retry`.
+
+## 7. Right column
+
+* On wide screens the right column always shows the task selected in the left column; when the list is empty or no task is selected, it shows `Pick a task on the left`.
+* While the list is loading and no task is selected yet, the right column shows placeholder content.
+* The header, the `Form` / `History` / `Discussion` tabs, `Claim` / `Submit` / `Complete` and `More actions`, and the `Ask Stella` panel are described in [Task details and handling reference](/en/reference/work/task-detail/).
+
+## Related reading
+
+* [Task details and handling reference](/en/reference/work/task-detail/): fields, tabs, and actions in the right column after selecting a task.
+* [How to handle, hand over, and follow a task](/en/howto/work/inbox-detail/): finish a task or pass it to the right person.
+* [How to authorize a colleague to handle tasks for you](/en/howto/work/delegation/): add, edit, and delete delegations.
+* [Delegations reference](/en/reference/work/delegation/): full description of the delegation list, form, and states.
+* [How to plan your day in Work Hub](/en/howto/work/workzone/): see your tasks in `Work Hub` and go to `Inbox`.

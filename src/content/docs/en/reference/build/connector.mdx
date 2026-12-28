@@ -1,0 +1,106 @@
+---
+title: Connector interface reference
+description: What each control, field, tab, test and import dialog, and process panel entry does on a connector.
+sidebar:
+  order: 11
+---
+
+The connector detail page maintains the complete definition of one REST call. For what a connector is and where it fits, see [About connectors](/en/bestpractices/aboutconnector/).
+
+## 1. Page structure
+
+The header holds the name, `Languages`, `Test`, `Import`, `Export`, and `Save`; the request row holds `Method`, `Endpoint URL`, and the preview; the tabs are `Basic info`, `Params` (with query, path, and headers), `Body`, and `Response`.
+
+## 2. Header actions
+
+| Control | Meaning and rules |
+| --- | --- |
+| `Languages` | Maintains the name, description, and tags in three languages (with **AI translate**); an empty field falls back to the default. Rename the connector with `Edit name & description` in the Capability Center list. See [How to maintain component languages](/en/howto/build/component-i18n/). |
+| `Test` | Sends a real request using the current draft; see [9. Test dialog](#9-test-dialog). |
+| `Import` / `Export` | Import changes the draft only (see [10. Import and export](#10-import-and-export)); export downloads an `.orion-connector` snapshot that includes unsaved changes and plain-text secrets in request headers. |
+| `Save` | Saves the current draft without changing the published state. On success it shows `Saved`; when path parameters do not match the endpoint URL, it cannot be saved and switches to the **Params** tab, pointing out the parameters to fix. |
+
+## 3. Method and endpoint URL
+
+* `Method`: `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`; testing `GET` sends no request body.
+* `Endpoint URL`: a full URL or a relative path. `${variableName}` generates a **Path parameters** row on the **Params** tab; a relative path needs a process variable `baseUrl` for the host. The address and query parameters are reflected in the request preview right away.
+
+## 4. Basic info tab
+
+**Description** states the purpose, data source, and limits; it appears in the list and is used as reference by the AI assistant. **Tags** and **Version tag** do not affect calls. **Icon** appears in the list and on process service tasks. An in-app connector has only **Description** and **Icon**, and opens on the **Params** tab.
+
+## 5. Params tab
+
+Three tables: **Query parameter template**, **Path parameters**, and **Request header template**. Only rows with a **Name** are saved. Each row has Name, Value, Required, and Description; the value source can be switched to `Constant`, `Variable` (enter the variable name without `${}`), or `Expression`. Required and Description are annotations only and do not block saving.
+
+* **Query parameter template**: appended to the URL; constants are URL-encoded automatically, while variables and expressions are inserted as-is.
+* **Path parameters**: generated automatically from `${name}` in the URL and read-only. When a row does not match the URL, the page shows `Path parameters are not anchored in the URL — cannot save` and names the parameters; add the parameter to the URL or remove it from the table.
+* **Request header template**: header names and constant values suggest common headers. A JSON request body needs `Content-Type: application/json`; otherwise the other system often returns 415.
+
+## 6. Body tab
+
+| Control | Meaning and rules |
+| --- | --- |
+| `Request body template` | Full JSON text; the default `{}` sends no request body; invalid JSON shows a warning; `${variable}` is replaced at runtime. |
+| `Request body fields` | Builds JSON from **Name**, **Value** (same sources as above), **Required**, and **Description**; values are always written as strings. **When any row has a name, the request is assembled from the field table only and the template is not used**; use the template when you need to keep numbers, booleans, and other types. **Generate from request body** rebuilds this table. |
+
+## 7. Response tab
+
+| Field / control | Meaning and rules |
+| --- | --- |
+| `Store status code in variable` / `Store response in variable` | Write the actual status code and the full response body to process variables respectively; leave empty to skip write-back. |
+| `Response sample` | Paste a real response JSON for reference; **Generate from response** rebuilds the field table below from it. |
+| `Response body fields` | Columns: **Response field** (such as `data.orderId`; enter `statusCode` for the HTTP status code), **Type** (`string` / `number` / `integer` / `boolean` / `object` / `array`, which decides the write-back type), **Process variable**, **Required**, **Description**. Rows with an empty response field or process variable are not written back; blank rows are not saved. |
+
+The three kinds of write-back do not affect each other; when several write-back rows point to the same process variable, the first row takes precedence.
+
+## 8. Saving, unsaved changes, and publishing
+
+* A dot appears next to the name when the draft changes; leaving or refreshing the page warns about unsaved changes.
+* When a newly created connector has no content filled in yet, the page shows `This connector has no configuration yet`; **Import** can generate a basic configuration.
+* Saving does not change the published state; publishing and unpublishing are done in the Capability Center list, and after a connector is unpublished, apps that reference it may break. An in-app connector takes effect as soon as it is saved.
+
+## 9. Test dialog
+
+**Test** in the header sends a real request using the current draft. Test values apply only to that send: they are not written to the configuration and do not change the saved or published state; when the endpoint URL is empty, the page switches to the **Params** tab.
+
+| Area | Meaning and rules |
+| --- | --- |
+| Input area | The **Params**, **Headers**, and **Body** tabs show the **In** location of each `${variable}` and a **Test value** field to fill in (fill `${baseUrl}` with the server base URL); a dot means the value is not filled. **Body** lets you edit the body for this send (with **Reset to generated** and **Format**). |
+| Send and response | With values missing, the dialog shows `Still missing: {names}` and **Send** is unavailable; after a result it becomes **Send again**. The response area shows **Body** and **Headers** (JSON can switch between **Raw** and **Format**), and offers **Copy as cURL**. |
+
+| Result message | Meaning and handling |
+| --- | --- |
+| `Call succeeded · {status} · {ms}ms` / `Server returned {status} {phrase} · {ms}ms` | The first is 2xx; the second is non-2xx (for example `401 Unauthorized`), so check the request and authentication. |
+| `Timed out (no response within {ms}ms)` / `Could not reach the host` / `No response came back` | For the first two, check the URL and network; `No response came back` means the other system may already have processed the request, so confirm before sending it again. |
+| `Response withheld by the browser (no CORS header)` | The other side answered, but the browser will not let the page read the response (a real 401 shows this way too); use **Copy as cURL** or the network panel to see the real status code. |
+
+## 10. Import and export
+
+Export downloads an `.orion-connector` snapshot of the current draft (including unsaved changes), containing the configuration, description, tags, version tag, icon, and plain-text secrets in request headers.
+
+| Import source | Method and result |
+| --- | --- |
+| `OpenAPI` | Paste OpenAPI 3.x / Swagger 2.0 JSON, select **Parse**, pick an operation, then select **Import**; replaces the method, URL, and fields it recognizes and leaves the rest as-is. Sample values are imported as constants; convert YAML to JSON first. |
+| `cURL` | Paste a `curl` command, select **Parse**, then **Import**; fills in the method, URL, request headers, query parameters, and request body automatically. |
+| `JSON sample` | Paste a payload, select **Parse**, then choose where it goes (`As request body fields` / `As response body fields`); rebuilds the field table and fills the template or sample. |
+| Snapshot: `ORION connector file` / `AI Capability Center` | Paste or select an `.orion-connector` file (renaming it to `.json` is still recognized), or select a Capability Center connector and select **Import**. Replaces the whole API configuration; carries over tags and version tag, and fills the description only when it is currently empty. |
+
+After import, **Save** is still required; if the import does not succeed, fix the content as the dialog prompts and try again. See [How to import or export component configuration](/en/howto/build/component-transfer/).
+
+## 11. Process properties panel and canvas entries
+
+The entries below are in the process editor of a business app; in skill orchestration, the list contains only Capability Center connectors.
+
+| Entry | Meaning and behavior |
+| --- | --- |
+| `Quick set` | Dropdown in the **General** group that selects a connector and writes its complete implementation and icon. It appears only when the task has no implementation yet or is already an external task or connector; for other implementations, switch **Type** in the **Implementation** group first. An unnamed task takes the connector name; a name you chose is not changed. The whole change can be undone. The **This app** and **Capability Center** tabs appear when both have entries. Entries without an endpoint URL cannot be selected; select `<none>` to clear the implementation. |
+| **Connector** section at the top | Shown after binding an HTTP connector; lets you change the method, URL, request headers, request body, and response write-back for the node (add write-backs on the **Response** tab by status code or response body, choose the source, and enter the field and variable name; the same variable name cannot be repeated). Changes apply only to the current node. After parameters are changed, the section notes that the current configuration was edited manually; **Reset to defaults** overwrites the request parameters and keeps the response write-back variable names. When the record has been deleted, it notes that the connector cannot be found. |
+| Other entries | `Open resource` opens the connector; **Connector inputs** / **Connector outputs** in the standard panel show the same parameters; **Set connector** jumps to **Quick set**. The **Connectors** tab of **Add element** lists only this app's resources; selecting or dragging one creates a bound task (named after the connector and carrying its icon). To use a Capability Center connector, first import it in the **Connectors** folder via **More actions → Import from AI Capability Center**. The canvas AI assistant can also list connectors and attach one. |
+
+## Related reading
+
+- [How to integrate a REST endpoint](/en/howto/build/connector-request/)
+- [How to write response fields back to process variables](/en/howto/build/connector-response/)
+- [How to test a connector request](/en/howto/build/connector-test/)
+- [How to reference a connector in a process](/en/howto/build/connector-use/)

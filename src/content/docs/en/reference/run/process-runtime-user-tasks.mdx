@@ -1,0 +1,59 @@
+---
+title: Process definition · Runtime · User tasks tab
+description: "Running user tasks of the current version: states and actions to complete, claim, delegate, throw errors, or escalate."
+sidebar:
+  order: 10
+---
+
+This tab lists the user tasks of all running instances under the currently selected process definition version, making it easy to see across instances which tasks are stuck with whom and handle them directly. The History view has no such tab; for finished tasks, see [Process instance · History · User tasks tab](/en/reference/run/process-instance-history-tasks/). For user tasks under a single instance, see [Process instance · Runtime · User tasks tab](/en/reference/run/process-instance-runtime-user-tasks/). For the tab bar and definition info bar, see [Process definition runtime view reference](/en/reference/run/process-runtime/). For the page shell, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. Task list
+
+| Column | Meaning |
+| --- | --- |
+| `Task Name` | The task's display name; when the model does not name it, it falls back to the diagram activity name, then the task definition key, and shows the activity ID alongside when it differs from the display name. Selecting it highlights and locates the node on the process diagram without changing list filters. |
+| `Process Instance` | Owning process instance ID; selecting it opens that instance's details. |
+| `Assignee` | User ID of the task assignee, `—` when unassigned; only the ID is shown, not the name. |
+| `Priority` | Numeric priority; `0` when not set. |
+| `Created` / `Due Date` | Creation and due times; `—` when no due date is set. |
+| `State` | See [1.1 What the statuses mean](#11-what-the-statuses-mean). |
+| Expand row | Expands all raw fields (task ID, activity ID, owner, delegation state, follow-up time, form key, tenant, and others); field values can be copied. |
+| `Actions` | Menu at the end of the row; see [1.2 Actions and consequences](#12-actions-and-consequences). |
+
+When there are no running user tasks, the list is empty; when loading fails, it shows `Failed to load user tasks`.
+
+### 1.1 What the statuses mean
+
+When a task matches several states at once, it shows the first matching state in the order below.
+
+| State | Meaning |
+| --- | --- |
+| `Suspended` | The task or its process instance is suspended; all actions are unavailable until it is activated. |
+| `Delegated` | Delegated to someone else; it cannot be completed directly, and `Resolve delegation` first returns it to the owner. |
+| `Overdue` | Past `Due Date` and not completed. |
+| `Unassigned` | No assignee yet; waiting to be claimed or assigned. |
+| `Active` | Has an assignee and is not suspended, delegated, or overdue. |
+
+### 1.2 Actions and consequences
+
+The `Actions` menu is divided into four groups — advancing, ownership, delegation, and exception exit — with eight items in total. Every item first opens a confirmation or input dialog. When the task is in the `Suspended` state, all eight items are unavailable; other unavailable items are grayed out with a reason. On failure, the dialog stays open and shows the error; on success, it closes and refreshes.
+
+| Menu item | Availability | Input and consequences |
+| --- | --- | --- |
+| `Complete task` | Not suspended and not delegated | The variable table may be left empty. When the task is bound to a form, `Fill with form` fills the form with the current process variables and merges the form values into the variable table (same-named variables are overwritten, the rest kept); manual entry is also possible. Completing moves the process past this step and cannot be undone. |
+| `Claim` | Not suspended and unassigned | `User ID` is required; sets the assignee to the entered user ID. Unavailable when an assignee already exists; use `Set assignee` to change the assignee. |
+| `Unclaim` | Not suspended and has an assignee | No input; clears the assignee back to unassigned so anyone can claim it again; the process does not move on. |
+| `Set assignee` | Not suspended | `User ID` is required (pre-filled with the current assignee); directly reassigns to the entered user ID. |
+| `Delegate` | Not suspended | `User ID` is required (pre-filled with the current assignee); sets the assignee to that person and records the previous assignee as the owner (unchanged if an owner already exists); the task becomes `Delegated`. |
+| `Resolve delegation` | Only when the task is `Delegated` | The variable table may be left empty; returns the assignee to the owner; the process does not move on. |
+| `Throw BPMN error` | Not suspended | `BPMN error code` is required; `Error message (optional)` and the variable table may be left empty. The task is cancelled and the process moves to the error event or error event subprocess catching that code; if there is no matching catching event, an error is shown. |
+| `Throw BPMN escalation` | Not suspended | `BPMN escalation code` is required; the variable table may be left empty. The process moves to the escalation event or escalation event subprocess catching that code; whether the current task is interrupted is decided by the process model; if there is no matching catching event, an error is shown. |
+
+The user ID is saved exactly as entered, without checking whether the user exists. The variable table takes a variable name, type, and value; when reading the bound form fails, the form can be retried or filled in manually; attachments are not converted into variables automatically and must be uploaded separately as the File type. Invalid variable rows block submission.
+
+## 2. Related reading
+
+* [Process definition runtime view reference](/en/reference/run/process-runtime/): tab bar, count rules, and definition info bar.
+* [Process instance · Runtime · User tasks tab](/en/reference/run/process-instance-runtime-user-tasks/): user tasks under a single instance.
+* [Process instance · History · User tasks tab](/en/reference/run/process-instance-history-tasks/): read-only historic user tasks.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): completing or delegating tasks from the instance details.

@@ -1,0 +1,66 @@
+---
+title: Process instance · Agents tab
+description: "Agent executions started by a process instance: columns, statuses, detail dialog, and Runtime vs History."
+sidebar:
+  order: 23
+---
+
+When a process instance has started agents, its detail page gains an `Agents` tab that shows which agent executions this instance started and how each one went. The Runtime view lists only executions still running; the History view lists every execution, including finished ones. For when the tab appears, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/#2-tab-overview-and-counts) and [Process instance history view reference](/en/reference/run/process-instance-history/#2-tab-overview-and-counts); for the page shell and view switching, see [Process instance interface reference](/en/reference/run/process-instance/).
+
+## 1. Agent execution list
+
+Each row is one agent execution.
+
+| Column | Meaning |
+| --- | --- |
+| `Agent` | Name and icon of the agent that performed the execution. Hovering shows the model provider, version and round it used. If the execution left no run data (for example, run data collection was off or the execution predates the feature), a notice icon appears next to the name, indicating that no process record is available for this execution. |
+| `Execution ID` | Identifier of this agent execution. Use it to point to a specific execution in logs or when asking for help. |
+| `Call activity` | The diagram activity that started this execution. Selecting it locates that activity on the canvas. |
+| `Status` | How far the execution has got or how it ended; see [1.1 What the statuses mean](#11-what-the-statuses-mean). |
+| `Model` | The model this execution used. |
+| `Model calls` / `Tool calls` | How many times the model was called and how many times tools (skill processes) were called. |
+| `Tokens` | Total tokens consumed by this execution. |
+| `Duration` | Time this execution took from start to end. |
+| `Started` / `Ended` | When the execution started and ended. An execution that has not ended has no end time and shows `—`. |
+
+### 1.1 What the statuses mean
+
+| Status | Meaning |
+| --- | --- |
+| `Initializing` | The execution has been created and has not started reasoning yet. |
+| `Thinking` | The model is working out the next step. |
+| `Tool running` | A skill or tool is being called. |
+| `Idle` | Nothing is running at the moment: the execution may be waiting for an external message or a timer, or its process instance may be suspended. |
+| `Completed` | The execution finished normally. |
+| `Failed` | The execution failed, or was stopped because it reached a runtime limit. The overview in the details gives the specific reason. |
+| `Terminated` | The execution was terminated, for example because its process instance was terminated. |
+
+## 2. Agent execution detail
+
+Selecting a row (or the inspect button at its end) opens the `Agent execution detail` dialog, with the execution ID under its title. Five tabs present the outcome, the process and the configuration in effect at the time:
+
+| Tab | Content | Use it to |
+| --- | --- | --- |
+| `Overview` | Status, model and provider, start and end times, parent process instance and call activity, execution ID, agent configuration version, token usage, model and tool call counts, duration, error, and whether a runtime limit was hit | Tell whether this execution succeeded; when it failed, find the reason here |
+| `Timeline` | Model calls and skill process calls of this execution in chronological order | Locate where time went, where the execution stalled, or which call failed |
+| `Task plan` | The agent's plan and steps for each round | See how the agent broke the task down |
+| `Configuration` | The configuration in effect for this execution: model, access mode, system prompt, available skills and raw configuration | Trace which configuration this run used; later edits to the agent's configuration do not change it |
+| `Skill instances` | Skill processes started by this execution | Look further into the execution of a particular skill that was called |
+
+## 3. Runtime and History
+
+Both views share the same table and differ only in scope:
+
+| | Runtime | History |
+| --- | --- | --- |
+| What is listed | Agent executions still running | Every execution, including finished ones |
+| When nothing is listed | A note that only running executions are shown, pointing to the History view for finished ones | A note that this instance has no agent executions |
+
+When loading fails, the page gives the reason and offers `Retry` to load the list again.
+
+## 4. Related reading
+
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): toolbar actions and tab overview.
+* [Process instance history view reference](/en/reference/run/process-instance-history/): History toolbar actions and tab overview.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): inspecting running agent executions from the instance details.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): reviewing records of finished executions.

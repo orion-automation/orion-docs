@@ -1,0 +1,39 @@
+---
+title: How to connect a model service and verify it with a test
+description: Configure protocol, address, key, models, and parameters, verify with a real test, and save for agents and Document AI.
+sidebar:
+  order: 60
+---
+
+When you finish, you have a model access record that agents and Document AI can import and reuse, confirmed by one real request. For fields and test results see [Model access interface reference](/en/reference/build/model/).
+
+## Prerequisites
+
+* A **Model** record has been created in the Capability Center (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* You have the base URL, model name, and API key from the provider, and test calls are allowed (testing consumes quota).
+
+## Steps
+
+1. Open this model record's detail page; on the **Access settings** tab, fill `Provider`, choose a `Protocol style`, and fill `Base URL` and `API key`; for an OpenAI-compatible address, stop at `/v1`.
+2. In the **Models** section, select `Add model` and type a model name inline to confirm it; open the row and fill `Display name (optional)`, `Declared capabilities`, `Max output tokens`, `Temperature`, `Reasoning effort`, `Context window`, and extra request body fields. Repeat for each additional model; model names cannot repeat.
+3. When the endpoint path or gateway has special requirements, expand **Advanced settings** and fill `Chat path`, `API version` (such as Azure OpenAI), `Timeout (ms)`, `Extra request headers`, or `Extra request body fields`.
+4. On the **Basic info** tab, fill `Description`, `Tags`, `Version tag`, and choose an `Icon`; for multiple languages, select `Languages` in the page header.
+5. Select `Test` in the page header, choose the model to test, optionally fill `System` and `User` (empty uses the default prompt), and select `Start test`.
+6. Fix what the result points to, select `Save` in the page header, and return to the Capability Center list to publish.
+
+:::caution[Reading the test result]
+`Call failed · HTTP {status} · {ms}ms` shows the original error returned by the provider; use it to check the address, key, model name, or parameters. `The request never left the browser` means the request did not reach the provider, often because your browser or network blocked the call; the configuration may be fine — try another network. `Request timed out · {ms}ms` means first confirm the address is reachable, then consider raising `Timeout (ms)`.
+:::
+
+## Expected result
+
+* Once Provider, at least one model name, Base URL, and API key are complete, the incomplete marker on the **Access settings** tab disappears.
+* The test dialog shows the answer, or the result title and hint when the test fails; testing does not change the configuration.
+* After saving, an agent or Document AI can select `Import model` on its **Model** tab to use it (see [How to configure a model for an agent](/en/howto/build/agent-model/)).
+
+## Related reading
+
+* [Model access interface reference](/en/reference/build/model/)
+* [About model access](/en/bestpractices/aboutmodel/)
+* [How to configure a model for an agent](/en/howto/build/agent-model/)
+* [How to configure document extraction](/en/howto/build/idp-configure/)

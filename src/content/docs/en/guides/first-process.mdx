@@ -1,6 +1,6 @@
 ---
 title: Build your first business process
-description: In this tutorial we build a complete process with lanes, deploy it to the engine, and start a real run of it.
+description: Create a process, set its identifier and process definition key, draw a branch, deploy it, and start a run.
 sidebar:
   order: 1
 ---
@@ -8,33 +8,38 @@ sidebar:
 import { Aside } from '@astrojs/starlight/components';
 
 <p class="lead">
-  In this tutorial we build a business process that actually runs: starting from a workspace, all the way to a diagram on the canvas, then deploying it to the engine and starting a real run. No code involved.
+  In this tutorial we build a business process that actually runs: we start from a workspace, create a process of our own, give it a meaningful identifier and process definition key, draw tasks and a branch on the canvas, then deploy it to the engine and start a real run. No code involved.
 </p>
 
 ## 1. Overview and the finished result
 
-We walk a single path of seven steps:
+We walk a single path of eight steps:
 
 | Step | What we do | What we have afterward |
 | :--- | :--- | :--- |
 | 1 | Create a workspace | A workspace that already holds one business app |
 | 2 | Open the workspace | The list of business apps in it |
 | 3 | Open the business app | The workbench for design and discovery assets |
-| 4 | Create a process | A canvas with a pool, a lane and a start event |
-| 5 | Draw the process | A connected process with a branch |
-| 6 | Deploy to the engine | A deployment record on the engine |
-| 7 | Start a run | A process instance that is actually running |
+| 4 | Create a process | A process resource named "Order Approval", with its resource identifier |
+| 5 | Add a pool and set the process definition key | A pool holding the start event, and a meaningful Process ID |
+| 6 | Draw the process | A connected flow with user tasks, a branch and an end event |
+| 7 | Deploy to the engine | A deployment record on the engine, and the process definition in the `Run` section on the left |
+| 8 | Start a run | A process instance waiting at the user task "Intake", in the `Running` state |
 
 The steps have a clear cause and effect: **a workspace holds business apps, a business app holds processes, and only a deployed process can be started.** Keep that line in mind and none of the clicks will be confusing.
+
+Along the way we meet two similarly named things with different jobs: the resource **Identifier** we fill in when creating a process, and the **process definition key** the engine uses to recognize it (shown as "Process ID" in the canvas). In step 5 we put them side by side and make the difference clear.
 
 ## 2. Before we start
 
 <Aside type="note" title="Prerequisites">
 
-- You are signed in to ORION and can open the Build module.
+- You are signed in to ORION and can open the `Build` module.
 - Your account is allowed to create workspaces.
+- At least one available engine is configured in "My engines", and you know its URL and credentials; we need it for deployment and starting a run. If not, follow [How to connect a cloud engine](/en/howto/build/engine-add/) first.
+- If the welcome guide "Welcome to ORION" appears after sign-in, click `Continue later` at the bottom right to set it aside. We will do every step ourselves at our own pace.
 
-If opening Build shows "This account has no workspace of its own", the account is not fully set up yet. Ask whoever operates your ORION installation to sort it out first, because none of the following steps can proceed.
+If opening `Build` shows "This account has no workspace of its own", the account is not fully set up yet. Ask whoever operates your ORION installation to sort it out first, because none of the following steps can proceed.
 
 </Aside>
 
@@ -48,15 +53,15 @@ Get a container. The workspace is the outermost box in this product: business ap
 
 **What we do**
 
-1. Open the Build module and land on My workspaces.
+1. Open the `Build` module and land on `My workspaces`.
 2. Click `Create workspace` in the top right corner.
-3. Fill in the **Workspace name**, for example "Order fulfillment".
-4. The same dialog also asks for an **Initial business app name**. This creates our first business app for us; it defaults to "Business Process App", so we leave it as is.
+3. The dialog is titled "Create workspace and initialize a business app". Fill in **Workspace name** with "Order Fulfillment".
+4. Leave **Initial business app name** at its default "Business Process App", and leave the other options at their defaults.
 5. Click `Create`.
 
 **What we should see**
 
-The dialog closes and the new workspace appears in the list, with our account listed as a collaborator. A business app named "Business Process App" is already in place inside it.
+The dialog closes and "Order Fulfillment" appears in the list, with your account listed under Collaborators and a business app count of 1. A business app named "Business Process App" is already in place inside it.
 
 **Where to look**
 
@@ -70,21 +75,21 @@ Get inside the box we just created and see what it holds.
 
 **What we do**
 
-Click the name of the workspace we just created.
+Click the name of the "Order Fulfillment" row in the list.
 
 **What we should see**
 
-The page switches to the workspace detail, and the Business Apps tab lists "Business Process App".
+The page switches to the workspace detail view and opens on the `Business Apps` tab, with "Business Process App" already listed.
 
 **Where to look**
 
-The columns tell us what is inside: number of business apps, collaborators, creation time and last update. To tell whether this is the workspace we were in last time, the last update column answers fastest.
+The columns tell us what is inside: business apps, collaborators, creation time and last update. To tell whether this is the workspace we were in last time, the Last updated column answers fastest.
 
 ### Step 3: Open the business app
 
 **Our goal**
 
-Get into the business app and see how its assets are organized.
+Get into the business app and meet the resource tree on its left.
 
 **What we do**
 
@@ -92,55 +97,115 @@ Click the "Business Process App" row.
 
 **What we should see**
 
-A tree with three sections on the left — `Discover`, `Design`, `Run` — and the workspace on the right.
+A sectioned tree appears on the left. In the default `Designer` view we see two sections, `Discover` and `Design`: `Discover` holds the discovery folders, and `Design` holds `Blueprint` and `UX`. On the right is the work area, where the guide card offers a `New Process` button.
 
 **Where to look**
 
-The three sections match three kinds of work: `Discover` holds the material and findings from mapping the status quo, `Design` holds what we draw, and `Run` lists the processes already deployed to the engine. All three are expanded by default; if one is collapsed, click its header to expand it.
+The view switch sits at the bottom left corner, between `Designer` and `Developer`. `Designer` is the clean lens for business designers and keeps only the essential folders. When we deploy later we switch to `Developer`, which also reveals the `Run` section and several technical folders. Both views show the same resources; switching never changes anything that was saved.
 
-### Step 4: Create a process
-
-**Our goal**
-
-Get a blank canvas that already contains a pool, a lane and a start event.
-
-**What we do**
-
-Under the `Design` section, find the folder that holds processes, then click `New Process` on the empty-state card in the workspace area.
-
-**What we should see**
-
-The canvas opens with a pool, a lane inside it, and a start event named "Start" at the left end of the lane.
-
-<Aside type="tip" title="Worth noticing">
-
-The folder that holds processes has two names in this interface: it is called **Blueprint** in Designer view, the default, and **Orchestration** once you switch to Developer view. Same folder, same files — only the label follows the view. If you cannot find the folder, check which view is active in the bottom left corner first.
-
-</Aside>
-
-### Step 5: Draw the process
+### Step 4: Create a process and fill in its resource identifier
 
 **Our goal**
 
-Turn this diagram into a process that can really run: tasks, a branch, an end, and every shape connected.
+Get a process resource of our own, and learn how to fill in the "Identifier" field in the creation dialog.
 
 **What we do**
 
-1. In the modeling palette at the top left of the canvas, click `Task`, then click inside the lane to place it to the right of the start event.
-2. From the same palette pick `Exclusive gateway` and place it to the right of the task.
-3. Place another `Task` as the next step on the approved branch.
-4. Place an `End event` after the task.
-5. Drag from the connector on the right edge of the start event to the task, then connect the shapes that follow. For the branch, drag one connection out of each side of the gateway.
+1. Click `New Process` on the guide card in the work area.
+2. The dialog is titled "New Process". Fill in **Name** with `Order Approval`.
+3. Look at the **Identifier** field below: `bpmn_` on the left is a fixed prefix that cannot be edited, and the right side is already prefilled with a timestamp. Replace the timestamp with `order_approval`, so the full identifier reads `bpmn_order_approval`.
+4. Click `Create`.
 
 **What we should see**
 
-The checklist in the bottom right corner ticks off in turn: pool, lane, start event, end event, task, gateway, and finally every node connected. When all of them are ticked, the process is done.
+The dialog closes, `Order Approval` appears under `Blueprint` on the left, and the canvas opens on the right. Right now the canvas holds only an empty start event — the pool, the tasks and the branch are not there yet; we will add them by hand next.
 
 **Where to look**
 
-The checklist is not decoration for the tutorial — it is how the product decides. **The process only counts as complete when the whole checklist is green.** Leave any item out and the diagram will misbehave on the engine after deployment. When drawing connections, start from a node's connector: dragging the shape itself only moves it.
+The **Identifier** (often written defKey) is this resource's stable identity on the platform. The hint in the dialog says it all: "This id stays unchanged when the resource is migrated across systems." Three things are worth remembering when filling it in:
 
-### Step 6: Deploy to the engine
+- The `bpmn_` prefix is fixed; only the suffix after `_` can be edited. The default suffix is a timestamp: valid but hard to read. A name like `order_approval` is much easier to recognize.
+- The suffix may contain only letters, digits and underscores. It cannot be empty, and it allows no spaces or special characters. If it is invalid, the field shows "The identifier may only contain letters, digits and underscores — no spaces or special characters." and `Create` stays disabled.
+- It is filled in once at creation. There is no edit entry afterward, so decide on it before creating the resource.
+
+Note that this identifier is **not** the process definition key the engine uses. Where each one is set and what each one governs will be clear in the next step.
+
+### Step 5: Add a pool and set the process definition key
+
+**Our goal**
+
+Wrap the process in a pool first, then give the engine a unique, business-meaningful process definition key.
+
+**What we do**
+
+1. Hover over the icons on the left palette, find and click `Create pool/participant`, then click an empty spot on the canvas.
+2. A pool appears, and the existing start event is already wrapped inside it.
+3. Double-click the title bar at the far left of the pool, type `Order Approval`, and press Enter.
+4. Click `Properties` in the canvas toolbar. The properties panel opens on the right side of the canvas.
+5. Click the title bar at the far left of the pool to select the whole pool. The properties panel switches to the pool's properties.
+6. Expand the `General` group and find `Process ID`. Under it is the hint "This maps to the process definition key." Right now its value is the auto-generated `Process_1`.
+7. Change it to `Process_order_approval` and press Enter.
+
+**What we should see**
+
+`Process ID` shows `Process_order_approval` with no red validation message, and the pool title bar reads `Order Approval`. The canvas now has one pool with the start event inside it.
+
+**Where to look**
+
+`Process ID` is the name the engine uses to recognize this process. After deployment it becomes the **process definition key**. The engine does not read the resource identifier from the creation dialog, and it does not know the business name "Order Approval" — it only looks at this value.
+
+`Process_1` is the default placeholder for a process created with `New Process`. If different processes all keep `Process_1`, deploying them to the same engine treats them as versions of one definition rather than separate processes. For a real process, pick a unique and meaningful value:
+
+- Start with a letter or underscore; use only letters, digits, underscores, hyphens and dots; no spaces.
+- Here we use `Process_order_approval`: `Process_` followed by an English business name, recognizable at a glance.
+- Deploying the same key again adds a new version to the existing definition; different processes must use different keys.
+- Once deployed, external systems, scripts and bookmarks locate the process by this key, so avoid changing it afterward.
+
+#### Know the difference: two keys, two jobs
+
+| | "Identifier" (defKey) in the New Process dialog | "Process ID" in Properties |
+| :--- | :--- | :--- |
+| Where to set it | The second field of the `New Process` dialog; the prefix is fixed and only the suffix is editable | Select the pool → Properties → `General` → `Process ID` |
+| Default value | `bpmn_` plus a 13-digit timestamp | `Process_1` |
+| Rules | Letters, digits and underscores; not empty | Starts with a letter or underscore; letters, digits, underscores, hyphens and dots |
+| Who uses it | The ORION platform: stable identity of the resource, used for cross-system migration and similar scenarios | The engine: the process definition key after deployment; Run lists, starting instances and external calls all locate the process by it |
+| When it can change | Filled in once at creation; no edit entry afterward | Editable anytime in Properties; avoid changing after deployment |
+
+In this step we set the two values to `bpmn_order_approval` and `Process_order_approval`. They differ by only a few letters, yet one is the platform's record of the resource and the other is how the engine runs it.
+
+### Step 6: Draw the process
+
+**Our goal**
+
+Turn the empty canvas into a flow with tasks, a branch and an end, with every shape connected.
+
+**What we do**
+
+1. Double-click the hollow circular start event in the pool, type `Start`, and press Enter.
+2. Click `Add element` on the left palette, open `Tasks` in the panel, choose `User task`, then click inside the pool to the right of the start event. Double-click the rectangle, type `Intake`, and press Enter.
+3. Click `Create gateway` on the left palette and click to the right of `Intake`. Double-click the diamond, type `Approved?`, and press Enter.
+4. Click `Add element` → `Tasks` → `User task` again, place it upper right of the gateway, and double-click to name it `Review and Approve`.
+5. In the same way, place another `User task` lower right of the gateway and name it `Return to Requester`.
+6. Click `Create end event` on the left palette, place it further right of both tasks around the vertical middle, and double-click to name it `End`.
+7. Drag six connections one by one: move the pointer to the edge of a node, press and hold on the connector, drag to the target node and release.
+   - `Start` → `Intake`
+   - `Intake` → `Approved?`
+   - `Approved?` → `Review and Approve`
+   - `Approved?` → `Return to Requester`
+   - `Review and Approve` → `End`
+   - `Return to Requester` → `End`
+
+**What we should see**
+
+The nodes and connections on the canvas now form one connected chain: `Start` connects to `Intake`, and `Intake` connects to the `Approved?` gateway. The gateway branches two ways, one to `Review and Approve` and one to `Return to Requester`, and both tasks connect to `End`. Every node has both a way in and a way out, and no shape is left floating.
+
+**Where to look**
+
+We placed **user tasks**: each one is a piece of work for a real person, so the process stops there and waits until someone completes it. That is exactly why the instance stops at `Intake` when we start it in the last step. We will leave branch conditions unconfigured for now; on this first run the flow already stops at the first user task.
+
+When adding connections, drag from the connector on the edge of a node. Dragging the whole shape only moves it and draws no line.
+
+### Step 7: Deploy to the engine
 
 **Our goal**
 
@@ -148,39 +213,47 @@ Hand the diagram on the canvas to the engine. Only a deployed process can be sta
 
 **What we do**
 
-1. Look at the view switch in the bottom left corner and switch to `Developer`.
-2. In the toolbar at the top right of the canvas, click `Deploy`.
-3. In the "Deploy to engine" dialog, confirm the engine address and the contents, which is the current process.
-4. Click `Deploy`.
+1. Look at the view switch at the bottom left and move it from `Designer` to `Developer`.
+2. Click `Deploy` in the canvas toolbar.
+3. The dialog is titled "Deploy to engine". Under "Deploy engine and auth", confirm that the `Deploy engine` dropdown has selected the engine we want (the default engine is preselected), and check the engine URL and basic auth shown below it.
+4. Under "Contents", confirm the first row is the current process, tagged `Current process` at the end, and leave `Deployment name` at its default `Order Approval`.
+5. Click `Deploy` at the bottom right of the dialog.
 
 **What we should see**
 
-The dialog closes with a success message. Back in the tree on the left, the `Run` section now lists this process definition.
+The button briefly shows `Deploying…`, then the dialog closes and a message at the top of the screen says `"Order Approval" was deployed`. On the left, the folder is now called `Orchestration` and a `Run` section has appeared. The `Run` section has the engine we just deployed to selected as its `Run engine` and lists this process definition. Expand the row and you will see its process definition key is exactly `Process_order_approval`.
 
 **Where to look**
 
-`Deploy` only shows up in Developer view; Designer view does not offer it. That is not a permission problem — the two views serve different people. Also note that deployment always sends **what is on the canvas right now**, regardless of when you last saved.
+`Deploy` only appears in `Developer` view; `Designer` view does not offer it. That is not a permission problem — the two views serve different people. Also note that deployment always sends **what is on the canvas right now**, regardless of when you last saved.
 
-### Step 7: Start a run
+When we modify the same process later and deploy again, the engine records a new version under the same process definition key. If we create another process, remember to give it a different `Process ID` in step 5.
+
+### Step 8: Start a run
 
 **Our goal**
 
-Let it actually run and then see the instance in the Run module.
+Let it actually run and see which step it is waiting at in the process instance.
 
 **What we do**
 
-1. Open the `Run` module and choose `Process Definitions` on the left.
-2. Find the process we just deployed and click `Start process`.
-3. Confirm each screen of the wizard: where to start, business key and variables, start options.
-4. Click `Start`.
+1. Open the `Run` module from the main menu and choose `Process Definitions` on the left.
+2. Find the row whose `Definition Key` column equals `Process_order_approval`, and click the row to open its detail page.
+3. In the toolbar of the process detail page, click `Start Process`.
+4. The first step of the start page is `Where`. Keep the default `Default start event` selected and click `Next`.
+5. The second step is `Parameters`. Leave the business key and variables blank and click `Next`.
+6. The third step is `Options`. Leave the defaults and click `Start process instance`.
+7. In the "Confirm starting the process instance" dialog, click `Start`.
 
 **What we should see**
 
-The wizard closes with a start result and a link to the process instance. Under process instances, the run is listed as active, highlighted on the task right after the start event.
+A green box appears saying `Process instance started`, followed by an instance ID and an `Open the process instance` button. Click it to open the instance detail: `State` reads `Running`, and the process is waiting at the first user task `Intake` for someone to handle it. The two tasks after the gateway and the end event have not run yet.
 
 **Where to look**
 
-Starting asks three questions in a fixed order: **where to start, what to carry, how to execute.** With no instruction, it takes the process's default path — the main line you drew.
+Starting always asks three questions in a fixed order: **where to start, what to carry, how to execute.** Choosing `Default start event` starts from the start event we drew; the business key, variables and start options are all optional and can stay empty on this first run.
+
+Notice that the instance stays `Running` instead of finishing immediately because it stopped at a user task. It moves past the gateway only after someone completes that task.
 
 ## 4. What we built, and what comes next
 
@@ -190,14 +263,15 @@ A quick look back:
 | :--- | :--- |
 | Workspace | Keeps this work separate from everyone else's |
 | Business app | Keeps the processes, forms and connectors of one business line together |
-| BPMN process | Turns "who does what, when" into a shape the engine can execute |
-| Deployment record | Lets the engine know the process, and keeps a version of it |
-| Process instance | One real occurrence of the business, which can be tracked and intervened in |
+| Process and resource identifier | Turns "who does what, when" into a diagram the engine can execute; the identifier `bpmn_order_approval` is the resource's stable identity on the platform |
+| Process definition key `Process_order_approval` | The engine recognizes the process by it; deployment, starting instances and external calls all locate the process with it |
+| Deployment record | Hands the current canvas to the engine and leaves a version on the engine |
+| Process instance | One real occurrence of the business, waiting at a human task to be handled, traceable and open to intervention |
 
-The process is still plain: one task and one branch, no forms, no connectors, no agents. Those grow on this trunk:
+The process is still plain: a handful of user tasks and one branch, no forms, no connectors, no agents. Those grow on this trunk:
 
 - The `AI Assistant` on the right of the canvas creates and connects elements from a single sentence, for example "add an approval gateway with approved and rejected branches". It reads the current canvas and changes the current canvas.
-- Forms, decisions and connectors are attached from the properties panel of the selected node.
+- Forms, decisions and connectors are attached from the `Properties` panel of the selected node.
 - The process document and node comments are saved with the model, which is where design intent belongs.
 
-There is no need to look at integration details yet. When we want to connect this process to an external system, [HTTP connector](/en/reference/connector/http/) and [BPMN modeler interface](/en/reference/bpmn/modeler/) will be waiting.
+There is no need to look at integration details yet. When we want to connect this process to an external system, [HTTP connector](/en/reference/connector/http/) and [BPMN modeler interface](/en/reference/bpmn/modeler/) will be waiting. To prepare the engine used above, see [How to connect a cloud engine](/en/howto/build/engine-add/).

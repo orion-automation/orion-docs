@@ -1,0 +1,57 @@
+---
+title: How to handle, hand over, and follow a task
+description: Claim, fill in, submit, hand over, or delegate a task in Inbox; review its history and comments, and ask Stella.
+sidebar:
+  order: 3
+---
+
+Handling a task usually goes like this: see what it needs, claim it, fill in the form, and submit; if this work should not be handled by you, hand it over or delegate it to the right colleague; before and after finishing, you can also see the steps it went through, leave comments for colleagues, or ask Stella what this task is about. For the meaning of each area in the details, see [Task details and handling reference](/en/reference/work/task-detail/).
+
+## Prerequisites
+
+- When you need to hand over or delegate a task to a colleague, confirm the colleague's account with that colleague or an administrator beforehand (the input box in the interface is called `User ID`, and you cannot search by name).
+
+## Handle this task
+
+1. Select the task to handle in the left list of the `Inbox` (to find tasks, see [How to find and filter tasks in Inbox](/en/howto/work/inbox/)).
+2. Look at the header at the top right: the task name, the process name it belongs to, and the three items `Due`, `Priority`, and `Created`; then look at what this step needs in the `Form` tab.
+3. If the title carries the `Unclaimed` badge, select `Claim` at the top right first to take the task under your name. Claiming needs no confirmation, and the form can be filled in only after claiming.
+4. Fill in the form and select `Submit` at the top right. When this step has no form, the main button is `Complete`; select it to finish this step directly.
+5. If the main button position is a set of outcome buttons (such as `Approve`, `Reject`), select the one that matches your decision, check it in the `Confirm outcome` dialog that opens, and confirm. It cannot be undone after confirming.
+
+## Hand it over or take it back
+
+When a colleague other than yourself needs to handle it, select the arrow at the top right to open `More actions`, then choose one item as needed:
+
+- You just claimed it by mistake: select `Unclaim` and confirm. The task goes back to `Group tasks`, anyone may claim it again, and the process does not move on.
+- You want to hand this task to someone else and no longer own it: select `Set assignee`, enter the other person's account in `User ID` in the dialog, and confirm. That person becomes the assignee, the task disappears from your list, and you no longer hold it.
+- You want to ask someone to handle it for a while and hand it back to you afterward: select `Delegate`, enter the other person's account, and confirm. That person becomes the assignee and you are recorded as the owner (the delegator). The colleague who takes over cannot finish it directly and needs to select `Resolve delegation` to hand the task back to you, after which you finish it.
+- Someone delegated a task to you and you have finished it: select `Resolve delegation` and confirm to hand the task back to the colleague who delegated it to you, and that person finishes it.
+
+When the process is suspended, none of these items can be used, and suspended tasks usually do not appear in the Inbox; contact an administrator to resume the process before handling it.
+
+## Review the handling history
+
+1. Switch to the `History` tab, which shows `Timeline` by default: at the top it shows how long this process has been running and when it started, and below each step lists the step name, status, time, and assignee.
+2. To see visually where the process has reached, switch to `Diagram` at the right end of the tab row and look at the node lit up right now; select a human step node to see, in the small card that pops up, who handled this step, how long it took, and how many times it was handled.
+
+## Comment and ask questions
+
+- Comment: switch to the `Discussion` tab, write in the input box at the bottom, and press `Enter` to send (`Shift+Enter` for a new line). You can comment as long as this process has not ended, even if the current task is already finished; after the process ends, comments are read-only. While you stay on the Discussion tab, the list updates automatically and no manual refresh is needed.
+- Ask: select `Ask Stella` on the right of the header, and choose a suggested question (such as `What does this task need?`, `Which form fields must I fill?`) or type a question directly. Stella can read this task's form, handling history, and comments, and can draft content into the form as you describe, but it will not submit for you; after checking, you select `Submit`.
+
+## Expected result
+
+- After a successful submission the top of the screen shows `Done — loading the next one…`, the task leaves the current list, and the page selects the next task automatically; when the list is empty, the right pane suggests picking a task on the left.
+- When fields in the form such as attachments could not be carried with this handling, the names of those fields are listed below the form.
+- In `Completed` you can still look back at the read-only form, process history, and comments; after the process ends, comments are read-only.
+- After a handover the task belongs to the other person and disappears from your list; after a delegation the task appears in your `Delegated out` and the other person's `Delegated in`; the process moves on only after the other person uses `Resolve delegation` to hand it back to you and you finish it.
+- Switching tasks does not close the `Ask Stella` panel, but the panel returns to the opening screen.
+
+## Related reading
+
+* [Task details and handling reference](/en/reference/work/task-detail/): item-by-item notes on the header, tabs, the five `More actions`, and the Stella panel.
+* [How to find and filter tasks in Inbox](/en/howto/work/inbox/): find the task to handle by category, time, search, or calendar.
+* [Inbox reference](/en/reference/work/inbox/): notes on the categories, filters, and calendar in the left pane of the Inbox.
+* [How to authorize a colleague to handle tasks for you](/en/howto/work/delegation/): temporarily authorize a colleague during your leave so they can act for you.
+* [How to start, copy, and manage processes](/en/howto/work/process-instances/): start a new process, start another one from an old case, and manage cases.

@@ -1,0 +1,39 @@
+---
+title: Process definition · History · Job logs tab
+description: "Events on background jobs of the current version: event and job type filters, stacktraces, and raw log fields."
+sidebar:
+  order: 15
+---
+
+The `Job Logs` tab lists the events that happened to background jobs of the current version (created, failed, succeeded, deleted). Use it to investigate how jobs such as timers and async continuations ran and where they failed; a single job may leave several log entries.
+
+This tab appears in the History view only. For the jobs scheduled for this version, see the [Process definition · Runtime · Job definitions tab](/en/reference/run/process-runtime-job-definitions/) in the Runtime view; for the tab bar and count rules, see [Process definition history view reference](/en/reference/run/process-history/); for the page shell and view switching, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. List and job types
+
+| Column | Meaning |
+| --- | --- |
+| `Event` | Which step of the job lifecycle: `Created` means queued to run; `Failed` means one run threw an error, usually with fewer retries left; `Succeeded` means the run completed; `Deleted` means removed from the queue after finishing. |
+| `Time` | When the engine wrote this log entry, not when the job actually started or was due. Descending by default; ascending can be selected. |
+| `Job type` | The construct that triggered the job, shown as the engine's raw type name; selecting the cell filters by that type. |
+| `Activity` | ID of the process node the job belongs to. When the failure actually happened on a different node (for example in a multi-instance or retry), hovering shows `Failed activity` and its ID. |
+| `Retries left` | The number of automatic retries left when this log entry was written. `0` means the engine will not run it again automatically; shows `—` when absent. |
+| `Exception message` | Description of the exception on failure, truncated in the column with the full text on hover; shows `—` when there is no exception. The full stacktrace is in the expanded row. |
+
+The built-in `Job type` values are raw engine strings; hovering shows what each one means: `async-continuation` is an async continuation on a node (async before or async after), `timer-transition`, `timer-intermediate-transition`, `timer-start-event`, `timer-start-event-subprocess`, and `timer-task-listener` are respectively boundary timer, intermediate catch timer, process timer start, event subprocess timer start, and user task listener timeout, and `event` is asynchronous handling of a message or signal event. The list may also contain custom types.
+
+Expanding any row first shows an `Exception stacktrace` entry (only when the log has an exception message): the entry previews the line count and first line, and selecting it opens the `Exception stacktrace` dialog with the full stacktrace and a `Copy` button. When the engine did not keep a stacktrace (for example, because the history level is too low or the exception data has been cleaned up), the entry states that this log has no stacktrace; when loading fails it shows `Failed to load the stacktrace`. Below, all raw fields are listed and values can be copied individually; only one row is expanded at a time.
+
+## 2. Filters and empty states
+
+`Event` and `Job type` are both single-select, defaulting to `All`; the `Job type` options include the built-in types and any other types that appear in the logs on this page. Selecting a node on the diagram also keeps only job logs for that node; selecting the filter chip clears it, and choosing `All` cancels the corresponding filter.
+
+With no filter on page 1, an empty list shows `This process definition has no job logs`; with a filter and no results it shows `No job logs match the current filter`; when loading fails it shows `Failed to load job logs`.
+
+## 3. Related operations
+
+* [Process definition history view reference](/en/reference/run/process-history/): tab bar, count rules, and view switching.
+* [Process definition · Runtime · Job definitions tab](/en/reference/run/process-runtime-job-definitions/): job definitions scheduled for this version.
+* [Process instance · History · Job logs tab](/en/reference/run/process-instance-history-job-logs/): job logs under a single process instance.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): the Job Executor, thread pools, and cancelling execution.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): handling failed jobs in the instance details.

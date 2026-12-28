@@ -1,0 +1,34 @@
+---
+title: Process definition · Collaboration tab
+description: "Process definitions pointed at by other pools in a collaboration diagram: versions, state, and undeployed pools."
+sidebar:
+  order: 11
+---
+
+The `Collaboration` tab lists the process definitions pointed at by other pools in the same collaboration diagram (a multi-pool process), showing which processes are drawn alongside the current one. It is not the same as `Called Processes`: that tab covers call activities calling another process, while this tab covers pools drawn side by side in the same diagram, and the two sets may have no overlap. The data comes from the deployed model of the current version, ordered by the pools as they appear in the diagram, and the Runtime and History views show exactly the same content. For the tab bar and count rules, see [Process definition runtime view reference](/en/reference/run/process-runtime/) and [Process definition history view reference](/en/reference/run/process-history/). For the page shell, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. Columns and actions
+
+| Column | Meaning and actions |
+| --- | --- |
+| `Process definition` | Name of the process the pool points to (the key when unnamed). Selecting opens that process definition's detail page. |
+| `Version` | The latest version of that process definition; only the latest version is listed here, and older versions are available on the process definition's detail page. |
+| `Definition ID` | Selecting copies it, for identifying this definition in logs or troubleshooting. |
+| `State` | `Suspended` means the process definition is paused and cannot start new instances; `Not Suspended` is normal. |
+| Expand row | Expands the raw fields of this process definition (version tag, tenant, description, deployment ID, resource file, diagram file, startable in tasklist, history TTL, and others); each value can be copied. |
+
+## 2. Empty table cases
+
+| Case | Meaning and handling |
+| --- | --- |
+| The diagram has no other pool | A single-pool diagram has no collaboration processes, so `No collaboration process` is normal. |
+| The diagram has other pools, but their process definitions are not deployed | Drawing a pool does not mean its process is deployed; only process definitions deployed to the current engine appear here, and an undeployed one causes no error. Deploying the process and refreshing makes it appear. |
+
+When reading fails, it shows `Failed to load collaboration processes`.
+
+## 3. Related reading
+
+* [Process definition runtime view reference](/en/reference/run/process-runtime/): tab bar, count rules, and definition info bar.
+* [Process definition history view reference](/en/reference/run/process-history/): History tab bar and tab index.
+* [Process definition · Called processes tab](/en/reference/run/process-called-processes/): process definitions statically called by call activities on the diagram.
+* [Process definition · Called decisions tab](/en/reference/run/process-called-decisions/): decision definitions referenced by business rule tasks on the diagram.

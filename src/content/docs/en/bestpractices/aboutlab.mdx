@@ -1,0 +1,71 @@
+---
+title: About ORI Experience Lab
+description: What Journey Map and Service Blueprint solve, how they connect, and local save, cloud sync, version, and Beta limits.
+sidebar:
+  order: 33
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+ORI Experience Lab sits in the **Build** module and currently contains two tools, **Journey Map** and **Service Blueprint**, for mapping the customer experience and how the service is delivered. Both are in Beta. They first make clear what the customer went through and what delivers the service, so you can then decide which process implements it.
+
+## 1. The problem it solves
+
+Process design often starts with an experience that has not been explained clearly yet: what customers do in each phase, where they lose patience, which pain points are worth fixing, and which backstage and system work must support each frontstage moment. When these judgments stay in interview notes and meeting minutes, teams find it hard to align, and later modeling has nothing to check against.
+
+The lab turns this discussion into editable, saved, and reviewable records:
+
+* A **Journey Map** covers one actor's scenario, splits it into phases and steps, records actions, goals, thoughts and feelings, expectations, sentiment, and touchpoints, and attaches pain points and improvement opportunities to specific steps.
+* A **Service Blueprint** looks at the same experience from the provider side and records physical evidence, frontstage and backstage actions, support processes, systems and resources, stage metrics, and outcome metrics. You can switch between a customer journey view and an end-to-end process view, and link activities to BPMN process definitions as an entry point.
+
+## 2. What it is and what it is not
+
+* **An experimental modeling space**: two tools plus one `Planned` slot signal that more tools are on the way. It does not collect interview data or generate conclusions for you.
+* **Not a process designer or execution engine**: designing, deploying, running, and monitoring BPMN processes stay in Process design, My Engines, and Run center. A blueprint's process link is only a business entry point; it neither generates nor changes the diagram, and it does not drive execution.
+* **Not a document library or approval system**: document status, version label, and version snapshots are record attributes only. They do not trigger approvals, publishing, or permission changes.
+* **The two tools do not have to be used together**: you can map a journey alone or create a blueprint on its own. Link them only when you want the phase axis to stay aligned.
+
+## 3. The two tools and how they work together
+
+| Tool | Focus | Main output |
+| --- | --- | --- |
+| Journey Map | Customer view: one actor's experience in one scenario | Phases, steps, actions and thoughts, sentiment curve, touchpoints, pain points, improvement opportunities |
+| Service Blueprint | Provider view: how frontstage, backstage, and support work together | Activities and lanes, dependency links, physical evidence, stage and outcome metrics, systems and resources, linked processes |
+
+* **The journey is the first half, the blueprint the second**: you can create a blueprint directly from a journey map, bringing over phase names, phase colors, and the customer actions of each phase, and keeping a reference. When the journey's phases are later added, renamed, or removed, the blueprint points out the difference, and you confirm whether to sync the phase axis.
+* **Syncing only touches the phase axis**: it adjusts the names and order of the blueprint's phase columns only. It does not delete the blueprint's existing service activities or the stages added manually to the blueprint.
+* **Independent creation and data boundaries**: you can start a blueprint from blank, from a template, or by importing an existing journey map; without a linked journey, `Journey` is plain text. The Journey library (personas, touchpoints) and the blueprint dictionary are not shared; deleting a record in one tool does not affect the other.
+
+## 4. Saving and versions
+
+* **Local first**: your edits are saved automatically in the current browser; when cloud sync is on, both tools also keep a copy in the cloud, and when the same record was changed both locally and in the cloud, the more recently updated one is used. After switching browsers or clearing browser data, local records may not be visible; when the cloud cannot be reached, you can still use the content already in your browser.
+* **Samples, copies, and versions**: each tool has one built-in sample that you can edit but cannot delete, and can reset. To keep changes, use `Save as` to create a copy. Auto-save keeps only the latest state; version snapshots are saved by you (up to 20 per tool), and a blueprint can compare a version with the current content.
+* **Read-only `Report mode`**: it hides editing entries and keeps only reading, view switching, and export. Changes made in Report mode are not saved, and refreshing or leaving returns to editing.
+* **When the browser cannot save data**: changes last only for the current session and are lost after a refresh or close. For important content, export a JSON backup in advance.
+
+## 5. Relation to other modules
+
+| Module or capability | Relation to the lab |
+| --- | --- |
+| Process design (BPMN) | A blueprint activity can bind a process definition in the engine, or create a new process file from the activity and open it in the designer; the blueprint itself neither generates nor changes BPMN diagrams. |
+| My Engines | Searching processes, viewing process previews and instance trends in a blueprint needs a connection to My Engines; when My Engines cannot be reached, preview and search fail, but saved process links are not affected. |
+| Run center | A bound process can be opened from the blueprint to view instance monitoring; the blueprint only provides the entry and a 14-day trend summary. |
+| Journey library | Personas and touchpoints can be reused across journey maps and serve experience modeling only. |
+
+## 6. Design trade-offs and limits
+
+* **Local first vs. centralized cloud**: you can use the tools without cloud sync, and editing does not need a network connection. The trade-off is that data stays in the browser by default and other devices can see it only after cloud sync is on, and when the same record is changed both locally and in the cloud, the more recently updated one is used.
+* **Lightweight modeling vs. executable processes**: teams first agree on what should happen, then decide which process implements it. The trade-off is that the two sides do not sync automatically, so process changes do not flow back to blueprint activities.
+* **Two tools, two records**: each tool saves separately, and you can use only one. The trade-off is that after creating a blueprint from a journey, the phase axes may drift and need a manual sync.
+* **Read-only Report mode vs. full editing**: reviews stay clean and accidental edits are harder, but changes made in Report mode are not saved, so ideas raised in a review must be recorded after you leave it.
+* **Beta-phase limits**: features and the interface are still changing, and the record format may change too. Export a JSON backup for important models.
+
+## Start here
+
+* Shared interface: [ORI Experience Lab interface reference](/en/reference/lab/lab/)
+* Customer Journey Map: [About Customer Journey Maps](/en/bestpractices/aboutjourneymap/)
+* Service Blueprint: [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/)
+* First journey map: [How to map a customer journey with the matrix and locate emotional lows](/en/howto/build/journey-model/)
+* From journey to blueprint: [How to create a service blueprint from a customer journey and sync its phase axis](/en/howto/build/blueprint-from-journey/)

@@ -1,0 +1,46 @@
+---
+title: About model access
+description: What model access is, its key concepts and limits, how agents and Document AI copy it, and its trade-offs.
+sidebar:
+  order: 25
+---
+
+Model access is a **model service connection record** in the Capability Center: which protocol, address, and key connect to which service, which models that service offers, and each model's capabilities and call parameters. Agents and Document AI copy the configuration with **Import model**, and process nodes reference a model by its model name.
+
+## 1. The problem it solves
+
+One service is often shared by several agents and document extraction configurations. Entering the address, key, and parameters separately turns a key rotation or a new model into changes in many places and scatters credentials. Model access gathers them into one record: one access can hold several models, they share connection details, and each model stores its own capabilities and parameters.
+
+## 2. What it is and what it is not
+
+* **A connection to a model service and its model list**: provider, protocol style, Base URL, API key, model list, plus chat path, timeout, extra request headers, and request body fields.
+* **Not one consumer's configuration**: a model record is not run directly by a process; what an agent or a document extraction configuration imports is a copy, and the two are independent afterwards.
+* **Not a training or hosting platform**: it stores only the settings needed to call an external model; it does not change the provider's model capabilities or billing.
+
+## 3. Key concepts
+
+| Concept | Meaning |
+| --- | --- |
+| Protocol style | The protocol the service is compatible with: `OpenAI-compatible`, `Anthropic / Claude`, `Google Gemini`, `Azure OpenAI`, or `Custom / internal gateway`; it decides the path, authentication, and parameter format. |
+| Model list | One access can hold several models, each with its own model name, declared capabilities, and parameters; processes reference models by model name, so model names cannot repeat. |
+| Declared capabilities | Whether the model supports `Chat`, `Vision (image input)`, `Tool calling`, and `JSON mode`, used to filter models by capability in orchestration; unchecked means not declared only. |
+| Advanced settings | Chat path, API version, timeout, extra request headers, and request body fields, to adapt non-standard paths, gateways, or timeout requirements. |
+| Test | You trigger one real call manually to see whether an answer comes back; it never runs automatically and does not change the configuration. |
+
+## 4. Relationship to other modules
+
+* **Agents and Document AI**: the Model tabs of both share the same form and copy one model from a record with **Import model**; later changes to the record do not sync.
+* **Processes**: nodes reference a model by model name, which must be stable and unique; a model record is not attached directly to the canvas.
+
+## 5. Design trade-offs and limits
+
+* **Maintained in one place, copied by consumers**: the key and model list are maintained in one place, and each consumer can be exported, deployed, and tuned on its own; the trade-off is that after the record is updated it has to be imported again.
+* **Several models per access, parameters saved per model**: models share connection details, while capabilities, max output, temperature, reasoning effort, context window, and extra request body are stored separately so they do not overwrite each other.
+* **Testing is a real call**: one test verifies the address, key, protocol, model name, and parameters, but it consumes provider quota, and the provider's original error text is shown as is. If the result shows `The request never left the browser`, the request did not reach the provider; this is often because your browser or network blocked the call, and the configuration may not be wrong — try another network.
+* **The key is stored in plain text**: the key is stored in plain text in the record, and an exported `.orion-model` also contains the plain-text key; this makes migration easy, but the file has to be kept safe.
+
+## Start here
+
+* Fields, testing, and import/export: [Model access interface reference](/en/reference/build/model/)
+* Connecting and verifying: [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)
+* Creating, publishing, and shared operations: [Capability Center list reference](/en/reference/build/capability-center/)

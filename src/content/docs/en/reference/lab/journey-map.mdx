@@ -1,0 +1,211 @@
+---
+title: Customer Journey Map interface reference
+description: "Journey Map interface: lists, toolbar, matrix, properties panel, library, versions, Overview, Report mode, and Guide."
+sidebar:
+  order: 2
+---
+
+This page explains what each area, field, and state of a journey map does and what follows from it. For list cards, save status, import/export, and shared confirmations, see [ORI Experience Lab interface reference](/en/reference/lab/lab/); for the tool's role, see [About Customer Journey Maps](/en/bestpractices/aboutjourneymap/).
+
+## 1. List page and creating a journey map
+
+`Guide` in the list page header opens the method guide; `Import` reads JSON exported from Journey Map and creates a new record that opens directly, without overwriting existing records; `New journey map` opens the creation dialog. The stage color band, sentiment curve thumbnail, counts, and status pill on cards are described under [List cards](/en/reference/lab/lab/#4-list-cards).
+
+The built-in sample (a B2B procurement journey) can be edited, reset, and saved as a copy, but cannot be deleted or archived; records created from a template are ordinary records that can be archived and deleted as usual.
+
+| Creation dialog item | Effect and result |
+| --- | --- |
+| Name | When left empty, the map is created as `Untitled journey map`; you can rename it later in the header. |
+| `Starting point` | `Blank skeleton`: four phases (Phase 1–4), each with one empty step; `Example: switching mobile plans`: a complete example with a persona, touchpoints, step-by-step sentiment, pain points, and opportunities; `B2B sourcing journey`: six phases with two to three steps each, including a persona, touchpoints, pain points, and opportunities. |
+| `Create` / `Cancel` | `Create` opens the canvas directly; `Cancel` creates nothing. |
+
+Personas and touchpoints that come with a template are written to the library; an existing entry with the same name is reused.
+
+## 2. Canvas header and toolbar
+
+The header shows the return-to-list control, the name (edited in place and saved automatically), the `Sample` badge (sample records only), the save status, the cloud sync status (shown when cloud sync is on), and the counts for `Phases`, `Steps`, `Pain points`, and `Opportunities`.
+
+| Control | Effect |
+| --- | --- |
+| Undo / Redo | Rolls back or redoes changes across the whole document; hidden in Report mode. |
+| `Matrix` / `Overview` | Switches between the editing matrix and the read-only long page. |
+| `Guide` / `Library` / properties panel | Opens the method guide or the library, or collapses the properties panel; hidden in Report mode. |
+| `Report mode` / `Exit report mode` | Switches the read-only presentation state. |
+| `More` | Opens the canvas menu. |
+
+### 2.1 More menu
+
+| Menu item | When shown | Effect and result |
+| --- | --- | --- |
+| `Create service blueprint` | Edit mode | With no linked blueprint, creates one directly and switches to the Service Blueprint tool; when a reference already exists, first opens `This journey already has a service blueprint`, where you can open the existing blueprint (`Untitled service blueprint` when unnamed) or select `Create new blueprint` to add another without replacing it. The new blueprint's default name is `{name} · Service blueprint`, and it brings over phase names, phase colors, and customer actions. |
+| `Version history` | Edit mode | Opens the Version history dialog. |
+| `Save as` | Edit mode | Copies the record to a new record and opens it; the original stays unchanged. |
+| `Reset sample` | Sample records only | Restores the initial content; all changes to the sample are lost. |
+| `Export JSON` | Edit mode | Downloads `{name}.journey-map.json`, the whole document, which can be imported again. |
+| `Export CSV (Excel)` | Edit and Report mode | Downloads `{name}.csv`; for columns and scope, see [Import and export](/en/reference/lab/lab/#8-import-and-export). |
+| `Delete` | Non-sample records only | Permanently deletes the record and its version snapshots; it cannot be restored. |
+
+In Report mode the menu keeps only `Export CSV (Excel)`.
+
+## 3. Journey details
+
+Sits below the header and is collapsed by default; the collapsed row shows `Journey details`, the journey goal (or the scenario when empty), and the status.
+
+| Field | Meaning and result |
+| --- | --- |
+| `Persona` | Picks a persona from the library as the star of the whole map; shows `No persona linked` when none is selected, and once selected the list and Overview present the map as that persona. |
+| `Status` | `Draft`, `In progress`, `Published`, `Archived`; a record marker only, with no approval or permission change. |
+| `Version` | A free-form version label, default `v0.1`, unrelated to Version history. |
+| `Journey goal` | What this journey should help the customer achieve; shown in the collapsed row and the Overview header. |
+| `Theme colour` | `Follow brand` and six preset colors; affects only selected states and the Overview header. Stage colors are set separately. |
+| `Category` / `Owner` | The journey's category and maintainer. |
+| `Scenario` | The triggering situation and task to complete; shown in the list card description. |
+| `Scope` / `Tags` / `Expectations` | Start and end boundaries; Tags and Expectations take multiple entries added with Enter, and expectations are best written as verifiable customer expectations. |
+
+In Report mode it opens as read-only key-value pairs showing only filled items: Persona, Version, Owner, Category, Journey goal, Scenario, Scope, Tags, and Expectations.
+
+## 4. Matrix view
+
+### 4.1 Overall operations
+
+| Control | Behavior |
+| --- | --- |
+| `Information layers` menu | Lists all layers row by row, with move up, move down, and show/hide; hidden layers take no row and lose no data. |
+| Phase column header | Shows the stage color bar, name (`Unnamed phase` when unnamed), step count, and a description summary; the whole column can be dragged to reorder, and selecting it edits the stage in the properties panel. |
+| Add phase | The plus at the end of the columns; when there are no phases, the canvas center shows `Add phase`. |
+| Dragging steps | Step cards can be reordered within a phase or dragged to another phase and before or after a target step; moving away a phase's last step adds an empty step to that phase automatically. |
+
+### 4.2 Information layers
+
+| Layer | Display and editing |
+| --- | --- |
+| `Journey steps` | One card per step showing its number, name, and sentiment dot; cards can be dragged to reorder or move across phases, and selecting one edits it in the properties panel; the plus below a card adds a step. |
+| `Customer action` / `Customer goal` / `Thoughts & feelings` | Read-only text of each step; when the phase is empty, it shows `Add customer action`, `Add customer goal`, or `Add thoughts`; selecting one selects the phase's first step and opens it in the properties panel. Thought cards show up to three lines while editing and the full text in Report mode. |
+| `Touchpoints` | Shows the touchpoints linked to the phase's steps (one pill per name); `Add touchpoint` ticks or unticks them by phase (ticking adds to every step in the phase, unticking removes from every step); per-step changes are made in the properties panel. `Create in library` at the bottom of the menu opens the library; when the library is empty, it shows `No touchpoints in the library yet`. |
+| `Sentiment` | 1–5 dot ratings per step and `Clear rating`; unrated steps show `Not rated`, and an empty column shows `Click a dot to score (left bad, right good)`. Report mode shows only the static result of rated steps. |
+| `Pain points` / `Opportunities` | Shows the pain points and their severity (High / Medium / Low) or the opportunities of each step in the phase; when empty, select `Add pain point` or `Add opportunity` to create one on the first step and open the properties panel. |
+
+### 4.3 Sentiment scale and emotion curve
+
+Sentiment has five levels: `1` `Frustrated`, `2` `Poor`, `3` `Neutral`, `4` `Good`, `5` `Delighted`; unrated steps show `Not rated`, and the rating can be cleared.
+
+The `Emotion curve` below the matrix connects ratings in step order, marks phase boundaries with dashed lines, and breaks at unrated steps (they do not count as neutral). Below the curve are the actor name (`Who is this map about? (one persona)` when no persona is linked) and the total number of steps. In edit mode you can select a curve point to jump to its step; in Report mode the points cannot be selected.
+
+## 5. Properties panel
+
+A floating card on the right of the matrix that expands automatically when you select an item. Its header shows the item type (`Journey step`, `Journey stage`, `Pain point`, `Opportunity`) and a close button. In Report mode it becomes a read-only summary showing only filled content, with no inputs or add and remove buttons.
+
+### 5.1 Journey step
+
+| Field or action | Meaning and result |
+| --- | --- |
+| Name | Step title, and the step name used in Overview and CSV. |
+| Customer action / Customer goal / Thoughts & quotes / Expectations | The first three show in the matching matrix layers and in Overview; Expectations shows in Overview and CSV; thoughts are best kept as the customer's own words. |
+| Description | Extra notes about the step, shown only in the properties panel. |
+| Sentiment | One of five levels; `Clear rating` returns it to unrated. |
+| `Touchpoints` | The plus opens the library; the list shows library touchpoints, and selecting one adds or removes the link; linked items appear as pills that can be `Unlink`ed. |
+| `Business processes` | The plus searches processes by name or key; results include name, key, and version, and selecting one links it; a linked item shows its name and version, the name opens `Open in run app` in a new tab, and the remove button unlinks it. A failed lookup shows `Process lookup failed — check the engine connection`; no match shows `No matching process`. |
+| Pain points / Opportunities | The plus next to the heading creates the matching item and switches to it; the list shows the items already on this step, and selecting one edits it. |
+| `Duplicate step` / `Delete` | Duplicate inserts a copy with its content and links right after the step; Delete confirms with `Delete this step?` and then removes the step and the pain points attached to it, while opportunities linked to it only lose this step reference and remain. |
+
+### 5.2 Journey stage
+
+| Field or action | Meaning and result |
+| --- | --- |
+| Name / Description / Stage boundary | Stage title and notes; Stage boundary states when the stage starts and ends and shows below the stage title in Overview. |
+| Stage colour | Eight preset colors, separate from Theme colour; the same palette is shared with Service Blueprint. |
+| `Add step` / `Delete` | Adds an empty step at the end of the stage; Delete confirms with `Delete this stage?` and then removes the stage and all its steps: pain points on those steps are deleted as well, while opportunities only lose those step references (named opportunities remain). |
+
+### 5.3 Pain point
+
+| Field or action | Meaning and result |
+| --- | --- |
+| Pain point / Description | The name shows in the matrix, Overview, and CSV. |
+| Step | Moves the pain point to another step, which also moves its position in the matrix column, Overview steps, and CSV rows. |
+| Severity / Status | Severity is `High`, `Medium`, `Low` (shown in the matrix, Overview, and CSV); Status is `Open`, `Resolved`. |
+| Impact / Frequency | Who or which later stages it affects, and how often it occurs. |
+| `Delete` | The confirmation title is `Delete`; confirming deletes this pain point and removes links from opportunities to it. |
+
+### 5.4 Opportunities
+
+The delete confirmation title is `Delete` and the body shows the opportunity name; confirming deletes only this opportunity.
+
+| Field or action | Meaning and result |
+| --- | --- |
+| Opportunity / Description / Improvement goal / Expected benefit | The name shows in the matrix and Overview; the other three record the improvement goal and expected benefit. |
+| Priority / Status | Priority is `High`, `Medium`, `Low` (shown in CSV); Status is `Idea`, `Planned`, `In progress`, `Done`. |
+| `Linked pain points` | Ticks pain points in the current journey; when there are none it shows `No pain points to link yet`. |
+| `Linked steps` | Determines which steps the opportunity hangs on; an opportunity with no step ticked does not appear in the matrix or CSV, but the record is kept. |
+| `Business processes` | The plus searches processes and shows names only in results; a linked item shows its name (which opens it in the run app) and a remove button. |
+
+## 6. Journey library
+
+Opens from `Library` in the toolbar, from the plus next to `Touchpoints` in the step properties panel, or from `Create in library` in the matrix. The dialog has two tabs, `Personas` and `Touchpoints`, and opens on Personas with the first item selected. `Add` in the left column creates an entry; edits in the right column are kept as a draft and written to the library only when you select `Save`. Closing the dialog or switching items before saving loses the edits.
+
+| Tab | Action | Effect and result |
+| --- | --- | --- |
+| `Personas` | `Save` / `Use in this journey` | `Save` is unavailable when nothing has changed; `Use in this journey` saves the current edits first, then sets this persona as the current journey's `Persona`, marked `In use`. |
+| `Touchpoints` | `Save` / `Add touchpoint` / `Unlink` | `Add touchpoint` and `Unlink` appear only when a step is selected on the canvas: they save the touchpoint first, then toggle its link to the current step. |
+| Both | `Delete` | The confirmation is `Delete this persona?` or `Delete this touchpoint?`; confirming deletes the entry and removes references from journeys or steps, while journey maps stay unchanged. |
+
+### 6.1 Persona fields
+
+| Field | Meaning and where it shows |
+| --- | --- |
+| Name / Role | The name and identity shown in the library, persona lists, the Overview actor card, and the curve footnote. |
+| Avatar URL | Image link; when empty, Overview shows the initials of the name. |
+| Profile / Description | Industry, size, seniority, and so on; Overview prefers Profile and falls back to Description. |
+| Goals / Typical pain points | Shown in the Overview actor card; Needs, Behaviours, and Expectations are for cross-journey reuse only. |
+
+### 6.2 Touchpoint fields
+
+| Field | Meaning and result |
+| --- | --- |
+| Name / Type | The name shows in the matrix, step properties panel, Overview, and CSV; Type is `Digital`, `Human`, `Physical`, `AI`. |
+| Channel / Related system / Owner / Description / Tags | The touchpoint's channel, supporting system, maintainer, and extra notes. |
+
+## 7. Version history
+
+Opened from `Version history` in `More` (edit mode only). Each journey map keeps up to 20 snapshots; older ones are cleared beyond that, and automatic backups count toward the 20.
+
+| Element | Effect and result |
+| --- | --- |
+| `What changed` | When left empty, the save time is used as the title; pressing Enter in the field is the same as `Save version`. |
+| `Save version` | Saves the current content first, then stores the whole journey map as a snapshot. |
+| Version entries | Show the note or time, the save time, and the step count, newest first. |
+| `Restore` | Expands the hint `Restoring overwrites current content (a backup is saved first).`; `Restore now` first stores the current content as an `Auto backup before restore` snapshot, then restores the selected version and closes the dialog. |
+| `Delete version` | Deletes the snapshot immediately without deleting the current document or affecting other snapshots; it cannot be recovered. |
+
+## 8. Overview view
+
+Selecting `Overview` replaces the matrix area with a read-only long page; it is the same document as the matrix and follows edits in real time.
+
+| Block | Content |
+| --- | --- |
+| Header | Name (`Untitled journey map` when unnamed), status, `Journey goal` (or the scenario when empty), `Scope`, `Owner`, `Category`, `Version`, and `Tags`; empty items are not shown. |
+| Actor card | When a persona is linked, shows the avatar or initials, name, role, profile (or description when no profile), goals, and typical pain points. |
+| Emotion curve | Shown when at least one step is rated; shares ratings with the matrix. |
+| Phase sections | Phase name, stage boundary, stage color, and the phase's average sentiment dot; each step shows its number, name, customer action, sentiment, customer goal, thoughts and feelings, expectations, linked touchpoints, pain points, and opportunities. |
+| Interaction | Selecting a step or curve point switches back to Matrix, selects that step, and opens the properties panel. |
+
+## 9. Report mode
+
+After entering `Report mode`:
+
+* The name becomes plain text; save status, cloud sync status, Undo / Redo, Guide, Library, and the properties panel entry are hidden; any open menu, the library, Version history, dialog, or confirmation closes as well, and the selected item is deselected.
+* Journey details becomes read-only key-value pairs; the matrix does not allow dragging phases or steps, changing sentiment ratings, or adding or deleting phases, steps, pain points, or opportunities; in-cell plus buttons are hidden, `Information layers` becomes a plain text heading, and `Thoughts & feelings` is no longer truncated.
+* `Matrix` / `Overview` switching, `Exit report mode`, and `More` (keeping only `Export CSV (Excel)`) remain.
+* Selecting a phase, step, pain point, or opportunity shows a read-only summary in the properties panel; when the item has nothing filled in, it shows `Nothing has been filled in for this item yet`.
+* It does not change the content; refreshing, leaving the canvas, or switching records returns to edit mode.
+
+## 10. Guide
+
+`Guide` in the list page header or on the canvas opens a full-page guide titled `Journey map · Guide`; `Back` at the top left returns to where you opened it. The content is fixed and does not change the current journey map. It covers, in order: where journey maps fit in the method, aligning vocabulary, the five elements of a usable journey map, field-by-field guidance (definition, wording, examples, and counter-examples), phase-splitting references (high-value decisions such as buying a car, e-commerce hardware purchases, and B2B internal tool rollouts), boundaries with experience maps, service blueprints, and user-story maps, what the investment returns, and the working path and common issues in this tool.
+
+## 11. Related actions
+
+* [About Customer Journey Maps](/en/bestpractices/aboutjourneymap/)
+* [How to map a customer journey with the matrix and locate emotional lows](/en/howto/build/journey-model/)
+* [How to build and reuse personas and touchpoints](/en/howto/build/journey-assets/)
+* [How to save and restore journey map versions](/en/howto/build/journey-versions/)
+* [How to review a journey with Overview and Report mode](/en/howto/build/journey-review/)

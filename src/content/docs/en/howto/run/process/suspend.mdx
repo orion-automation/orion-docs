@@ -1,0 +1,41 @@
+---
+title: How to suspend or activate a process definition
+description: Suspend or activate the selected version, optionally update its running instances, and set when the change runs.
+sidebar:
+  order: 7
+---
+
+Suspend the currently selected process definition version (pausing new instance starts) or activate it again, optionally handling running instances of that version at the same time. Suspending does not delete the definition, instances, or history data. For field and message descriptions see [Process definitions interface reference](/en/reference/run/process/); for background see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin`, and you can open the Run module.
+* You have opened the detail page of the target process definition, as described in [How to find a process definition and open its details](/en/howto/run/process/).
+* The action applies only to the currently selected version; if the process has several versions, first confirm the version number in the info strip.
+
+## Steps
+
+1. On the detail page toolbar, confirm the currently selected version and click `Suspend Definition` (when it is not suspended) or `Activate Definition` (when it is suspended).
+2. In the `Suspend Process Definition` or `Activate Process Definition` dialog, confirm that the target is the currently selected version and that other versions are not affected.
+3. To handle running instances of that version at the same time, select `Also update running process instances`: when suspending, those instances are suspended as well; when activating, suspended instances are activated as well. If it is not selected, existing instances are unaffected.
+4. To run the action on a schedule, choose a date and time in `Execution time (optional)`; leave it empty to run immediately.
+5. Click `Suspend` or `Activate` in the lower-right corner of the dialog.
+
+## Expected result
+
+* The success message `Process definition suspended` or `Process definition activated` appears, the state in the definition info strip becomes `Suspended` or `Not Suspended`, and the toolbar button switches to the other label.
+* After suspension, new instances can no longer be started with this version (the start page blocks it and tells you to activate the definition first); if `Also update running process instances` is selected, running instances of this version are suspended or activated together.
+* History data is not deleted by suspension, and normal use resumes after activation.
+* When the action fails, the dialog stays open and shows the reason; you can fix it and try again.
+
+:::caution[Suspending is not deleting]
+Suspending only stops this version from accepting new instances; the definition, instances, and history data are all still there. Deleting is an irreversible cleanup; see [How to delete a process definition or process instances and send a signal](/en/howto/run/process/more/).
+:::
+
+## Related reading
+
+* [How to find a process definition and open its details](/en/howto/run/process/): the page that hosts the suspend and activate entry points.
+* [How to start a process](/en/howto/run/process/start/): starting is blocked after suspension.
+* [How to switch views and versions and refresh data](/en/howto/run/process/view/): confirm the current version before acting.
+* [How to delete a process definition or process instances and send a signal](/en/howto/run/process/more/): the difference between deleting and suspending.
+* [Process definitions interface reference](/en/reference/run/process/): complete description of the dialogs and messages.

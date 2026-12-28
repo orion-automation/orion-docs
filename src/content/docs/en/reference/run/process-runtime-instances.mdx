@@ -1,0 +1,52 @@
+---
+title: Process definition · Runtime · Process instances tab
+description: Find unfinished instances of the current version with quick and advanced filters and open their details.
+sidebar:
+  order: 5
+---
+
+This tab answers which instances of this process definition version are still running and where they are stuck. It lists only unfinished instances of the selected version (both active and suspended); for finished instances, see [Process definition · History · Process instances tab](/en/reference/run/process-history-instances/). For the tab bar, count rules, and shared definition info bar, see [Process definition runtime view reference](/en/reference/run/process-runtime/). For the page shell and toolbar, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. Filtering instances
+
+### 1.1 Quick filters
+
+All conditions in the top filter bar combine; changing any condition returns the list to page 1 and re-runs the query.
+
+| Control | Purpose and behavior |
+| --- | --- |
+| Diagram activity filter | After a node is selected on the process diagram, only instances currently stopped at that node are kept. Selecting the same node again or selecting the activity tag in the filter bar clears the filter. |
+| `With Incident` | Shows only instances that have incidents. |
+| `Suspended` | Shows only suspended instances (advancement is paused). |
+| Business key search | Matches business keys by containment; clearing the input restores all instances. |
+| `Advanced query` | Opens the `Set query conditions` dialog; the number on the button is the count of active advanced conditions. An advanced condition with the same name overrides the corresponding quick filter. |
+
+### 1.2 Advanced query
+
+The dialog locks the current process definition and provides four tabs: `Business, State & Incidents`, `Time Ranges`, `Relations & Activities`, and `Variables & OR`. The number on each tab is the number of conditions filled in on that tab in the current draft.
+
+- **`Business, State & Incidents`**: Filters by instance ID, business key (exact, contains, multi-value list, or exclusion), initiator, and tenant. Checkboxes narrow to top-level instances only, instances without a tenant only, or instances with failed jobs that can still be retried. Incident conditions can limit the type (failed job, failed external task), state, message, and incident IDs, or query only instances that have incidents or root incidents. `Instance State` is fixed to `Unfinished (unfinished)` and cannot be changed.
+- **`Time Ranges`**: Limits start time, end time, activity execution time, or job execution time with lower and upper bounds.
+- **`Relations & Activities`**: Finds instances by root, parent, or child process instance, or by parent or child case instance; finds by lists of current, executed, or active activity IDs.
+- **`Variables & OR`**: Expert options for filling in variable condition JSON and OR query JSON; values must be JSON arrays. Variable names or values can also be matched case-insensitively. If either JSON is not a valid array, `Query` is blocked and that tab shows `Variables or OR queries must be valid JSON arrays`.
+
+At the bottom of the dialog, `Cancel` closes it without applying the draft; `Reset conditions` clears the draft (the state stays fixed to `Unfinished (unfinished)`) and takes effect only after `Query`; `Query` applies the conditions, closes the dialog, syncs shared conditions back to the quick filter bar, and re-runs the query.
+
+## 2. Instance list
+
+| Column | Meaning |
+| --- | --- |
+| `Instance ID` | Unique identifier of the process instance, used to point to it in logs or when asking for help. Selecting a row opens the Runtime view of that instance's details. |
+| `Business Key` | Business identifier passed when the instance was started; shows `—` when not set. |
+| `State` | `ACTIVE` means the instance is running; `SUSPENDED` means the instance is suspended and processing is paused until it is activated. |
+| `Start Time` | When the instance started. The list is sorted by start time, newest first, by default. |
+
+The Runtime list has no `End Time` column because unfinished instances have no end time yet. When nothing matches, it shows `No matching process instances`; when loading fails, it shows `Failed to load process instances`.
+
+## 3. Related reading
+
+* [Process definition runtime view reference](/en/reference/run/process-runtime/): tab bar, count rules, and definition info bar.
+* [Process definition · History · Process instances tab](/en/reference/run/process-history-instances/): the tab of the same name that lists all instances in the History view.
+* [How to search process instances](/en/howto/run/process/find-instance/): using the engine-wide instance search page.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): monitoring a single instance from its details.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): reviewing the full trail of finished instances.

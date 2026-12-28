@@ -1,0 +1,58 @@
+---
+title: About Document AI
+description: How Document AI turns PDF, Word, and Excel documents into schema-validated JSON, plus its boundaries and Beta limits.
+sidebar:
+  order: 26
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+Document AI is a Beta component in the Capability Center that reads documents into **structured JSON**: it processes documents according to the file types, model, prompts, and output JSON Schema you configure; the result returned by the model must pass Schema validation, and when it does not conform the model generates again; if it still does not conform after the retries are used up, the run is judged as failed. In a process, specify one file variable and the validated result is written back.
+
+## 1. The problem it solves
+
+Contracts, invoices, expense claims, and reports mostly arrive as PDF, Word, or Excel files, and a process often needs only a few fields from them. Asking a model to "output JSON" is not hard; making the result stable and usable is: fields may be missing, types may not match, or explanations may be mixed in.
+
+Document AI turns "read the document, extract fields, validate strictly, retry when needed" into configuration: model output must pass JSON Schema validation, and non-compliant output is a failure.
+
+## 2. What it is and what it is not
+
+* **A reusable document extraction configuration**: file types and limits, model, two prompts, output Schema, timeout, and retries.
+* **Not a general OCR tool or a document management system**: it only turns documents into structured results for processes; it does not archive, index, or store original documents.
+* **Not an arbitrary script**: the output structure is constrained by JSON Schema; document text is treated only as data to extract from, and even if it contains instructions, they do not change the requirements you set.
+* **It does not treat non-compliant results as success**: the model generates again only when the output does not conform; if it still does not conform after the retries are used up, the run is judged as failed; rerunning the same file with the same configuration usually gives the same result.
+
+## 3. Processing path and key concepts
+
+| Concept or stage | Meaning |
+| --- | --- |
+| External task and Topic | Runs as an external task; the Topic must match the executor subscribed to it, and when empty the default `ORION_DocumentIntelligence` is used. |
+| Allowed file types | Seven types can be selected: `PDF`, `Word (DOCX)`, `Excel (XLSX)`, `CSV`, `PowerPoint (PPTX)`, `Plain text (TXT)`, `Markdown`; calls with unchecked types are rejected. |
+| File limits | Per-file size, total size per call, and PDF page count; files over the size limit are rejected outright, and a PDF over the page limit has only the first N pages parsed, with a warning. |
+| Model | Uses the same model configuration as agents, and a copy can be imported from a model record; the timeout limits how long one call waits. |
+| Prompts | System prompt defines the role and requirements; Extraction prompt says what to extract, and the document text is appended after it before being sent to the model. |
+| Output JSON Schema | The model's returned JSON is validated against it; when the content is not a valid JSON object it cannot be saved, and when it is empty or invalid the configuration cannot be published or selected in a process. |
+| JSON repair retries | Lets the model generate again when the output does not conform; choose `No retry`, `Retry once` (default), or `Retry twice`. |
+| Pre-publish checklist bar | Stays under the tabs and lists missing items that block publishing: no file type selected, both prompts empty, Schema empty or invalid, model address or name not filled. |
+
+## 4. Relationship to other modules
+
+* **Model**: copies one model from a model record, and the two are no longer linked afterwards; model testing happens on the model detail page.
+* **Process**: a service task references a published configuration with a valid Schema from the `Quick set` dropdown in the **General** group of the properties panel, on the **Capability Center** tab. Selecting it copies the Topic, prompts, and Schema to the node; later changes to the Capability Center configuration do not affect existing nodes until the configuration is selected again.
+* **Node**: holds the name of the process variable that receives the document, with only one supported and no expressions allowed; the prompts and Schema on the node can be edited directly, and clearing one means that part is not used. After success the result is written to `idpResult` by default.
+* **Executor**: a custom Topic must match the executor subscription; the document to process comes from a file-type variable in the engine.
+
+## 5. Design trade-offs and Beta limits
+
+* **Schema validation rather than relying on the model**: output must pass Schema validation, and non-compliant output is retried at most twice, which gives later nodes a stable structure; the trade-off is that an overly strict Schema may judge usable output as failed, while an overly loose one loses the constraint.
+* **Reject over the limit; for PDFs, read only the first pages when over the page limit**: files over the size limit are rejected outright without calling the model, to control cost and waiting time; a PDF over the page limit has only the first N pages read, which may miss content later in the file.
+* **The node saves its own copy of the prompts and Schema**: the node's values are used at runtime, so one node can be adjusted on the fly, and later changes to the record in the Capability Center do not affect existing nodes; the trade-off is that after the record is updated the configuration must be selected again, and selecting it again clears the node's existing task inputs.
+* **Beta stage**: only one file variable is supported; configuration is imported and exported as a full snapshot, and model keys and custom Topics need to be confirmed again after migration.
+
+## Start here
+
+* Fields, checklist bar, and process panel: [Document AI configuration reference](/en/reference/build/idp/)
+* Configuring and publishing: [How to configure document extraction](/en/howto/build/idp-configure/)
+* Using it in a process: [How to connect Document AI to a process](/en/howto/build/idp-use/)

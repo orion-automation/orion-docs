@@ -1,0 +1,188 @@
+---
+title: Work Hub reference
+description: "Work Hub home and shell: date, input box, count cards, recently used, insight highlights, Stella panel and scan dialog."
+sidebar:
+  order: 1
+---
+
+Work Hub is the home page you see by default after opening `Work`. It brings together the date and greeting, an input box for asking Stella directly, the tasks and recently used items in `My Work`, the `Insight highlights` board, and the phone scan entry at the bottom. This page explains each area, the meaning of the numbers and where selecting something leads; for where the module sits see [About the Work module](/en/bestpractices/aboutwork/), and for daily steps see [How to plan your day in Work Hub](/en/howto/work/workzone/).
+
+## 1. Module shell and left navigation
+
+Every page in `Work` shares the same shell: a navigation bar on the left and the current page in the main area; on Inbox, Processes and other pages, opening the assistant also shows a Stella panel on the right.
+
+The breadcrumb at the top of the module reads `Home › Work › <current page>`, where the `Work` level returns to Work Hub; when you enter the request list of a process it reads `Home › Work › Processes › <process name>`.
+
+The left navigation is fixed to seven items from top to bottom and always shows all of them:
+
+| Navigation item | Page |
+| --- | --- |
+| `Work Hub` | This page (the Work Hub home). |
+| `Inbox` | Tasks assigned to you, in your group, overdue, delegated in and out and completed, plus the calendar view; see [Inbox reference](/en/reference/work/inbox/). |
+| `Processes` | The catalog of processes you can start and the request list of each process; see [Process catalog reference](/en/reference/work/process-catalog/). |
+| `Agents` | The list of business agents you can talk to and their conversation pages; see [Agents reference](/en/reference/work/agents/). |
+| `Apps` | The business apps the organization has connected; see [Apps reference](/en/reference/work/apps/). |
+| `Delegations` | Delegations you have given and those others have given you; see [Delegations reference](/en/reference/work/delegation/). |
+| `Insights` | Business KPIs and subscribed updates; see [Insights reference](/en/reference/work/insights/). |
+
+* The item for the current page is highlighted; on a subpage (such as a process's request list) no navigation item is highlighted.
+* At the top of the navigation is a collapse button that shows `Collapse sidebar` when expanded and `Expand sidebar` when collapsed. When collapsed only icons show, and hovering over an icon shows its name; selecting any navigation item expands it again automatically.
+* The right edge of the navigation can be dragged to change its width, and double-clicking the handle toggles between expanded and collapsed; dragging it narrow enough collapses it into an icon bar automatically. The width and collapsed state are remembered on this device and kept the next time you open it.
+* At the bottom of the navigation the word `Work` is fixed and cannot be selected.
+* When the account has no access to the Work module, the whole page shows `No access`, and neither the left navigation nor the page content is shown.
+
+## 2. Welcome area
+
+The welcome area is fixed at the very top of the page and stays pinned to the top as you scroll down. It contains the date, `Refresh` and the greeting:
+
+| Element | Description |
+| --- | --- |
+| Date | Shows today's date and weekday in the time zone of this device, such as `Monday, December 28, 2026`. |
+| `Refresh` | Sits next to the date. Selecting it reads my tasks, my started processes, process activity and the business app list again; it cannot be selected again while the icon is spinning. `Insight highlights` and the `Acting for others` card do not update with it. |
+| Greeting | Shown in large text as `{greeting}, {name}.`. The greeting changes by time of day: `Good early morning`, `Good morning`, `Good afternoon`, `Good evening`, `Good night`; when the display name is unavailable it falls back to the email, then the account. |
+
+## 3. Home input box
+
+The input box on the home page is the entry for asking Stella a question; after the first sentence is sent, the Stella panel opens on the right and the conversation continues in the panel.
+
+| Element | Description |
+| --- | --- |
+| Placeholder | `Tell me what you want to get done, e.g. "Summarize my work today"`. |
+| `@ agent` | The button at the bottom left of the input box. Selecting it or typing `@` directly opens a candidate menu (title `@ agent`) that lists only business agents you can talk to and does not include the built-in assistant Stella; after you select one, the mentioned agent appears above the input box as an `@name` tag, and `×` on the tag removes it. When there is nothing to choose it shows `No agents available`, and when nothing matches it shows `No matching agents`. |
+| Send key | The send button at the bottom right of the input box; it is greyed out when there is no input. Press Enter to send (selecting characters in a Chinese input method does not send by mistake); after sending, the input box clears, the Stella panel opens and this sentence is sent automatically. Answers appear only in the panel; the home page does not show them. |
+| Attachment | The input box has no attachment entry. |
+| `⌘K` / `Ctrl+K` | Valid only on the Work Hub home: when focus is not in the input box, pressing it puts the cursor in the input box — in the panel's input box when the Stella panel is open, in the home input box when it is not; the shortcut itself does not open the Stella panel. It does nothing when focus is already in the input box; other pages do not have this shortcut, and on Inbox, Processes and other pages use the `Ask Stella` button on the page to ask the assistant. |
+
+## 4. My Work
+
+To the right of the `My Work` title are two tabs: `Tasks & processes` (selected by default) and `Recently used`. Switching to `Recently used` changes only what this area shows and does not change the current page.
+
+### 4.1 Tasks & processes
+
+This tab lists what to handle today and the processes I started as count cards. The first five always appear; the sixth appears only when there is a delegation to me in effect:
+
+| Card | Description on the card | What the number means | Where selecting it leads |
+| --- | --- | --- | --- |
+| `Overdue` | `Past the promised date` | Number of tasks assigned to you whose due time has passed and are still unfinished; when there are tasks over 7 days old, the card also shows `{count} past 7 days`. | Goes to `My tasks` in Inbox, filtered to `Overdue`. |
+| `Due today` | `Due by the end of today` | Number of tasks assigned to you that are due by the end of today and not yet past their time. | Goes to `My tasks` in Inbox, filtered to `Due today`. |
+| `Pending` | `Everything assigned to you` | All unfinished tasks assigned to you; the card also shows `{count} new` and the change compared with the same time yesterday (such as `+20%`, `-10%`). | Goes to all tasks under `My tasks` in Inbox. |
+| `Running` | `Started by you, still open` | Number of processes you started that have not ended (it counts processes, not tasks); the card also shows `{count} closed` and the change compared with the same time yesterday. | These two cards have no list that opens directly in the current version; selecting them returns to the Work Hub home. To view processes you started, go to the `Processes` page. |
+| `Open 7+ days` | `Still open after a week` | Number of processes you started over 7 days ago that are still open; the card also shows how long the oldest one has lasted, such as `Oldest {days} days`. | Same as `Running`. |
+| `Acting for others` | `Tasks under those grants` | Appears only when there is a delegation in effect (the whole card is hidden when there is no delegation, and 0 is not shown). The number is the total of tasks you can act on under all active delegations; when there are many active delegations and only some were counted, it shows `at least`. | Goes to Inbox and directly selects the delegation with the most tasks to act on. |
+
+* The change in the bottom right corner of a card only shows the increase or decrease compared with the same time yesterday; the color of the direction does not mean good or bad.
+* When a number cannot be read it shows `—`, not 0.
+* When any kind of data fails to load, `Some of this could not be loaded.` and `Retry` appear under the card; selecting `Retry` reads all data on the page again.
+
+### 4.2 Recently used
+
+This tab shows at most 5 cards, with the most recently used first, mixing processes, agents and business apps; the type is told by the color of the icon at the top right of the card (one each for processes, agents and business apps), with no text label.
+
+| Card type | Description on the card | Where selecting it leads |
+| --- | --- | --- |
+| Process | `Recent instances of this process — continue or start again` | Goes to the request list of this process. |
+| Agent | `Pick up where the last conversation stopped` | Goes to this agent's conversation page; the page opens on a new conversation by default, and to continue the last one, select `History` at the top right of the conversation page to open previous conversations. |
+| Business app | The app's own introduction; some cards also show a task number, such as `8` `to approve`. | Opens the corresponding business app. |
+
+* Recorded when: opening a process card on the `Processes` page, entering a process's request list, opening an agent's conversation page, or opening a business app from `Recently used`. Using the same object again moves it to the front; at most 30 records are kept, and only the latest 5 are shown here.
+* Records are kept for each account only in this browser on this device and cannot be seen after switching accounts or devices.
+* When there are no records yet, this area shows recent business apps instead (at most 5).
+* Only when there are neither usage records nor business apps to show does it show `Nothing used yet`.
+* This area does not update with `Refresh` in the welcome area; it reads again only when you enter Work Hub again.
+
+## 5. Insight highlights
+
+`Insight highlights` mixes business KPIs and updates into a read-only board below `My Work`. To the right of the title there is only one entry, `Go to insights`; selecting it goes to the `Insights` page.
+
+| Element | Description |
+| --- | --- |
+| Tiles | The board is made of tiles of different sizes, each showing one metric or one update: metrics show the name and the value for this period, some with analysis on the back; updates show the title and summary, some with a cover image and a `Pinned` tag. Selecting a metric tile goes to the metric detail page, selecting an update tile goes to the update detail page; the back of the headline metric tile has `All metrics`, and selecting it goes to the Business KPIs section of the Insights page. |
+| Automatic switching | Each tile switches on its own after a while: front first, then back, then the next item. It pauses while the mouse rests on the whole board, while keyboard focus is inside the board, or when you switch to another browser tab; when the system has "reduce motion" on, the board stays still without switching. This area has no manual page turning, filter, search or subscribe entry. |
+| Loading | Shows placeholder blocks the same size as the tiles. |
+
+There are four empty states for the connection, and every way to handle them is on the `Insights` page:
+
+| Message shown | Meaning | Where to handle |
+| --- | --- | --- |
+| `Content service not connected yet`, with `Add an access token under Manage subscriptions on the Insights page and content appears here.` below | No access token has been entered yet. | Go to `Manage subscriptions` on the `Insights` page and enter an access token once. This area has no configuration button. |
+| `No channel selected`, with `No channel is selected yet on the Insights page. Choose one and updates appear here.` below | Connected, but no channel is selected. | Go to `Manage subscriptions` on the `Insights` page and select channels. |
+| `Nothing published yet`, with `The first published entry will show up here.` below | Nothing has been published in the content library yet. | Wait for the first entry to be published and it appears automatically. |
+| `Could not load subscribed content`, with the failure reason or `Check whether the access token expired, or try again later.` below | Loading failed. | Select `Retry` on the right, or check whether the access token has expired. |
+
+## 6. Bottom of the page: phone scan entry
+
+At the very bottom of Work Hub, centered in one line, is `Scan to open ORION Mobile`; selecting it opens [Open on your phone: scan dialog](#8-open-on-your-phone-scan-dialog).
+
+## 7. Stella panel
+
+Stella is part of the `Work` shell; switching pages inside the module does not close the panel, and the conversation is not lost.
+
+### 7.1 Opening and position
+
+* Opens after you send the first sentence from the input box on the Work Hub home; on Inbox, Processes and other pages, open it with the `Ask Stella` button on the page.
+* When the screen is wide enough it shows as a column side by side on the right, and its left edge can be dragged to change the width, double-clicking to restore the default width; when the screen is not wide enough it becomes an overlay floating on the right with a translucent backdrop behind it, and selecting the backdrop closes it.
+* The panel width is remembered on this device and kept the next time you open it.
+
+### 7.2 Panel header and empty conversation
+
+| Element | Description |
+| --- | --- |
+| Header | Shows `Stella` and an `AI` marker; on the right are `Clear` (appears only after there are messages) and the close button `×` (hover hint `Close assistant`). |
+| `Clear` | Clears the conversation on the current screen, the saved history and the text in the input box at the same time; after clearing, refreshing the page does not bring it back. |
+| Close button | Closes the panel; the conversation is still kept and is there the next time you open it. |
+| Welcome area | When there are no messages yet it shows the title `AI Work Assistant` and the description `The assistant looks things up and explains them; it never submits or approves for you.` |
+| Suggested questions | The welcome area has four buttons that send when selected: `Summarize my work`, `Find pending approvals`, `Which processes can I start?`, `What do my tasks ask me to fill in?`. |
+
+### 7.3 Input and keeping across pages
+
+* The placeholder in the input box at the bottom of the panel is the same as on the home page; at the bottom left is `@ agent`, and on the right is the send button (greyed out when there is no content). While an answer is being generated the send button becomes a stop icon (hint `Stop`); selecting it stops generation and keeps the text already output. The input box has no attachment entry.
+* Switching to any page within `Work` keeps the panel open and the conversation intact.
+* When you refresh the page, sign in again or come back to `Work` from another app, the conversation is read back from the browser on this device, up to the latest 200 messages per account; after switching accounts you see the new account's own history.
+
+### 7.4 Capability boundaries
+
+* Only looks up and explains; it does not submit, approve, start processes, create tasks, change data or send messages for you.
+* Does not open pages for you, only gives clickable entry buttons in the answer.
+* Reads only information the current account has permission to see; when it cannot find something it says so truthfully and does not make up tasks, numbers or processes.
+
+### 7.5 Elements in an answer
+
+An answer may contain the following elements from top to bottom:
+
+| Element | Description |
+| --- | --- |
+| Thinking process | Appears when the assistant gives thinking content: while generating it shows `Thinking…` and the thinking text; after it ends a line `Thought process` appears that can be expanded and collapsed. |
+| Working on it | While waiting for an answer it shows `Working on it…`. |
+| Source marker | An answer generated in full carries a small `Preview` badge at the end; a quick summary generated instead carries a small `Quick summary` badge before the body. |
+| Body | The formatted answer text. |
+| Task cards | When an answer involves tasks, task cards are grouped under `Overdue` and `Just arrived` below the body. Each card shows the task name, process and subject, and a due hint (such as `Overdue by 2 days`, `Due in 3 hours`, `Today 14:00`); group tasks nobody has claimed yet carry a `To claim` tag. Selecting a card goes to Inbox and selects this task, and for a group task it switches to the `Group tasks` tab first. When you ask an approval question and there is no task, the body says `Nothing is waiting for your approval right now.`. |
+| Jump buttons | One per line, at most 4, with common labels such as `Open task inbox`, `Open process catalog`, `Open my tasks`, `Go to My tasks`, `Go to Overdue`, a process name or a task name; the button content changes with the answer, and selecting it jumps to the corresponding page. |
+| Checked marker | A small line noting what was checked, such as `Checked today's work`, `Checked your to-dos and unclaimed tasks`, `Checked what needs attention`, `Checked what you can start`, `Entry point ready`, showing which information this answer checked. |
+
+### 7.6 Quick summary when the assistant cannot answer in full
+
+* When the assistant is not switched on, does not answer this turn, or cannot be reached, a notice above the answer explains that this is a quick summary, for example `The assistant is not switched on yet, so this is a quick summary.`, `The assistant did not answer this time, so here is a quick summary.`, `The assistant cannot be reached right now, so this is a quick summary.`.
+* The quick summary body is a `Today at a glance`: it lists the total tasks, overdue count and due-today count, and adds processes you can start, what a task asks to fill in, or tasks waiting for you depending on the question, with the same clickable jump buttons and a repeated `The assistant looks things up and explains them; it never submits or approves for you.` at the end.
+* When no answer can be put together it shows `I could not put an answer together — try asking in another way.`; when the whole thing fails and there is no content it shows `The assistant could not answer. Please try again.`.
+
+### 7.7 @ other business agents
+
+* After you enter `@` one or more business agents in the input box, the mentioned agent answers the question and its name appears above the answer; when several are mentioned, Stella gives one summary after all have answered; when only one is mentioned, it answers directly. Above the message it marks who was mentioned as `@name`.
+* A mentioned agent can see the overview from the Work Hub home: task count, overdue count, due-today count, process exception count, the number of agents working, and at most 8 task names or process names.
+* When a mentioned agent does not have conversation enabled it shows `This agent has no model connection configured yet.`; when it cannot be reached and there is no content it gives `The agent cannot be reached right now, so this is a quick summary.`.
+* The conversation has no export, share or rename entry; cards, buttons and markers in the answer are saved with the conversation and remain after refresh.
+
+## 8. Open on your phone: scan dialog
+
+The dialog opened by `Scan to open ORION Mobile` at the bottom of Work Hub is as follows:
+
+| Element | Description |
+| --- | --- |
+| Title and close | The title is `Open on your phone`; the `×` at the top right, selecting the backdrop or pressing Esc all close it. |
+| QR code | Scan with a phone camera to open the mobile home. When the QR code fails to generate, `The QR code could not be generated — use the address below.` appears in its place. |
+| Hint | `Scan with your phone camera — same account.` |
+| Address | Below the QR code is a full address in one line; selecting it copies it to the clipboard, with the hover hint `Copy address`; there is no extra notice after copying. |
+| Local address hint | When the current page is opened at this computer's local address, an extra line appears below the address: `Local address — open this page via LAN IP, then scan.`; it does not appear when the page is opened via a LAN address or the official URL. |
+| `Close` | The only button at the bottom of the dialog. |
+
+The phone can do less than the computer; for the specific differences see [Mobile vs. desktop differences](/en/reference/work/mobile/).

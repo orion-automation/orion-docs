@@ -1,0 +1,186 @@
+---
+title: My Business Architecture reference
+description: My Business Architecture columns, code rules, batch enabling, Excel import, and the process editor dialog.
+sidebar:
+  order: 2
+---
+
+**My Business Architecture** is a tab in the **Process Governance** area below **Build › My Engines**, independent of the engine list above. It maintains business domains, business capabilities, and process groups, and generates process codes for processes. For purpose and trade-offs see [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/); for task steps see [Related tasks](#related-tasks) at the end. Process groups appear as `Process group` in the process editor; both refer to the same level.
+
+## 1. Toolbar and status row
+
+At the top of the page are the description, `Search`, `Import Excel`, and `Add Domain`. The architecture tree expands only the first business domain by default; the arrow at the start of a row and `Expand All` / `Collapse All` in the column header expand or collapse levels.
+
+| Element | Purpose |
+| --- | --- |
+| `Search` | Filters the architecture tree by the name or code of a business domain, business capability, or process group; matching levels expand automatically; when nothing matches it shows `No matching process groups`. |
+| `Import Excel` | Opens the `Import Business Architecture` dialog (see [Section 3](#3-import-excel-dialog)). Reading and previewing do not change the architecture; the merge is saved only after the import is confirmed. |
+| `Add Domain` | Appends a custom business domain at the end of the architecture tree; see [Adding and deleting entries](#24-adding-and-deleting-entries). |
+
+The status row shows the enabled count for the whole configuration and the save state:
+
+| State | Meaning |
+| --- | --- |
+| `Enabled {enabled} / {total}` | Enabled process groups out of all process groups in the whole architecture, unaffected by search or collapse. |
+| `Saving…` / `Saved` | A change is being saved / the most recent change was saved. |
+| `Changes were not saved. Please try again` | This change did not save; the previously saved configuration is still in effect — try again later. |
+| `Configuration could not be loaded; defaults are shown` | The configuration saved in this browser could not be read, so the table temporarily shows the default state of the platform preset catalog; changes you saved earlier are not shown — refresh the page and try again. |
+| `Imported: {addedDomains} domains, {addedCapabilities} capabilities, {addedGroups} process groups added; {updatedGroups} process groups updated; {disabled} disabled.` | The result of the most recent import; it remains until the import dialog is opened next time. |
+
+The table has no Save button: checking enable, changing codes, changing serial numbers, renaming, adding, deleting, and importing all save automatically; changes not yet finished saving continue to save when you leave the page.
+
+## 2. Architecture tree table
+
+### 2.1 Columns and behavior
+
+| Column | Description |
+| --- | --- |
+| `Enabled` | The switch on process group rows, deciding whether the group can be used for process assignment. The checkboxes on business domain and capability rows are batch switches with three states: all enabled, partially enabled, none enabled; they act on all process groups under the node regardless of search or collapse. The header checkbox acts on the whole configuration; selecting it again when everything is enabled opens a confirmation dialog. |
+| `Business Domain / Capability / Process Group` | Name and level. Preset entries show their name in the interface language and cannot be renamed in the table; custom and imported entries have editable names, showing `Untitled` when empty. |
+| `Code` | Editable on every level; rules are in [2.2 Code and process code rules](#22-code-and-process-code-rules). Business capability codes do not enter the process code. |
+| `Next Number` | Editable on process group rows only: the serial number the next process will use, an integer from 1 to 999999, applied on blur or Enter; values below 1 become 1, values above the limit become 999999, and text that is not a number becomes 1. Business domain and capability rows show `—`. |
+| `Process Code Preview` | On process group rows, shows the full code built from the current business domain code, process group code, and next number; shows `Incomplete code` when the code is incomplete. Business domain and capability rows show the number of enabled process groups under them out of the total, `{enabled}/{total} enabled`. |
+| `Actions` | Only custom and imported entries have `Delete`; preset entries have no delete option. |
+
+Business capability is an optional grouping level; process groups attached directly to a business domain follow the same enable, code, serial number, and preview rules as process groups under a business capability.
+
+### 2.2 Code and process code rules
+
+A code must start with an uppercase letter, contain only uppercase letters and digits, and be at most 12 characters long. On input, the entry is automatically converted to uppercase, characters other than letters and digits are removed, and it is truncated to 12 characters; when the result is empty, starts with a digit, or still breaks the rules, the code cell shows `Codes must start with a letter, contain only uppercase letters and digits, and be at most 12 characters`.
+
+A process code is built as the business domain code, an underscore, the process group code, an underscore, and the serial number; the serial number is padded with leading zeros to four digits, and numbers above 9999 display as they are. For example, business domain code `STRAT`, process group code `G02`, and next number `7` display as `STRAT_G02_0007`. When the business domain code or process group code is invalid, it shows `Incomplete code`, and that process group cannot generate a code in the process editor.
+
+The next number is the number to use next; viewing the preview, changing the number, or saving the configuration does not change it. Only generating a code in the process editor consumes the current number and increments that process group's next number; regenerating takes another new number and replaces the old code, and old numbers are not reused.
+
+| Situation | Mark and meaning |
+| --- | --- |
+| Two business domains share a code | Related business domain rows get a warning mark, and the code cell shows `Duplicate code: these rows would generate the same process key`; domains with the same code use the same process code prefix. |
+| Two process groups build the same full process code | Related process groups get the same mark; the test is business domain code + process group code + next number, so the same group code with different next numbers is not a conflict. |
+| A business capability code is invalid | The code cell on that capability row is flagged; business capability codes do not enter process codes and do not take part in duplicate checks. |
+
+These marks are hints only and do not block editing, saving, or enabling a process group; a conflicting process group can still generate a code, but the code may duplicate another process, so fix conflicts before generating.
+
+### 2.3 Disable all confirmation
+
+When every process group is enabled, selecting the `Enabled` header checkbox opens a `Disable all process groups?` confirmation stating that every process group will be turned off, including collapsed entries and rows outside the search results, and that reverting requires re-checking them one by one. `Cancel` (or Esc, the overlay, or Enter) changes nothing; `Disable All` turns off every process group in the whole configuration and saves automatically.
+
+### 2.4 Adding and deleting entries
+
+| Entry | New content and defaults |
+| --- | --- |
+| `Add Domain` | Appends a custom business domain with an empty name, an unused `D` code (such as `D01`), and one empty process group of its own (code `G01`, not enabled, number 1). |
+| `Add Capability` | Inside a business domain, with an empty name and a `C` code numbered in order within the domain (`C01`…); does not create process groups automatically. Business capabilities are only for grouping and do not enter process codes. |
+| `Add Process Group` | Inside a business domain or capability, with an empty name, an unused `G` code in that domain, not enabled, number 1. |
+
+After adding, the matching area expands automatically and the name can be entered directly in the table; an empty name shows `Untitled`.
+
+| Deleted object | Confirmation text | Consequence |
+| --- | --- | --- |
+| Custom business domain | `Delete "{name}"? This cannot be undone.` | Deletes all business capabilities and process groups under it as well. |
+| Custom business capability | `Delete capability "{name}"? Its process groups move back under the domain; they are not deleted.` | The capability is deleted and its process groups become attached directly to the domain, keeping code, enabled state, and number. |
+| Custom process group | `Delete "{name}"? This cannot be undone.` | Deletes only that process group. |
+
+`{name}` is the entry's current name, shown as `Untitled` when empty; preset entries cannot be deleted or renamed and can only have their code, number, and enabled state changed. Entries added by Excel import count as custom entries and can be renamed or deleted.
+
+## 3. Import Excel dialog
+
+### 3.1 Dialog and options
+
+`Import Excel` opens the `Import Business Architecture` dialog. Import reads the first worksheet with content in an `.xlsx` or `.xlsm` file; legacy `.xls` files must first be saved as `.xlsx` in Excel. Reading only shows a preview; nothing is saved until `Import` is confirmed.
+
+| Element | Purpose and rules |
+| --- | --- |
+| `Choose file` / `Choose another` | Selects the sheet file; after a file is selected the button shows `Choose another` and the file name is shown. |
+| Error message | When reading or parsing fails, the reason shows below the file area, see [3.4 Error messages](#34-error-messages); it clears after choosing a valid file again. |
+| Read summary | After a successful parse it shows `Read "{sheet}": {domains} domains · {capabilities} capabilities · {groups} process groups`. |
+| Warning line | Shows `{count} row(s) need attention (missing code / name / duplicate code).`; warnings do not block the import. |
+| `Disable process groups that are not part of this import` | Checked by default and shown only after a valid result is parsed. When checked, existing process groups outside the sheet are disabled (not deleted); when unchecked, their enabled state is kept. |
+| `Cancel` | Closes the dialog without saving any changes; the next opening clears the file name, read result, errors, and import result. |
+| `Import` | Unavailable without a valid read result. After import it merges and saves immediately, closes the dialog, expands the whole architecture tree, and shows the import result in the status row. |
+
+### 3.2 Sheet reading rules
+
+The header row is the first row in the worksheet that contains both a code column and a name column; title rows before the header are ignored. Columns are found by header name, regardless of their order; Chinese header names are recognized as well as the English names listed below.
+
+| Column | Recognized headers | Purpose |
+| --- | --- | --- |
+| Level | `level`, `layer`; or `levelname`, `leveltypename` | Determines which level the row belongs to. |
+| Code | `code` | Entry code; converted to uppercase by the code rules, stripped of characters other than letters and digits, and truncated to 12 characters. |
+| Name | `name` | Entry name; rows with an empty name are skipped and counted as warnings. |
+| Status | `status` (optional) | Decides whether a process group is enabled after import; blank counts as enabled. |
+
+| Level value in the sheet | Read as | Handling |
+| --- | --- | --- |
+| `L1` or `1`, or a level-name value for business domain | Business domain | Created as a top-level business domain. |
+| `L2` or `2`, or a level-name value for business capability | Business capability | Placed under the most recent business domain. |
+| `L3`, `3`, or a level-name value for process group | Process group | Placed under the most recent business domain; when an L2 precedes it, attached to the most recent business capability, otherwise directly under the domain. |
+| `G` grouping, `L4` and deeper, or a level-name value for business process, activity, or transaction | Skipped | Skipped silently, not counted as a warning. |
+| Other unrecognized levels, or L2 / L3 rows before any L1 | Skipped | Counted as a warning. |
+
+Only explicit disabled values in the status column import a process group as disabled: `disabled`, `inactive`, `n`, `no` (and their Chinese equivalents); every other value, including enabled values and blank cells, imports as enabled. When a business domain row is marked disabled, all process groups under it import as disabled; the status of a business capability row does not change the enabled state of process groups.
+
+When a cell has no code, the import fills in an unused code and counts it as a warning: `D` numbers for business domains, and the parent code plus a two-digit sequence for business capabilities and process groups. Duplicate codes within the same business domain count as a warning but do not block the import.
+
+### 3.3 Merge and disable rules
+
+| Rule | Description |
+| --- | --- |
+| Business domain matching | Existing business domains are matched by code or name; on a match the code and name are updated to the sheet values, otherwise a custom business domain is added. |
+| Business capability matching | Within the parent business domain, matched first by code and then by name; on a match the code and name are updated, otherwise a new one is added. |
+| Process group matching | Within the parent business domain, matched first by code and then by name; on a match the code, name, enabled state, and parent business capability are updated, otherwise a custom process group is added. |
+| Next number | Existing process groups keep their original number and are not overwritten by the import; new process groups start at 1. |
+| Off-sheet process groups | When the disable option is checked, all existing process groups not in this import result are disabled (regardless of their previous enabled state, whether collapsed, or whether outside the current search), and are not deleted. When unchecked, off-sheet groups keep their enabled state and in-sheet groups still update from the sheet status. |
+| What does not happen | Import deletes no existing entries, does not change existing process groups' next numbers, and does not assign processes or generate process codes. |
+
+After import the status row shows `Imported: {addedDomains} domains, {addedCapabilities} capabilities, {addedGroups} process groups added; {updatedGroups} process groups updated; {disabled} disabled.`, where the disabled count is the number of process groups that changed from enabled to not enabled in this import.
+
+### 3.4 Error messages
+
+| Error message | When it appears |
+| --- | --- |
+| `This is a legacy .xls file. Save it as .xlsx in Excel and import again.` | The file is `.xls` or has legacy content. |
+| `The file could not be parsed. Make sure it is a valid .xlsx / .xlsm file.` | The file is not a valid `.xlsx` / `.xlsm` file or is corrupted. |
+| `The file has no worksheet.` | The workbook contains no worksheets. |
+| `The file has no readable data.` | The worksheet is empty or has no readable cells. |
+| `Too many rows. Split the sheet into several files.` | A single worksheet exceeds 5000 rows and must be split into several files. |
+| `No header row found: the sheet needs "Code" and "Name" columns, with levels in a level column.` | No header row is found, or no business domain was parsed. |
+
+## 4. Maintain business architecture dialog in the process editor
+
+### 4.1 Entry and structure
+
+* Entry: the `Business architecture` button on the process editor toolbar (the same name in the menu when the toolbar is collapsed); the button carries a state mark once an assignment or code has been saved. The dialog title is `Maintain business architecture`.
+* Each process in the current diagram has its own card (a file with several processes has several cards), showing the process name (falling back in order to the first named participant, then the process ID) and the process ID; when there is no maintainable process it shows `No maintainable processes found`.
+* When no process group is enabled, a message at the top reads `No business architecture is enabled yet. Enable process groups in My Engines › My Business Architecture first.`; the normal dropdowns have no options, and a historical assignment still appears as an `Existing` option.
+
+### 4.2 Fields for each process
+
+| Field | Options, display, and linkage |
+| --- | --- |
+| `Business domain` | Lists only business domains with at least one enabled process group. Until one is selected, `Business capability` and `Process group` are unavailable; changing the business domain clears a business capability, process group, and process code that do not apply to the new domain. |
+| `Business capability` | Appears only when the selected business domain has enabled process groups under a business capability, and lists those capabilities; when the domain also has enabled process groups attached directly to it, `Not in a capability` is offered as well. Changing the capability clears the process group and any process code entered. |
+| `Process group` | Lists enabled process groups under the selected business domain, filtered by the selected business capability when the domain has a capability level; unavailable until a business domain is selected, and prompts `Select a business domain first`. Changing the process group clears any process code entered. |
+| `Process code` | Read-only. Shows the saved code once generated; before that it shows the preview taken with the current assignment and next number; when no code can be built it shows `Not generated`. |
+| `Generate` / `Regenerate` | Shows `Generate` before a code exists and `Regenerate` after; unavailable when the current selection cannot form a valid code (incomplete selection, invalid code, or not enabled). |
+| `Code saved` | Appears next to the button after generating successfully. |
+
+Historical assignments: when a saved assignment's business domain, business capability, or process group cannot be found in the architecture tree (for example the entry was renamed, deleted, or comes from old data), the dropdown lists the original value as an option with the `Existing` suffix and keeps it selected; leaving it unchanged keeps the assignment as it is.
+
+### 4.3 Generating, applying, and saving
+
+| Action | Saving and result |
+| --- | --- |
+| `Generate` | Builds the code from the selected business domain and process group codes and the current next number, increments that process group's number, and saves the assignment and code with the process so it takes effect immediately (the code is saved with the process document). The dialog stays open, the button becomes `Regenerate`, `Code saved` appears, and the next number in the architecture table increments at the same time. Generating also saves the current assignments of all process cards in the dialog. |
+| `Regenerate` | Takes another new number from the current next number and increments it, replaces the existing code, and saves immediately; old numbers are not reused, and there is no second confirmation. |
+| `Apply` | Saves all cards' assignments and process code drafts to the process and closes the dialog. For a process whose assignment fields were changed without regenerating the code, the new assignment is saved with an empty process code (the old code is cleared). |
+| `Cancel` / close icon / overlay / Esc | Closes the dialog. Assignments and codes already saved via `Generate` are not undone; selections not applied or regenerated are not saved. |
+
+Candidates include only enabled process groups. Process codes are saved with the process document and appear in exports, deployments, and the `Process code` column of the workspace Business architecture view.
+
+## Related tasks
+
+* [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/): purpose, rules, and trade-offs.
+* [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/): adjust codes, serial numbers, and enabled state.
+* [How to add a custom domain, capability, or group](/en/howto/build/business-architecture-custom/): add, rename, and delete custom entries.
+* [How to import an Excel process architecture](/en/howto/build/business-architecture-import/): import a sheet and handle off-sheet process groups.
+* [How to assign a process to the architecture and generate its code](/en/howto/build/business-architecture-assign/): assign and number processes in the process editor.

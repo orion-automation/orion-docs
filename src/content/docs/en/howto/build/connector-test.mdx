@@ -1,0 +1,36 @@
+---
+title: How to test a connector request
+description: Fill in test values, send one real request, check status, body, and headers, and handle timeouts or blocks.
+sidebar:
+  order: 22
+---
+
+**Test** on the connector detail page sends one request to the real API using the current draft, to confirm that the URL, parameters, headers, and body work as expected. For fields and messages, see [Connector interface reference — Test dialog](/en/reference/build/connector/#9-test-dialog).
+
+## Prerequisites
+
+* The connector's **Endpoint URL** is filled in, along with any needed parameters, headers, or body (see [How to integrate a REST endpoint](/en/howto/build/connector-request/)).
+* You have confirmed that this request may go to an environment that accepts test traffic: `POST`, `PUT`, `PATCH`, and `DELETE` may modify data in the other system.
+* The target URL is reachable from the browser; if the browser blocks the other side's response, you know you can check in the browser DevTools network panel or with curl in a terminal.
+
+## Steps
+
+1. Select **Test** in the header to open the test dialog, and check the **Method** and URL that will be sent at the top.
+2. On the **Params**, **Headers**, and **Body** tabs, enter a **Test value** for each variable in the configuration; fill `${baseUrl}` with the server base URL (for example, `https://api.example.com`). A dot on a tab means that tab still has unfilled variables.
+3. To change the request body for this send, edit it directly on the **Body** tab; to return to the body generated from the configuration, select **Reset to generated**.
+4. Once all values are filled, select **Send**; to send again, select **Send again**.
+5. In the **Response** area below, check **Body** and **Headers**; for a JSON body, switch between **Raw** and **Format**. To reproduce the call in a terminal, select **Copy as cURL**.
+
+## Expected result
+
+* When values are missing, the dialog shows `Still missing: {names}` and **Send** is unavailable; once all are filled, you can send.
+* A 2xx response shows `Call succeeded · {status} · {ms}ms`; a non-2xx response shows `Server returned {status} {phrase} · {ms}ms` and the response body, for example `Server returned 401 Unauthorized · 120ms`. In that case, check the request and authentication against the status code the other system returned.
+* If there is no response within 15 seconds, a timeout message appears. `Response withheld by the browser (no CORS header)` means the other side answered but the browser does not let the page read it; check the real status code in the network panel or with curl. This is usually not a configuration error. `Could not reach the host` means check the URL, network, certificates, or whether the service is running.
+* After sending `POST`, `PUT`, `PATCH`, or `DELETE`, if `No response came back` appears, the other system may already have processed the request; confirm with curl or the other system's records before sending it again.
+* Test values and the temporary body apply only to this send: they are not written to the connector configuration, do not mark it as unsaved, and do not change the save or published state.
+
+## Related reading
+
+* [Connector interface reference — Test dialog](/en/reference/build/connector/#9-test-dialog)
+* [About connectors](/en/bestpractices/aboutconnector/): boundaries and trade-offs of testing.
+* [How to write response fields back to process variables](/en/howto/build/connector-response/)

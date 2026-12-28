@@ -1,0 +1,120 @@
+---
+title: My Engines interface reference
+description: My Engines list columns and sorting, add/edit fields, connection test results, save/delete rules, and page messages.
+sidebar:
+  order: 1
+---
+
+The **My Engines** page maintains the list of cloud engine connections used to deploy and run process apps. This page covers the list columns, sorting, the add and edit dialog fields, the connection test, save requirements and results, deletion consequences, and page messages and what to do. For purpose and trade-offs see [About My Engines](/en/bestpractices/aboutengines/); for the business architecture tab in the Process Governance area lower on the same page, see [My Business Architecture reference](/en/reference/engines/business-architecture/).
+
+## 1. Engine list
+
+The main body of the page is the engine list; `Add engine` in the page header opens the add dialog. Each row in the list represents one engine:
+
+| Column | Meaning and rules |
+| --- | --- |
+| `Name` | Name shown in the list and in every engine selector; the default engine carries a `Default` badge next to its name. |
+| `Stage` | One of `Dev`, `Test`, `QA`, `Prod`; used to classify, sort, and recognize environments, and does not limit deployment permissions. |
+| `Engine URL` | The saved full root address, used to reach the engine for connection tests, deployment, and runs. |
+| `Auth` | The Basic user name saved in the current browser; shows `—` when no authentication is configured or no user name is saved in the current browser. The password is never shown anywhere. |
+| `Note` | Additional explanation; shows `—` when empty. |
+| `Actions` | `Delete` icon button. Selecting a row opens the edit dialog; the delete button does not. |
+
+Rows sort automatically: stage by **Dev → Test → QA → Prod**, and within a stage the most recently changed engine first, with ties broken by name. After adding or editing and saving, the row moves to its new position by last change time.
+
+When there are no engines yet, the list shows `No engines tracked yet`. If the list could not be loaded, a failure banner with `Retry` appears above the list instead of showing an empty list. While a save or delete is in progress, the delete button is unavailable. If a save or delete does not succeed, the page keeps a failure notice until the next save or delete succeeds, or until you select `Retry`.
+
+## 2. Add and edit engine dialog
+
+`Add engine` and `Edit engine`, opened by selecting a list row, share the same fields. When adding, stage defaults to `Dev` and the rest are empty; when editing, the engine's record and the user name and password saved in the current browser are filled in. Each time the dialog opens, the previous test result is cleared and the password is masked again.
+
+| Field | Meaning and rules |
+| --- | --- |
+| `Name` | Required. Identifies the engine in the list and in the deployment and run selectors; spaces alone count as empty. |
+| `Stage` | Defaults to `Dev`, with `Dev`, `Test`, `QA`, `Prod` to choose from; affects only classification and sorting, not deployment permissions. |
+| `Engine URL` | Required. The root address of the engine service, **without `/engine-rest`**. Parsed as `https://` by default: the host and path alone are enough and are saved as a full HTTPS address; for plain HTTP, enter the full `http://` address and the protocol is kept. The address must be an http(s) address with a host name. |
+| `Default engine` | When checked, preferred in the deployment and run selectors. With only one engine in the list it is fixed as checked and cannot be changed; with several engines it can be checked or cleared, and after saving the whole list has at most one default. |
+| `User name` / `Password` under `Auth`, type `Basic` | Optional. Leaving both empty means no authentication; when authentication is needed, enter both, because entering only one is rejected on save. The password is masked by default and can be revealed with the show button; the user name and password are stored only in the current browser. |
+| `Note` | Optional, for additional information such as environment or purpose. |
+
+A fixed credential notice at the bottom of the dialog reads: **The user name and password are stored only in this browser and are never uploaded to or synced with the server.** The rest of the engine list syncs with your account, so you will need to re-enter your credentials on another device.
+
+### 2.1 Dialog buttons
+
+| Control | Purpose and result |
+| --- | --- |
+| `Test connection` | Runs one connection test with the address and credentials currently entered; while it runs, the control shows `Testing…` and cannot be started again. Results are in [Section 3](#3-connection-test). |
+| `Cancel` or closing the dialog | Discards the current input, saves nothing to the list, and leaves the credentials saved in the current browser unchanged. The dialog cannot be closed while a save is in progress. |
+| `Save` | After the fields are filled in correctly and a connection test has passed, saves and closes the dialog. Without a passed test the button is still selectable; selecting it shows a prompt in the dialog to complete the test first, or points out the fields that need fixing. If saving fails, the dialog stays open and your entries are kept; fix the problem and select `Save` again. After closing the dialog, the page still shows a save-failed notice. |
+
+## 3. Connection test
+
+The test makes one real connection to the engine address currently entered to confirm that the address is reachable and authentication passes. It **does not show an engine version number or judge version compatibility**; it only answers whether the current configuration connects.
+
+* Changing `Engine URL`, `User name`, or `Password` immediately clears the existing test result and requires testing again.
+* Changing `Name`, `Stage`, `Note`, or `Default engine` does not clear a passed test result.
+* A test with no result in about 8 seconds is treated as unreachable.
+* When the user name is empty, the test runs without authentication; when a user name is entered, it tests with Basic authentication.
+
+| Result | Meaning and handling |
+| --- | --- |
+| Testing | The address currently entered is being tested; the button is unavailable for now. |
+| Passed | The address is reachable and authentication passed; the dialog shows a connected message. |
+| Address cannot be tested | The address is empty or is not an http(s) address with a host name; no test is run, so fix the address first. |
+| Authentication failed (401/403) | The address is reachable but authentication was rejected; check the user name and password. If no authentication is entered, the engine may also not accept Basic authentication. |
+| Engine API not found (404) | The address is reachable but the path is wrong; check that the engine URL is the root address, with no missing or extra path. |
+| Service refused | The engine refused this request; contact that engine's administrator. |
+| Could not connect | Not connected within about 8 seconds; this can be a wrong address, an engine service that is not running, cross-origin access blocked by the browser, or a network timeout. Check the address, confirm the engine is running, then check whether the current network and browser allow access to that address. |
+| Response does not look like an engine | The address responded, but the content does not look like an engine response (for example, the address points to a portal or gateway); check that the engine URL points to the right engine service. |
+
+## 4. Save requirements and results
+
+Before saving, these conditions are checked one by one; for the first one not met, a message appears at the bottom of the dialog and nothing is saved:
+
+1. `Name` must not be empty after leading and trailing spaces are removed.
+2. `Engine URL` must not be empty and must be an http(s) address with a host name.
+3. `User name` and `Password` must be entered as a pair: only a user name or only a password does not pass.
+4. The current form must have passed a connection test; an untested form, a failed test, or a changed address or credentials does not pass.
+
+When the address or authentication itself is invalid, the message first points out the field to fix; when the fields are all correct but not yet tested, the message reads `Pass a connection test before saving.`, and it disappears automatically after the test passes.
+
+After a successful save, the dialog closes and the list refreshes and re-sorts with the latest content:
+
+* When a user name is entered, the user name and password are stored in this browser and used when this browser accesses the engine.
+* When both the user name and password are left blank, the user name and password previously saved for this engine in this browser are removed.
+* If after saving the page shows `The engine was saved, but the user name / password could not be stored in this browser, so you will need to re-enter them next time.`, the engine is saved and the dialog has closed; only the user name and password were not kept in this browser. Next time you open this engine, enter and save them again — no need to add the engine again.
+
+If the save does not go through, the dialog stays open with a failure message, your entries are kept, and the change did not take effect; fix the problem and try again. After closing the dialog, the page keeps a save-failed notice.
+
+## 5. Delete
+
+The `Delete` button on a list row opens a browser confirmation asking to delete the engine with the given name and noting that **the operation cannot be undone**. After you confirm:
+
+* The row disappears from the list; if the deleted engine was the default and several engines remain, no new default is created automatically; if only one engine remains, that one automatically becomes the default.
+* The user name and password saved in this browser for this engine are deleted as well.
+* If deleting does not succeed, the list stays as it was and a failure notice appears on the page; try again later.
+
+## 6. Page messages and what to do
+
+| Message / situation | What you see | What you can do |
+| --- | --- | --- |
+| The list could not be loaded | A failure banner with `Retry` above the list; the existing list is not cleared. | Select `Retry` to load the list again. |
+| Saving or deleting did not succeed | A failure notice on the page; after the dialog closes the notice remains until the next save or delete succeeds. | Save or delete again; or select `Retry` to reload the list, after which the notice disappears when loading succeeds. |
+| User name and password were not saved to this browser | The page shows `The engine was saved, but the user name / password could not be stored in this browser, so you will need to re-enter them next time.`; the engine record is saved, only the user name and password were not kept in this browser. | Next time you open this engine, enter the user name and password again and save them. |
+| No engines yet | When the list has no engines, it shows `No engines tracked yet`. | Select `Add engine` in the page header to connect the first engine. |
+
+## 7. Where data is stored and synced
+
+| Data | Storage and visibility |
+| --- | --- |
+| Name, stage, engine URL, note, default flag | Saved with the current sign-in account; signing in to the same account on another device or browser shows the same list. |
+| Basic authentication user name and password | Stored only in this browser, kept separate for each sign-in account; never uploaded or synced. The list shows only the user name; after switching device or browser they must be entered again. |
+| Authentication user name | Shown in the `Auth` column; shows `—` when no authentication is configured or no user name is saved in this browser. When authentication is needed, open `Edit engine` to enter and save it again. |
+
+## Related tasks
+
+* [About My Engines](/en/bestpractices/aboutengines/): purpose, credentials, and default engine trade-offs.
+* [How to connect a cloud engine](/en/howto/build/engine-add/): add an engine, test the connection, and save.
+* [How to change an existing engine](/en/howto/build/engine-edit/): edit the address, credentials, stage, or default flag.
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/): choosing these engines during deployment and handling deployment failures.
+* [My Business Architecture reference](/en/reference/engines/business-architecture/): the business architecture tab in the Process Governance area below on the same page.

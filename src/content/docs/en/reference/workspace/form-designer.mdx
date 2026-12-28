@@ -1,0 +1,179 @@
+---
+title: Form designer reference
+description: Toolbar, design canvas and components, type changes, preview, form languages, outcomes, form document, and AI assistant.
+sidebar:
+  order: 12
+---
+
+The form designer is used to design input screens for process nodes, the task center, and mobile: components are placed from the left panel into the `Design` tab and have their properties configured, the `Preview` tab shows the result at device sizes, and form languages, outcomes, and the AI assistant complete the text and interactions. For how to create and open resources, see [How to manage business apps and resources](/en/howto/build/app/).
+
+## 1. Entry points and header
+
+Entry points sit in the business app's left `Design` section → `UX` folder, and include `New Form` and `Import`; after creation a blank form opens. The header shows the current form name (read-only), and the identifier fixed at resource creation is shown read-only as `Form identifier`, used for process binding. The form editor toolbar is identical in Designer view and Developer view, with no deploy, XML, or zoom features.
+
+When the available width of the design area is insufficient, the editor does not show the designer and instead shows `Your design work needs a bit more room` and `To keep the full form-design experience intact, please use a wider window or a larger screen and then come back.`; it recovers automatically when the window is widened.
+
+## 2. Toolbar
+
+On narrow screens, `Save as`, `Undo` / `Redo`, `Form languages` / `Outcomes`, and `Document` collapse into `More actions` in that order; `Save`, `Design`, `Preview`, and the AI entry always stay.
+
+| Control | Effect and result |
+| --- | --- |
+| `Save` | Writes the current draft to the current resource version; unavailable when there are no changes or while saving. |
+| `Save as` | Saves the current draft as a new form resource. |
+| `Versions` | Shows the history on this device and online versions; after restoring a history version, you land directly in the `Preview` tab to view the result. |
+| `Undo` / `Redo` | Steps forward or backward by one whole draft; pressing ⌘Z inside an input box still undoes only the text and does not trigger a whole-form undo. |
+| `Form languages` | Opens the form languages dialog to maintain English, Japanese, and Chinese text. |
+| `Outcomes` | Opens the outcomes dialog to configure the buttons a handler can choose. |
+| `Design` / `Preview` | Switches between the design canvas and the preview; the button for the current tab is unavailable. |
+| `Document` | Opens a Markdown document view that covers the editing area. |
+| `AI form assistant` | Opens the `Stella^ai` panel on the right. |
+| `More actions` | Holds the collapsed buttons and always includes `Import` and `Download`. |
+
+## 3. Design canvas and components
+
+The left component panel lists components by group that can be dragged onto the canvas or selected to add; nesting is supported inside containers; a blank form shows an empty canvas, and no template library is provided.
+
+| Group | Components |
+| --- | --- |
+| Basic | `Text Field`, `Text Area`, `Number`, `Checkbox`, `Switch`, `Select`, `Radio`, `Select Boxes`, `Password`, `Button` |
+| Advanced | `Email`, `Phone Number`, `Url`, `Date / Time`, `Time`, `Day`, `Currency`, `Tags`, `Address`, `Signature`, `File`, `NocoDB File`, `Survey` |
+| Layout | `Panel`, `Field Set`, `Columns`, `Tabs`, `Well`, `Content`, `HTML Element`, `Table`, `Web Page` |
+| Data | `Data Grid`, `Edit Grid`, `Container`, `Data Map`, `Hidden` |
+
+`Text Field` and `Text Area` are for text input; `Switch`, `Select`, `Radio`, `Select Boxes`, and `Tags` are for choosing values; `Url` takes a web address, and `Address` takes a structured address; `Day`, `Date / Time`, and `Time` collect a date, a date and time, and a time of day respectively; `NocoDB File` uploads a file to NocoDB and writes back two fields, the download URL and the file list; `Web Page` embeds a web page in the form; `Data Grid` and `Edit Grid` are for entering multiple rows of data; `Hidden` is not shown on the interface and carries a value passed with the form.
+
+### 3.1 Component actions and settings
+
+Hovering over a component shows a floating toolbar; when there is not enough room it shows `More`:
+
+| Action | Effect |
+| --- | --- |
+| `Settings` | Opens the component settings dialog to change the component's properties and validation. |
+| `Change type` | Opens the change component type panel to change the component to another type. |
+| `JSON` | Shows or edits the configuration of the component. |
+| `Copy` / `Paste` | Copies the component and pastes it at the target position. |
+| `Move` | Changes the position of the component in the form. |
+| `Delete` | Deletes the component; the confirmation dialog uses `Are you sure you want to remove this component?`, or `Removing this component will also remove all of its children. Are you sure you want to do this?` when it has child components. |
+
+The component settings dialog has `Display`, `Validation`, `API`, `Conditional`, `Logic`, and `Addons` tabs; common items include `Variable`, default value, required, placeholder, options, data source, conditional logic, and calculated value, with a live preview that can be switched with `Show preview` / `Hide preview`; the bottom offers `Save`, `Cancel`, and `Delete`. `Variable` can use only English letters, digits, underscores, dots, and hyphens, and cannot start or end with a hyphen or a dot.
+
+Some components offer dedicated capabilities beyond the common settings: when the data source of `Select` or `Radio` is a URL, the request method and request body can be configured (dynamic request body variables are supported); `Tabs` can configure tab style and tab width; `Edit Grid` supports a table display and a row edit dialog; `Web Page` supports a fixed address or taking the address from a field or process variable, and can configure a title, height, and whether to open in a new tab; `NocoDB File` writes back the two variables, download URL and file list, after upload.
+
+### 3.2 Changing component type
+
+`Change type` opens the `Change component type` popover, where component names can be searched.
+
+| Group | Available types |
+| --- | --- |
+| Text input | Text Field, Text Area, Password, Email, Url, Phone Number |
+| Choice | Select, Radio, Select Boxes, Tags |
+| Number | Number, Currency |
+| Date & time | Day, Date / Time, Time |
+| Toggle & checkbox | Checkbox, Switch |
+| Signature | Signature |
+| Other | Hidden |
+
+| Badge | Meaning |
+| --- | --- |
+| `Current` | The type the component currently uses; cannot be selected again |
+| `Value format changes` | The data format of the old and new types differs, so existing value formats change accordingly |
+| `Keeps options` | Keeps configured options when switching between types in the same family |
+
+Variable name, label, description, required, conditions, and logic are kept after switching; type-specific settings are reset. A successful switch shows `Changed to “{name}”` and offers `Open settings`; a failed switch shows `Could not change the type; the component is unchanged.`; when the search has no match it shows `No matching component types`.
+
+## 4. Preview
+
+The `Preview` tab renders the current draft at device sizes (including unsaved changes) and overlays saved translations; input in the preview is not written back to the design draft.
+
+| Device size | Display form |
+| --- | --- |
+| `Mobile` | Phone frame and simulated status bar; `Rotate screen` is available |
+| `Pad` | Tablet frame and simulated status bar; `Rotate screen` is available |
+| `Desktop` | Browser viewport, default size |
+| `Wide display` | Browser viewport |
+
+Each preset has a fixed width; when the window is too narrow, it scrolls horizontally instead of shrinking automatically. The `Design` canvas always shows the original text of fields, which makes translations easy to maintain.
+
+## 5. Form languages
+
+`Form languages` opens the dialog of the same name, with three tabs, `English`, `日本語`, and `中文`, for maintaining translations; it opens on the first tab whose language differs from the current interface language. The list comes from the current draft (including unsaved fields) and the display names of outcomes.
+
+| Item | Description |
+| --- | --- |
+| Translatable slots | Label, placeholder, description, tooltip, prefix, suffix, error message, option, question, answer column, content, outcome display name |
+| Original and translation | Each row pairs one original text with one translation input; when left empty, the original text is shown on the interface; progress shows `Translated {done}/{total}` |
+| Duplicate originals | Identical originals in several places are merged into one row marked `Shared`, sharing the same translation |
+| Empty state | When the form has no translatable text it shows `Nothing to translate in this form yet` |
+| `Reset this language` | Clears the unsaved translations in the current tab without a second confirmation; unavailable when the current tab is empty |
+| `AI translate` | Translates only entries in the current tab that are still empty; filled translations are not overwritten; on success it shows `Translated {count} entries`, and when no usable result or a failure occurs it shows a message |
+| `Save` | Unavailable when there are no changes; after saving, empty languages and empty entries are cleared and the dialog closes, and `Save` on the toolbar is still required to write to the resource |
+
+Closing the dialog does not save unsubmitted translations. Translations take effect only in the preview and the runtime interface according to the current interface language; the design canvas shows the original text.
+
+## 6. Outcomes
+
+`Outcomes` opens the dialog of the same name, used to configure the action buttons a handler can choose in the task center or on the handling page; these buttons are not form fields and do not appear in the form body. When the same form is referenced by several processes or nodes, changes here take effect for all references.
+
+| Item | Description |
+| --- | --- |
+| `Result variable` | Name of the process variable written after the handler chooses an outcome; defaults to `defaultAction`; the variable name must start with a letter or underscore and contain only letters, digits, underscores, dots, and dashes; when cleared, the default is used |
+| `Value` | Value written to the process variable; required and must be unique; each item is at most 120 characters |
+| `Label` | Text shown on the button; each item is at most 120 characters; when empty, the value is shown instead, and it is included in form translation |
+| `Icon` | Each item can have an icon and color; clearing the icon also clears the color |
+| Adding items | The table has no add button; a blank row is always kept at the end, and filling the blank row adds an item and automatically appends the next row |
+| Maximum items | Up to 8 items; after the limit is reached, no more blank rows are appended |
+| `Save` | Unavailable when there is a validation error (such as an empty or duplicate value); after saving, the dialog closes and the form is written back |
+
+The icon picker is titled `Choose an icon` and offers `No icon`, `Color` (`Follow theme` and preset colors), and `Common` icons (Approve, Reject, Complete, Return, Reply, Archive, Submit, Assign, Review, More); all icons can also be searched by name or glyph name. When there is no match it shows `No matching icon; try another word.`; an invalid icon name format or a name missing from the icon set gets its own message. Translations of outcome display names are maintained in `Form languages`.
+
+## 7. Form document
+
+`Document` opens a Markdown document view that covers the editing area, supporting rich text, Markdown source, preview, export, and version selection. The document view provides no entry to reference form components; the document body is saved with the form resource.
+
+## 8. AI form assistant
+
+`AI form assistant` opens the `Stella^ai` panel on the right; its width can be dragged to resize. The input placeholder is `Describe how this form should change…`; at the bottom are `Clear the conversation`, `Add attachments (image / txt / Word / Excel / PDF)`, and `Send`; while generating, `Stop` is shown.
+
+| Item | Description |
+| --- | --- |
+| Material the assistant can read | Text descriptions, screenshots, and txt, Markdown, Word, Excel, CSV, and PDF files; it also reads the component tree of the current draft and the names of other saved resources in the current app for alignment |
+| Attachment limits | At most 6 files, each no larger than 10 MB, 20 MB in total; drag-and-drop or pasted screenshots are supported |
+| Image recognition | When the model in use cannot read images and no fallback vision model is configured, it asks for a text description or a document upload instead |
+| Proposal | The AI does not modify the canvas directly; each generation produces a `Form design proposal` card showing the number of fields and groups, with a `Preview` tab and a `Structure` tab |
+| `Apply to canvas` | Writes the proposal into the designer, and the status becomes `Applied to the canvas`; changes enter the undo history, and `Save` is still required to write to the resource |
+| `Discard` | Discards the proposal, and the status becomes `Proposal discarded` |
+
+Only one proposal awaits confirmation at a time; a new proposal replaces the previous one, and the bottom shows `One form design is waiting for your review`. The `Preview` tab of a proposal is a real rendering and input is not saved; the `Structure` tab lists hierarchy, type, label, variable name, and the required marker. Until a new proposal is applied, the designer content stays unchanged.
+
+The AI assistant can rebuild the component structure of an entire form, but is subject to these limits:
+
+* Uses only the component types visible in the left panel; does not generate hidden or advanced components.
+* Fields that collect values must have a unique English variable name and label; choice components must have options; containers must contain at least one child component.
+* A single form can have at most 400 components; generated results that break the rules are sent back to be redone and are not written to the proposal.
+* Changes are submitted as a rebuild of the whole form, so manually configured conditional logic, validation scripts, and custom styles are not preserved.
+* A conversation keeps the last 20 messages; attachment content cannot be read again after a refresh. AI answers may be inaccurate; review before applying.
+
+## 9. Import and download
+
+| Control | Effect and rules |
+| --- | --- |
+| `Import` (in `More actions`) | Accepts `.json` files, supporting form files exported by ORION and JSON containing only a component or field list; after import it replaces the current draft and switches back to the `Design` tab, the title keeps the current form name, and form languages and outcomes in the file are loaded too; when the file is invalid, an import error explains that the selected file is not a valid form JSON file |
+| `Download` | Exports a `.form.json` file containing the form identifier, components, form languages, and outcomes, for import by the editor or the file tree |
+
+When importing a form file from the business app's left file tree, only files exported with `Download` in the form editor are accepted; importing from `More actions` in the editor accepts broader JSON structures.
+
+## 10. Limits and warnings
+
+| Situation | Description |
+| --- | --- |
+| Changing component type | Type-specific settings are reset, and crossing value types also changes the data format of existing values; configuration is needed again after the switch |
+| Deleting a component | Confirmation is required; when there are child components they are deleted as well |
+| Draft and save | Form languages, outcomes, form document, and preview all work on the current draft; only `Save` on the toolbar writes to the resource version |
+| `Versions` | After restoring from history you land in the `Preview` tab; `Undo` / `Redo` work only in the `Design` tab |
+| Narrow window | When the available width is insufficient the designer is not shown, and it recovers automatically when the window is widened |
+| Importing files | An invalid file does not replace the current draft |
+
+## 11. Related tasks
+
+* [How to manage business apps and resources](/en/howto/build/app/)

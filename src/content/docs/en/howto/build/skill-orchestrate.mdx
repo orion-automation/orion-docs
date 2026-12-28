@@ -1,0 +1,36 @@
+---
+title: How to orchestrate a skill process
+description: Draw a skill process, set the process ID and definition key, deploy to an engine, and test it.
+sidebar:
+  order: 43
+---
+
+A skill needs its own process canvas to implement its rules and contract. After this guide the skill has a runnable process, the canvas process ID is the skill definition key, and once deployed to an engine an agent can start process instances by it. For interface details, see [Skill configuration interface reference — Orchestration tab](/en/reference/build/skill/#5-orchestration-tab).
+
+## Prerequisites
+
+* The steps, branches, and external calls the skill needs are planned.
+* The APIs or external capabilities to call have been prepared in the Capability Center as usable resources such as connectors and external worker templates.
+* To deploy to an engine, a usable engine is configured in My Engines.
+
+## Steps
+
+1. Open this skill's detail page, switch to the **Orchestration** tab, and draw the skill's execution process on the canvas; a new skill starts from a blank process with only a start event, and the process name follows the skill name.
+2. Select an empty area of the canvas and enter the part of the process ID after the prefix in `ID` in the **Properties** panel: the `orionSkill_` prefix is fixed, and the rest may contain only English letters, digits, and underscores. The full ID is the **Skill definition key**, which also appears on Basic info.
+3. When existing resources are needed, bind Capability Center connectors or external worker templates to nodes in the process and finish configuring the node parameters.
+4. For AI help, select **Stella** in the header (or the AI assistant entry on the canvas) to open the canvas design assistant and change nodes and flows; it does not change Basic info, Trigger rules, Parameter contract, or the result card.
+5. Select **Deploy** in the canvas toolbar, choose an engine in the dialog, and confirm to publish the current process to the engine; deployment is blocked with a notice when the process ID is empty or contains invalid characters.
+6. To test the process, select **Test** in the toolbar, then select a start point, fill in variables, and start an instance on the process start page in the new tab.
+7. Switch back to the other tabs to check the rules and parameter contract (parameter variable names must match process variables), then select **Save** in the header.
+
+## Expected result
+
+* The Orchestration tab shows a marker once the process has content; the Skill definition key on Basic info matches the canvas process ID, and when the process is unnamed, Basic info shows `The orchestration has no process id yet, so this skill has no definition key and cannot be referenced.`
+* Changes on the canvas are saved to the current draft automatically; selecting **Save** in the header saves immediately, and the exported `.orion-skill` file includes the orchestration design.
+* After deployment, this process definition appears in the Run module; when an agent calls the skill in a conversation, it starts a process instance with this process ID.
+
+## Related reading
+
+* [Skill configuration interface reference — Orchestration tab](/en/reference/build/skill/#5-orchestration-tab)
+* [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
+* [About skills](/en/bestpractices/aboutskill/)

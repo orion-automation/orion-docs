@@ -1,0 +1,50 @@
+---
+title: How to maintain the README and collaborators
+description: Write and update the workspace README, then invite collaborators, change their roles, or remove members.
+sidebar:
+  order: 6
+---
+
+When you finish, your workspace has a README you can check at any time, and collaborators have been invited to design with you and assigned roles. The README is the workspace's documentation page; collaborators are the people invited to design the workspace with you. For the full controls and messages in the drawers, see [Workspace detail reference](/en/reference/workspace/workspace-detail/#7-readme-drawer) and [Collaborators drawer](/en/reference/workspace/workspace-detail/#8-collaborators-drawer).
+
+## 1. Write and update the README
+
+1. On the workspace detail page, select the `README` overview card to open the README drawer; when the content is empty, you can start writing directly from the prompt.
+2. Select `Edit` in the drawer header and write the workspace documentation in Markdown: background, conventions, environment dependencies, and so on.
+3. When done, select `Save`; after saving succeeds, it returns to the reading view automatically. When there are no changes, `Save` is not clickable.
+4. To take a quick look at the rendered result first, select `Back to preview`: if there are unsaved changes, a confirmation appears first, and confirming discards the changes without saving.
+
+:::caution[Unsaved changes will be lost]
+With substantive changes (line-ending whitespace alone does not count), closing the drawer or switching to `Back to preview` first asks `The README has unsaved changes. Discard them?`; after you confirm, the next time you open it you see the content from the last save.
+:::
+
+* When saving fails, a red error bar appears below the drawer header; you stay in editing mode with the written content kept, and can select `Save` again later.
+* When the drawer shows `Failed to load the README. Check your connection and try again.` on open, select `Retry` to load it again.
+
+## 2. Manage collaborators
+
+1. Select the collaborators button in the workspace detail header: it shows `Manage collaborators` when there are other collaborators, and `Add collaborators` when there are none; both open the collaborators drawer. Adding, changing roles, and removing here take effect immediately, with no `Save` or `Cancel`.
+2. In the search box, enter the person's name or email (an exact account also works), and select `Add` on a candidate row. The person joins the member table with the default role `Editor`.
+3. Adjust the role: in the `Role` dropdown on the member's row, select `Manager`, `Editor`, or `Commenter`; the choice takes effect immediately.
+4. Remove a member: select the remove button on that row. Your own row has no remove button; the owner is fixed in the first row of the member table, and can be neither reassigned nor removed, and ownership cannot be transferred on this page.
+
+Search and feedback messages:
+
+* Before a keyword is entered, it shows `Type a name or email to search for people`; when there is no matching person, it shows `No matching people found`; when everyone found is already in this workspace, it shows `Everyone matching is already in this workspace — keep typing to narrow it down`; keep typing a more specific keyword to narrow the range.
+* When the search fails, it shows `Failed to search people, please retry`; try again later.
+* A failed add shows `Failed to add the collaborator, please retry`, a failed remove shows `Failed to remove the collaborator, please retry`, and a failed role change shows `Failed to change the role, please retry`: related controls are temporarily unavailable while the operation is running; wait for it to finish before retrying.
+* The message `Could not add them to the workspace member group — check that this account may modify group members`: adding did not complete; the account needs permission to modify group members, or ask an administrator to handle it and then retry.
+* When the yellow notice `Collaborator added, but this workspace has no member group yet, so they cannot see it for now` appears: the person is already in the member table but cannot see this workspace yet; ask an administrator to fill in the member group for this workspace. The same message appears when removing a member encounters the same situation.
+
+## Expected result
+
+* After saving the README and reopening the drawer, you see the content just saved.
+* An added member appears in the member table with the role `Editor` (or the role you changed it to); a removed member disappears from the member table.
+* The owner is always in the first row of the member table; when there is only you and the owner, there are no removable rows in the member table.
+
+## Related reading
+
+* [Workspace detail reference](/en/reference/workspace/workspace-detail/): complete description of the README and collaborator drawers.
+* [How to manage workspace details](/en/howto/build/workspace-detail/): overview cards and tab navigation.
+* [How to create a workspace](/en/howto/build/workspace/): create, rename, and archive workspaces.
+* [About workspaces](/en/bestpractices/aboutworkspace/): collaboration roles and workspace boundaries.

@@ -1,0 +1,35 @@
+---
+title: How to track batch progress
+description: View batch progress, state, and failed job counts on the In progress and Completed tabs and check details.
+sidebar:
+  order: 2
+---
+
+Batches run in the background in chunks after creation. Find the target batch on the `In progress` or `Completed` tab of the `Batch` page and open its details to see how far it has got and whether any jobs failed. For complete field definitions, see [Batch interface reference](/en/reference/run/batch/).
+
+## Prerequisites
+
+* Your account is in the organization administrator group `orionadmin` and can open `Batch` in the Run module.
+* At least one batch has been created; see [How to create a batch](/en/howto/run/batch/).
+
+## Steps
+
+1. Open `Batch` in the left sidebar. The page starts on `In progress`, where each batch shows `Batch`, `Type`, `Progress`, `Created by`, `Started`, and `State`.
+2. Switch to `Completed` to view finished batches; the list adds `Ended` and `Duration`.
+3. To narrow the list, click `Filter` and filter by `Batch id`, `Type`, `State`, `Created by`, `Started after`, or `Only batches with failed jobs`. To clear the conditions, click `Reset` in the filter popover.
+4. Click `Refresh list` to fetch the latest progress and counts.
+5. Click a row to open the details panel on the right. In `Progress`, check created, completed, failed, and remaining job counts; in `Basic`, check state, start and end times, and duration. `Progress` is shown only for in-progress batches.
+6. If a failure marker appears in progress, some jobs did not succeed; if state shows `Suspended`, the batch is paused. Use this to decide whether to keep waiting, investigate why jobs failed, or process them again.
+
+## Expected result
+
+* Progress and completed counts on `In progress` update as execution advances. Once finished, a batch leaves `In progress` and its duration is available on `Completed`.
+* The progress numbers in the details match the list.
+* If the list or details fail to load, a failure message and `Retry` appear.
+
+## Related reading
+
+* [How to create a batch](/en/howto/run/batch/): create a new batch.
+* [How to delete a batch](/en/howto/run/batch/delete/): delete batches you no longer need.
+* [Batch interface reference](/en/reference/run/batch/): list columns, filters, detail fields, and batch type descriptions.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): investigate why a job itself failed.

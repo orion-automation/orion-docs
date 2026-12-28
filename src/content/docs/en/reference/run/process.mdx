@@ -1,0 +1,188 @@
+---
+title: Process definitions interface reference
+description: "Process definitions list and detail: filter and count meaning, version switching, suspend, delete, signal, and cleanup."
+sidebar:
+  order: 3
+---
+
+The `Process Definitions` page shows which process definitions exist in the system and how each version is doing, and provides management actions for a definition or its instances. The list page summarizes running, finished, incident, and notice counts per definition so that definitions with incidents or items needing attention stand out first; selecting a row opens the detail page, which shows the process diagram, per-version statistics, and the details on each tab, and offers actions such as suspend, delete, and send signal. In the detail page, the Runtime and History views share the version selector, the canvas, and the definition info; what differs is the instance-related tabs and actions.
+
+On this interface, an incident means a process instance is stuck and needs manual handling. For the module's purpose and typical use, see [About the Run module](/en/bestpractices/aboutrun/); for the module shell, permissions, and shared refresh rules, see [Run module interface reference](/en/reference/run/run/).
+
+## 1. Process definitions list page
+
+Each row is one process definition: an overview aggregated by definition Key. Selecting any row opens the detail page of that definition; `More actions` at the end of a row offers query links and deletion.
+
+### 1.1 Filters, search, and refresh
+
+| Control | Purpose |
+| --- | --- |
+| `All`, `With Running`, `With Incidents`, `Needs Attention` | Filter by the definition overview counts. `With Running` keeps only definitions with running instances, `With Incidents` keeps only definitions with an incident count greater than 0, and `Needs Attention` keeps only definitions with a notice count greater than 0. The number next to each tab is the definition count matching that tab's filter. |
+| Search box | Case-insensitive contains match on `Process Name` or `Definition Key`. |
+| `Query Instances` | Opens the process instance query interface; `View running instances` and `View finished instances` in the row menu also open the same query interface without applying a state filter. |
+| `Refresh process definitions` | Reads the definition overview again. The list page does not refresh automatically. |
+
+### 1.2 List columns and sorting
+
+| Column | Meaning |
+| --- | --- |
+| `Process Name` | Display name of the process; the definition Key is shown when there is no name. |
+| `Definition Key` | Identifier of the process; multiple versions of one process share the same Key. |
+| `Running` | Number of instances still running. |
+| `Finished` | Number of instances that have ended. |
+| `Incidents` | Number of unresolved incidents; highlighted when greater than 0. |
+| `Notices` | Number of items that need attention; highlighted when greater than 0. |
+| `Actions` | The `More actions` menu at the end of the row. |
+
+All six data columns can be sorted: the first selection of a column header sorts ascending, selecting the same column again switches between ascending and descending, and selecting another column starts ascending again; after a sort change the list returns to page 1.
+
+### 1.3 Row actions and deleting all definitions
+
+The `More actions` menu contains `View running instances`, `View finished instances` (both open the process instance query interface), and `Delete all process definitions`.
+
+`Delete all process definitions` deletes every version of that Key and cannot be undone. The confirmation dialog requires the name shown in the list to be typed exactly (the definition Key when there is no name, case-sensitive); the dialog cannot be submitted while the input does not match, and every time the dialog opens the input and options are cleared.
+
+| Option | Description |
+| --- | --- |
+| `Also delete process instances and history of all versions of this process definition` | Unchecked by default. While the definition still has running instances, leaving cascade unchecked makes the engine reject the deletion; the reason appears in the dialog and the dialog stays open, so cascade has to be checked or the instances handled first. |
+| `Skip custom execution listeners`, `Skip input/output mappings` | Sub-options of the cascade delete; available only when cascade is checked and cleared automatically when cascade is unchecked. When checked, deleting instances skips the corresponding processing. |
+
+After a successful deletion the list refreshes and shows `"{name}" was deleted`.
+
+## 2. Process definition detail page
+
+The upper part of the page is the process diagram and the lower part is the info panel: the definition info bar of the currently selected version is pinned at the top, with the view-specific tabs below it. The page header shows the definition's incident count and running instance count (0 when they cannot be read); `Process Definitions` in the top breadcrumb returns to the list.
+
+### 2.1 Definition info bar and summary
+
+Whichever tab or view is active, the first row shows the name of the current version, its version number (`v{version}`), whether it is suspended (`Suspended` / `Not Suspended`), the tenant (only for definitions that have one), the version tag, the history TTL, the process definition ID, and the deployment ID.
+
+- The process definition ID and the deployment ID can be selected to copy; `Open this deployment` next to the deployment ID goes to the Deployments page and locates that deployment.
+- When the row is too wide, the extra cells collapse into `…`; the `Process Definition Summary` overlay opened from it shows all fields, each of which can be copied.
+
+### 2.2 Views and tabs
+
+The detail page has `Runtime` and `History` views: Runtime shows data of runs that have not finished, and History covers all finished and ended records. Switching views reads the data of the other view again; the canvas, the version selector, and the definition info bar stay as they are. The number next to each tab name is the record count of that tab and is hidden when it is 0.
+
+| View | Tabs |
+| --- | --- |
+| `Runtime` | `Process Instances`, `Incidents`, `Called Processes`, `Called Decisions`, `Job Definitions`, `User Tasks`, `Collaboration` |
+| `History` | `Process Instances`, `Incidents`, `Called Processes`, `Called Decisions`, `Job Logs`, `User Operations Logs`, `External Task Logs`, `Collaboration` |
+
+For the columns, filters, sorting, and actions of each tab, see [Process definition runtime view reference](/en/reference/run/process-runtime/) and [Process definition history view reference](/en/reference/run/process-history/); for the process instance list across definitions, see [Process instance search interface reference](/en/reference/run/process-instances/).
+
+### 2.3 Version selection and switching
+
+The version selector on the toolbar shows `Current Version` and `v{version}`; expanded, it lists all versions from newest to oldest. Each row shows that version's incident count, running instance count (when greater than 0), and version tag; suspended versions are marked.
+
+After switching versions, the diagram, the definition info, and the counts and data of every tab load again for the new version; the selected activity node, list highlights, filters, expanded rows, and pagination are all cleared. Per-version actions such as suspend, activate, and delete apply only to the currently selected version.
+
+### 2.4 Toolbar actions and refresh
+
+The toolbar floats at the top right of the canvas. `Refresh` reads the current page and the data of each tab again; `Auto refresh` is off by default and, when on, refreshes every 3 seconds (paused while the browser tab is in the background and caught up immediately on switching back). The switch state is remembered and shared between process definition details, process instance details, and instance monitoring.
+
+| Action | Runtime | History | Purpose and consequence |
+| --- | --- | --- | --- |
+| `Start Process` | Shown | Shown | Opens the start page to start a new instance with the currently selected version; see [How to start a process](/en/howto/run/process/start/). |
+| `Suspend Definition` / `Activate Definition` | Shown | Shown | The button changes with the state of the selected version and opens a confirmation dialog; see [3.1 Suspend and activate](#31-suspend-and-activate). |
+| `Migrate` | Shown | — | Opens the migration page to migrate running instances of the current version to another version; see [How to migrate process instances](/en/howto/run/process/migrate/). |
+| `Modify instances` | Shown | — | Opens the modification page to change the activity state of running instances; see [How to edit a running process instance](/en/howto/run/process/modify/). |
+| `Restart instances` | — | Shown | Opens the restart page to run a process again from a finished instance; see [How to restart finished process instances](/en/howto/run/process/restart/). |
+| `Analyze` | Shown | Shown | Opens the process analysis page; see [How to analyze process run data](/en/howto/run/process/analysis/). |
+| `More actions` → `Delete Process Definition` | Shown | Shown | Deletes the currently selected version; see [3.3 Delete the current version](#33-delete-the-current-version). |
+| `More actions` → `Send Signal` | Shown | — | Broadcasts a signal to the process engine; see [3.2 Send Signal](#32-send-signal). |
+| `More actions` → `Delete Running Instances` | Shown | — | Deletes running instances of the current version asynchronously; see [3.4 Delete running instances](#34-delete-running-instances). |
+| `More actions` → `Delete Finished Instances` | — | Shown | Deletes finished instances and history of the current version asynchronously; see [3.5 Delete finished instances](#35-delete-finished-instances). |
+
+## 3. Action dialogs
+
+### 3.1 Suspend and activate
+
+`Suspend Definition` and `Activate Definition` apply only to the currently selected version; other versions are not affected.
+
+| Option | Purpose and consequence |
+| --- | --- |
+| `Suspend` / `Activate` | After suspension, no new instance can be started on that version, and existing instances are not affected; after activation, new instances can be started again. |
+| `Also update running process instances` | Unchecked by default. When suspending, checking it suspends the running instances of that version as well; when activating, checking it activates suspended instances as well. |
+| `Execution time (optional)` | Left empty, the action runs immediately; with a date and time, the engine executes it at that time. |
+
+Every time the dialog opens, the options and the execution time are reset. On success the dialog closes and the version state and instance data refresh; on failure the dialog stays open and shows the reason from the engine. When the engine is unreachable or the current version has no definition ID, the dialog reports `No definition id available for the current version (engine unreachable), cannot run this operation` and the action cannot run.
+
+### 3.2 Send Signal
+
+`More actions` → `Send Signal` broadcasts a signal to the process engine: every handler currently waiting for the signal receives it, and processes that can be started by this signal are started as well. A signal is not aimed at specific instances; a successful send only means the signal went out, not that anyone received it.
+
+| Field | Meaning and requirements |
+| --- | --- |
+| `Signal name` | Required; the signal cannot be sent while it is empty. |
+| `Variables (optional)` | Variables passed with the signal. Typing a name in `Name` of the empty row adds a row automatically; `Type` offers `String`, `Json`, `Short`, `Integer`, `Long`, `Double`, `Boolean`, `Date`, `Bytes`, `Null`. The value is entered differently by type: `Boolean` picks `Yes` or `No`, `Null` needs no value, `Json` uses a multi-line text box, and the rest use single-line inputs. |
+
+Variable values are validated by type: variable names cannot repeat; numeric values must be numbers within the range of the type (integer types cannot contain a decimal point); `Date` must be an ISO-8601 time; `Bytes` must be base64; `Json` must parse. The reason is shown under the offending row, and `Send` stays unavailable until it is fixed. `Json` is not pre-checked by the engine; once it is malformed, the variable can no longer be read.
+
+On success the dialog closes and reports that the signal was broadcast, and the page refreshes again once shortly after. On failure the dialog stays open and shows the engine's reason; on a network error it shows `Network error, the signal was not sent`.
+
+### 3.3 Delete the current version
+
+`More actions` → `Delete Process Definition` deletes only the currently selected version; other versions are not affected and the deletion cannot be undone. The dialog requires `{name} v{version}` to be typed exactly (the definition Key when there is no name); every time it opens, the input and options are cleared.
+
+| Option | Purpose and consequence |
+| --- | --- |
+| `Also delete the process instances and history of this version` | Unchecked by default. While the version still has running instances, leaving cascade unchecked makes the engine reject the deletion and explain why, and the dialog stays open; cascade has to be checked or the instances handled first. |
+| `Skip custom execution listeners`, `Skip input/output mappings` | Available only when cascade is checked and cleared automatically when cascade is unchecked. When checked, deleting instances skips the corresponding processing. |
+
+After `Delete` submits successfully, the dialog closes and the version list refreshes: when other versions remain, the page switches to the newest of them; when the deleted version was the last one or refreshing the version list fails, the page returns to the process definitions list. On failure the dialog stays open and shows the engine's reason when there is one; when the current version has no definition ID, it reports that the definition cannot be deleted.
+
+### 3.4 Delete running instances
+
+`More actions` → `Delete Running Instances` deletes the unfinished instances of the currently selected version as an asynchronous batch. The scope is limited to this version and excludes other versions. After a successful submission the instances do not disappear immediately; they wait for the batch job to run. The interface returns a batch ID that can be used to track progress in the [Batch interface reference](/en/reference/run/batch/).
+
+| Area | Description |
+| --- | --- |
+| Selection mode | `Pick instances` or `Query scope`, one of the two; switching reads the list and counts again. |
+| `Pick instances` | Lists the running instances of the current version with the columns `Process instance id`, `Business key`, and `State` (`Suspended` or `—`). The two filters above only narrow the list and do not change what is already selected: `Business key (partial)` and `Process instance id(s)` (the latter requires an exact whole-string match; separate several with commas or spaces). When the list has more than one page, only the first part is listed and the filters can narrow it down; selected instances that are not on the current page are still deleted on submission, and `Clear selection` clears the selection. |
+| `Query scope` | Filters by `Business key contains`, `Exclude suspended instances`, `Only instances with incidents`, and variable conditions (`Variable name`, operator `equals` / `not equals` / `contains`, `Variable value`); at least one condition is required, and submission is blocked when none is filled. `This condition deletes` shows the number matching the current conditions; the engine evaluates the conditions again when running the batch, so the number actually deleted may differ. |
+| `Delete reason (optional)` | A reason submitted with the deletion. |
+| Skip options | `skipCustomListeners` (do not fire custom execution listeners), `skipSubprocesses` (do not delete related subprocess instances), and `skipIoMappings` (do not execute input/output mappings); all unchecked by default. |
+
+Every time the dialog opens, the selection mode, checkboxes, filters, delete reason, and skip options are reset; while the dialog is open, a page refresh also updates the candidate list and counts. When no instance is picked, no condition is filled, or the current version has no definition ID, `Submit deletion` is unavailable and the footer shows the reason. On a failed submission the dialog stays open and shows the engine's reason; on a network error it shows `Network error, nothing was submitted`. On success the dialog closes and shows the batch ID and the number of running instances to be deleted, and the page refreshes again shortly after.
+
+### 3.5 Delete finished instances
+
+`More actions` → `Delete Finished Instances` also uses an asynchronous batch to delete finished instances and their history of the currently selected version; the deletion cannot be undone. The interface is basically the same as `Delete Running Instances`; the differences are:
+
+| Item | Difference |
+| --- | --- |
+| Deletion scope | Deletes only finished instances and their history of the current version, leaving other versions untouched; it is more thorough than deleting running instances. |
+| Pick list | Columns are `Process instance id`, `Business key`, and `End time`, with no state column. |
+| Query scope | Offers `Business key contains`, `Only instances with incidents`, `Finished after`, `Finished before` (either end may be filled alone), and variable conditions; there is no `Exclude suspended instances`. At least one condition is required, otherwise submission is blocked. |
+| Skip options | There are no skip options. |
+
+The rest of the interaction and consequences are the same as in [3.4 Delete running instances](#34-delete-running-instances): with no instance picked, no condition filled, or no definition ID, submission is unavailable; a failure keeps the dialog open; on success the batch ID and the number of finished instances to be deleted are shown, and the page refreshes shortly after.
+
+## 4. Canvas and list linkage
+
+| Action or element | Behavior |
+| --- | --- |
+| Zoom and pan | The wheel zooms and dragging on empty space pans; the bottom right offers zoom out, the current zoom percentage, zoom in, `Fit to viewport`, and the `Map` mini-map switch. |
+| Subprocess | A collapsed subprocess has a drill-down button at its bottom right; after entering, the hierarchy navigation at the top left returns level by level. |
+| Node count badges | `Runtime` shows `In progress` and `Incidents` counts on nodes; `History` also shows `Completed` and `Canceled`. Counts of 0 are not shown. |
+| Selecting a node | Selecting a node filters the `Process Instances` and `Incidents` lists by that activity and puts an activity chip on the filter bar; selecting the same node again or removing the chip clears the filter. |
+| Highlight linkage | Entries such as `Highlight this activity on the diagram` in the incident list and `Highlight this activity on the diagram (list unchanged)` in job definitions highlight the corresponding node on the canvas without changing list filters; switching versions clears highlights and the selected activity. |
+| Analysis overlay | For the heatmap, values, and details that the analysis page overlays on the canvas, see [Process analysis interface reference](/en/reference/run/process-analysis/). |
+
+## 5. Load failures and engine unreachable
+
+| Scenario | Interface behavior |
+| --- | --- |
+| List load failed | Shows `Failed to load process definition overview` and `Retry`; the list does not keep old data. |
+| Engine unreachable | The version selector on the detail page falls back to built-in sample versions (such as v7, v6, v5), which have no real definition ID; the canvas shows a placeholder diagram and the definition info bar is not shown; suspend, activate, delete definition, and delete instances report that the current version has no definition ID. Manual refresh still works; when a write action fails, the dialog stays open and shows the reason. |
+| Refresh after a write fails | Keeps the data already on screen instead of replacing it with sample versions, and retries on the next refresh. |
+| No permission | Entering the Run module requires administrator group permission; see [Run module interface reference](/en/reference/run/run/). |
+
+## 6. Related reading
+
+- [How to find a process definition and open its details](/en/howto/run/process/)
+- [How to switch views and versions and refresh data](/en/howto/run/process/view/)
+- [How to suspend or activate a process definition](/en/howto/run/process/suspend/)
+- [How to delete a process definition or process instances and send a signal](/en/howto/run/process/more/)
+- [How to monitor a running process instance](/en/howto/run/process/instance-runtime/)

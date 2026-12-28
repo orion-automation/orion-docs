@@ -1,0 +1,45 @@
+---
+title: About external worker templates
+description: What external worker templates do, how they differ from an app's worker resource, and how templates and nodes sync.
+sidebar:
+  order: 22
+---
+
+An external worker template is maintained in the Capability Center and defines how an external task is handed out and which input variables it carries: the Topic decides which external program receives the task, and the input variables decide which values are written on the node. The actual code, timeouts, retries, and credentials are maintained in the business app's external worker resource.
+
+## 1. The problem it solves
+
+Filling in the Topic and entering variables by hand on every external task node is repetitive and easy to get wrong; when several processes use the same external program, the definitions also drift apart. A template turns this input into a reusable configuration: selecting the template brings in the Topic and input variables in one step, and when the template adds variables later, the process node flags which parameters are missing and can add them with one click.
+
+## 2. What it does and does not do
+
+* **Defines the node configuration**: sets the Topic and input variables, with a preview of what the node sends to the engine.
+* **Contains no runtime code**: no business code, and no process, timeout, retry, or credential handling — those live in the business app's external worker resource. A template exports as `.orion-worker-template`, which is not interchangeable with `.orion-worker`.
+
+## 3. Key concepts
+
+| Concept | Meaning |
+| --- | --- |
+| Topic | External task topic; it must match the topic the external program subscribes to, or the engine will not dispatch the task. |
+| Input variables | Values passed to the external program at runtime; the variable name is the name the external program uses to read the value, and the display name is only shown in the interface and is never written to the process. |
+| Value mode | Constant is sent exactly as entered; Variable and Expression are evaluated at runtime using the process's current values; Script runs at runtime and uses its return value. |
+| Validation and preview | Before saving, the Topic, variable names, required values, expression closure, and script syntax are checked: errors block saving and warnings only remind. Preview uses sample values to demonstrate the substituted result and writes nothing to the configuration. |
+
+## 4. Relationship to processes and other modules
+
+A process selects the template from `Quick set` on a service task; the node then becomes an external task and carries the template's Topic and input variables. The `Template parameters` area at the top of the properties panel holds the variable values and indicates whether they are in sync with the template. Models, connectors, and skills have no direct dependency on templates.
+
+The template and the node do not stay in sync automatically: when you select the template, its values are filled into the node as initial values; changing template values later does not overwrite values already filled on the node, and when the structure changes, sync manually following the notice. The benefit is that editing a template cannot silently change processes; the cost is that after a template update each node must be checked one by one.
+
+## 5. Design trade-offs and limits
+
+* **Template and external program are separate**: designers only care about the node contract, while operations staff can manage executor credentials and parameters independently; the cost is that both must be ready before a task can run.
+* **Only four value modes are supported**: they cover common sources but offer no general logic orchestration; put complex computation in the external program or in other process nodes.
+* **Errors block saving, warnings only remind**: duplicate variable names, a missing Topic, or script syntax errors block saving; patterns that may be intentional, such as a constant containing `${…}` or an empty script, only remind.
+* **No test run**: preview only shows what will be sent; whether the external program can handle it must be verified in the external system.
+
+## Start here
+
+* [External worker template interface reference](/en/reference/build/worker/)
+* [How to define an external worker template](/en/howto/build/worker-template/)
+* [How to bind an external worker template in a process](/en/howto/build/worker-use/)

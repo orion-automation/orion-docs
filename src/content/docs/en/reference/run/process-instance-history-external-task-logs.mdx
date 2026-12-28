@@ -1,0 +1,55 @@
+---
+title: Process instance · History · External task logs tab
+description: "External task events for this process instance in the History view: quick filters, error details, and exact matching."
+sidebar:
+  order: 35
+---
+
+External tasks are picked up and processed by external workers by topic, and they leave events along the way: created, failed, succeeded, deleted. The `External Task Logs` tab in the History view lists these events for this instance, to confirm whether a task was picked up, how many times it failed, and whether it finally succeeded. The `External Tasks` tab in the Runtime view shows the tasks still pending right now and their inline actions; the two are different tables, see [Process instance · Runtime · External tasks tab](/en/reference/run/process-instance-runtime-external-tasks/). For the page shell and view switching, see [Process instance interface reference](/en/reference/run/process-instance/); for toolbar actions and the tab overview, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Quick filters
+
+Filtering is fixed to the current process instance.
+
+| Event | Meaning |
+| --- | --- |
+| `Created` | The external task exists and is waiting for a worker to pick it up. |
+| `Failed` | A worker reported a failure; this event records the error message and the retries left. |
+| `Succeeded` | A worker completed the task successfully. |
+| `Deleted` | The task was removed before it was completed and is no longer waiting to be processed. |
+
+`Event` is single-select: `All` or any one of the events above. `Topic` and `Worker` match the whole string exactly; a partial value finds nothing. Selecting the corresponding topic or worker cell in the table applies that filter as well. `Reset` clears all filter conditions.
+
+## 2. Columns and error details
+
+| Column | Meaning |
+| --- | --- |
+| `Event` | What happened in this row; values are listed in [1. Quick filters](#1-quick-filters). |
+| `Time` | When the event happened; newest first by default. |
+| `Topic` | Topic of the external task, which determines which kind of worker picks it up; selecting it filters the current list by this topic. |
+| `Worker` | Identifier of the worker that handled the task; `—` when there is no worker yet. Selecting it filters by that worker. |
+| `Activity` | Activity ID of the corresponding process node; hovering shows the related activity instance ID. |
+| `Retries left` | How many retries were left when this event was recorded; `0` means they are used up, and the next failure creates an incident directly. `—` when there is no value. |
+| `Priority` | Task priority; higher numbers are picked up first. |
+| `Error message` | Summary given by a worker when it reports a failure; other events show `—`. |
+| Expand column | Expands the row to see error details (when there is an error message) and all raw fields (log ID, external task ID, activity instance ID, and so on); each item can be copied. |
+
+### 2.1 Error details
+
+Expanding an event that has an error message loads the full error details of that failure (such as an exception stack trace):
+
+* With content: shows the line count and a preview of the first line; the `Error details` dialog shows the full text and can copy it.
+* No details: shows `This external task never reported error details`.
+* Log already cleaned up: shows `This log entry was not found (it may have been removed by history cleanup)`.
+* Load failed: shows `Failed to load the error details`.
+
+## 3. Empty results and prerequisites
+
+With no logs, it shows `This instance has no external task logs`; when a filter matches nothing, it shows `No external task logs match the current filter`. External task logs require the engine's history level to be `full`; at a lower level this tab stays empty without an error, so it cannot be used to conclude there were no external tasks. When loading fails, it shows `Failed to load external task logs`, and `Refresh` in the toolbar reloads.
+
+## 4. Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and the tab overview.
+* [Process instance · Runtime · External tasks tab](/en/reference/run/process-instance-runtime-external-tasks/): current external tasks and inline actions.
+* [Process definition · History · External task logs tab](/en/reference/run/process-history-external-task-logs/): viewing external task logs by process definition.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): checking the event trail of failures and retries.

@@ -1,0 +1,76 @@
+---
+title: How to manage business apps and resources
+description: Find, create, import, save as, download, and delete any resource in a business app, and view deployed definitions.
+sidebar:
+  order: 8
+---
+
+When you finish, you can find any type of resource in a business app, create and open it, and also rename, save as, download, or delete it, and see deployed processes and decisions in the `Run` section. For the layout and the full meaning of each menu item, see [Business app reference](/en/reference/workspace/business-app/).
+
+## 1. Enter an app and switch views
+
+1. On the `Business Apps` tab of the `Workspace` detail page, select an app row to enter the business app.
+2. The left sidebar is in `Designer` by default: it shows only `Key Findings` and `Source Materials` under `Discover` and `Blueprint` and `UX` under `Design`; `Decision`, `Connectors`, `Business Objects`, and the `Run` section are not visible.
+3. To work with hidden directories, select `Developer` at the bottom of the left sidebar. The two views share the same resources: switching does not close open tabs or delete resources in hidden directories, and your view choice is saved with your account.
+
+## 2. Create a resource
+
+1. Hover over the target directory row, select `More actions`, and choose that directory's creation entry:
+
+| Directory | Creation entry | Identifier prefix (fixed) | Opens after creation |
+| --- | --- | --- | --- |
+| Orchestration (called `Blueprint` in Designer) | `New Process` | `bpmn_` | Process canvas |
+| Decision | `New Decision` | `dmn_` | Decision editor |
+| UX | `New Form` | `ux_` | Form designer |
+| Connectors | `New HTTP API`, `New JS Worker` | `connector_` | HTTP API or External Worker editor (a row labelled `External Worker` is a JS Worker) |
+| Business Objects | `New Business Object` | `ob_` | Business object editor |
+
+2. Enter a `Name`, then confirm the `Identifier`: the prefix is fixed and only the suffix after the underscore can be changed (it defaults to the current timestamp), and it may contain only letters, digits, and underscores. The interface notes that the identifier will be the unchanging identity for future cross-system migration.
+3. Select `Create`. The new resource opens directly as a tab on the right, with a blank process, blank decision table, blank form, blank connection configuration, or empty business object as its initial content. Connector resource names automatically get a `.http.json` or `.worker.json` suffix.
+4. Under `Key Findings`, use `New Document` and `New Folder`; the dialog has only one field, `Name`. Folders that should be kept long-term can only be created here; `New Folder` in the design directories is only a temporary group in the current page and disappears after a refresh, with no rename or delete entry.
+
+## 3. Create resources from files or upload materials
+
+1. In the directory's `More actions`, select `Import`. Each directory imports its own file type: BPMN for Orchestration, DMN for Decision, form files for UX, connector files for Connectors, and business object files for Business Objects.
+2. After the file passes validation, a confirmation dialog opens with `Name` already filled in from the file name; confirm the name and `Identifier`, then select `Import`; if validation fails, only an error is shown and no confirmation dialog opens. Unsupported formats are rejected: DMN accepts only 1.2 and 1.3 (1.2 is imported in 1.3-compatible form), and forms accept only form files exported by ORION.
+3. `Import from AI Capability Center` in the `Connectors` directory imports HTTP connectors only: first select a connector from the AI Capability Center, then confirm the name and identifier. Import from the file tree creates a new resource; Import in the editor toolbar only replaces the current draft, and you still need to select `Save` yourself.
+4. `Upload` in `Source Materials` writes files into the linked local folder; for how to link a folder, see [How to link a local source materials folder](/en/howto/build/app-materials/).
+
+## 4. Open, switch, and close tabs
+
+1. Select a resource row on the left to open it; an already-open resource switches directly to its existing tab and is not opened twice.
+2. You can also switch in `Open Resources` in the left sidebar; select the × on a row or on a tab to close it. Closing does not warn about unsaved changes; a dot on a tab means it has not been saved, so press `⌘/Ctrl+S` to save first.
+3. The `…` menu on the tab bar has only `Rename` and `Delete`; `Constellation` and Source Materials tabs do not have this menu.
+
+## 5. Rename, save as, download, and delete
+
+Hover over a resource row and select `More actions`:
+
+* `Rename`: enter `Name` and select `Save`.
+* `Save as`: creates an independent new resource from the current content; the default name adds `copy` to the original name (for example, `order-approval-copy.bpmn`), generates a new identifier, and opens the new resource directly after creation. The new resource gets a new identifier, but numbers inside processes and decisions are not changed; edit them in the new resource if needed. To create another version of the same resource, use `Save as` in the editor toolbar (enter `Version name`).
+* `Download`: exports a file of that type (BPMN `.bpmn`, DMN `.dmn`, form `.form.json`, business object `.bo.json`, HTTP API `.orion-connector`, JS Worker `.orion-worker`; `Key Findings` documents keep their original file name), which can be imported again.
+* `Publish`, `View review`: only process and decision rows have `Publish`. It submits a publish review and does not deploy directly to an engine; after submission, the resource row shows an hourglass and the menu gains `View review`.
+* `Delete`: in the dialog, type the full resource name exactly (case-sensitive) before `Delete` becomes available; deletion cannot be undone, and any open tab closes with it. To delete a folder under `Key Findings`, type the folder name; all documents and subfolders inside it are deleted as well.
+
+To deploy to an engine, select `Deploy` in the editor toolbar, which is visible only in `Developer` (the process editor's `XML` entry is also shown only in Developer). For the difference between the two steps and how to do each, see [How to publish for review and deploy to an engine](/en/howto/build/publish/).
+
+## 6. View deployed processes and decisions
+
+1. Switch to `Developer` and expand the `Run` section on the left.
+2. Select an engine in the `Run engine` drop-down; the engine marked as default is selected by default. Expand a definition name to see the definition key and version number; suspended definitions have a suspension marker.
+3. Selecting a row opens the matching runtime page in a new tab: processes go to process monitoring, and decisions go to decision monitoring.
+4. When the engine has no deployed definitions, it shows `No deployed process or decision definitions`; when loading fails, it shows the reason, and you can select `Retry`.
+5. When no engine is configured yet, this area shows `No engines configured yet`; select `Open “My engines”`, or go to `Manage my engines` at the end of the `Run engine` drop-down to configure one. For how to do this, see [How to connect a cloud engine](/en/howto/build/engine-add/).
+
+## 7. Empty resources or load failures
+
+* A directory showing `No design resources yet` really has no resources; if it shows `Failed to load design resources`, select `Retry`. Files such as `order-to-cash.bpmn` that appear in the directory after a load failure are only local samples, not resources in the app.
+* A `Key Findings` subfolder shows `No documents yet` or `Failed to load documents`; for the latter, select `Retry`.
+* When a process or decision shows `The content of this version cannot be read (the diagram and its settings are both empty)`, the area below lists older versions or local snapshots that can still be restored (up to 3); select one and select `Restore`, and the broken version is kept. If there are no candidates, import the file again or redraw it. For other editors, select `Retry` when reading fails; when the form designer fails to load, select `Reload page`.
+
+## Related reading
+
+* [Business app reference](/en/reference/workspace/business-app/): layout, view differences, menu items, and states.
+* [About business apps](/en/bestpractices/aboutbusinessapp/): how apps, directories, and resources relate.
+* [How to export and import business apps](/en/howto/build/app-transfer/): whole-app migration, restore, and Legacy import.
+* [How to edit and save a process](/en/howto/build/editor/): day-to-day operations once you are in the editor.

@@ -1,0 +1,127 @@
+---
+title: Organization module interface reference
+description: Admin check, sidebar, shared list, filter, pager, empty-state, dialog, delete confirmation, and member picker rules.
+sidebar:
+  order: 1
+---
+
+The Organization module keeps the accounts, groups, tenants, and authorizations of the currently connected process engine in one place, and provides the platform dashboard as well as views of the license and engine parameters; it is meant for the daily work of organization administrators. This page describes the entry check, sidebar, list, and dialog rules shared by the whole module. For the fields, columns, and specific actions of each submodule, see the [Dashboard interface reference](/en/reference/admin/dashboard/), [Users interface reference](/en/reference/admin/user/), [Groups interface reference](/en/reference/admin/group/), [Tenants interface reference](/en/reference/admin/tenant/), [Authorization interface reference](/en/reference/admin/authorization/), and [System interface reference](/en/reference/admin/system/); for Excel import, see [Organization data import reference](/en/reference/admin/import/). For the module's purpose and limits, see [About the Organization module](/en/bestpractices/aboutorganization/).
+
+## 1. Entry and administrator check
+
+Opening `Organization` from the application menu lands on `Dashboard` by default.
+
+Before the module opens, the current account is checked against the organization administrators group `orionadmin`. Until the check passes, neither the sidebar nor the submodule content is shown. An account outside the group sees `No access`; after the account is added to `orionadmin`, refreshing the page lets it in again. If the message says the administrator permission check failed, the check did not complete; refresh the page again later. All six submodules share this single check, and there are no separate submodule administrators.
+
+## 2. Sidebar and submodules
+
+The sidebar lists the six submodules and can be collapsed; when it is collapsed, switching submodules expands it automatically. The collapsed state is remembered per module and does not affect Design, Run, or other modules.
+
+| Submodule | What it manages or shows | Available actions | Detailed reference |
+| --- | --- | --- | --- |
+| Dashboard | Summary of platform status and organization scale | Read-only; cards lead to other submodules | [Dashboard interface reference](/en/reference/admin/dashboard/) |
+| Users | Accounts in the organization | Create, edit profile, unlock, update password, delete, adjust groups and tenants, Excel import | [Users interface reference](/en/reference/admin/user/) |
+| Groups | Groups and their members, tenants, and direct authorizations | Create, edit name and type, adjust members and tenants, delete, import | [Groups interface reference](/en/reference/admin/group/) |
+| Tenants | Tenants and their users and groups | Create, edit name, adjust users and groups, delete, import users | [Tenants interface reference](/en/reference/admin/tenant/) |
+| Authorization | Authorization records | Create, edit, delete | [Authorization interface reference](/en/reference/admin/authorization/) |
+| System | Product license and engine runtime parameters | Only the product license can be updated; engine parameters are read-only | [System interface reference](/en/reference/admin/system/) |
+
+## 3. Common rules for list pages
+
+Users, Groups, Tenants, and Authorization are all built around a list and share the following interaction rules.
+
+### 3.1 Toolbar and filters
+
+The toolbar provides the primary action of the current submodule (`New user`, `New group`, `New tenant`, `Create authorization`); the Users, Groups, and Tenants lists also have `Import`, which opens the Excel import wizard for that object; `Refresh` reads the current list again. Toolbar buttons are unavailable while the list is loading.
+
+`Filter` opens the filter overlay. Several filled conditions apply at once (narrowing the results with AND), and empty fields do not take part in the query; multi-value ID lists are separated by half-width commas. Changing any condition immediately queries again and returns to page 1, with no confirm button. `Reset` in the overlay clears every condition and restores the default modifier switches; the number on `Filter` counts only the conditions active in the filter overlay, and modifier switches such as `Ignore case` are not counted.
+
+On the Users page, `Ignore case` affects only the three contains conditions for first name, last name, and email; it does not affect the ID, group, or tenant conditions.
+
+### 3.2 Tables and sorting
+
+The table shows the records on the current page, and a cell without a value shows `—`. Selecting a whole row opens the detail drawer of that record; the action button at the end of the row responds on its own and does not open the row.
+
+Sortable columns toggle between ascending and descending from the column header, and moving to another column starts with ascending; a sort change returns to page 1. For the column names and default sort of each submodule, see its own reference page.
+
+### 3.3 Empty states, failures, and feedback
+
+| Situation | Behavior |
+| --- | --- |
+| The list has no records | A message that this engine has no records of that kind yet |
+| Filter conditions match nothing | A message that no record matches the current filters, plus `Reset` to clear the filters |
+| Loading fails | The failure message and `Retry`; the list never appears empty by mistake |
+| Create, save, delete, unlock, password change, or import succeeds | A brief success message; the list and any open drawer refresh accordingly |
+| The engine rejects a write | The dialog or drawer stays open and shows the reason; after fixing it, the action can be retried or canceled |
+| The engine identity service is read-only | Changes to users, groups, and memberships are rejected, with a message to ask an operator to check the engine configuration |
+
+### 3.4 Pager
+
+The bottom of each list has a shared pager that shows the current record range and total, and allows the page size to be adjusted. When the page size changes, the first record currently in view stays in view where possible instead of always jumping back to page 1; a filter or sort change returns to page 1. For some lists the engine does not return a total count, and the pager then shows only the record range, the current page number, and previous and next, without the total or page number buttons. Member lists inside drawers page by a fixed count and offer no page size choice.
+
+## 4. Dialogs
+
+### 4.1 Form dialogs
+
+Ordinary dialogs such as create, unlock, update password, and update license, as well as save actions in detail drawers, follow the same submission rules:
+
+* The primary button is available only when the content has actually changed and passes validation; when nothing changed or validation fails, the button is unavailable and the footer states the reason (such as `No changes yet` or `A name is required.`).
+* While a submission is in progress, the primary button is disabled along with close, cancel, the mask, and Esc, to prevent duplicate submissions; pressing Enter in an input is the same as confirming.
+* Closing, canceling, clicking the mask, or pressing Esc all count as discarding the input that has not been submitted.
+* When the engine rejects a submission, the dialog or drawer stays open and the reason is shown at the place of the action; after fixing it, the action can be retried or canceled.
+
+### 4.2 Danger confirmation for deletion
+
+Deleting a user, group, tenant, or authorization record uses the same confirmation dialog, and the confirmation string must be typed by hand before the action can be submitted.
+
+* The dialog states the object to be deleted and its side effects. A user, group, or tenant is identified as `ID (Name)`, and an authorization record by its identity, resource type, and resource ID.
+* `Delete` becomes available only when the input, with leading and trailing spaces removed, matches the required string character for character (case-sensitive); otherwise the dialog shows `Name does not match. Type it exactly.`.
+* While submitting, the button shows `Deleting…`, and close, cancel, the mask, and Esc are disabled as well. When the engine rejects the deletion, the dialog stays open and shows the reason, so the input can be corrected and the action retried or canceled.
+
+| Scenario | Confirmation title | String to type exactly | Consequence of deletion |
+| --- | --- | --- | --- |
+| Delete user | `Delete user` | User ID | Permanently deletes the user and cannot be undone; the user's group memberships are removed as well |
+| Delete group | `Delete group` | Group ID | Permanently deletes the group and cannot be undone; its memberships are removed as well, and the users themselves are unaffected |
+| Delete tenant | `Delete tenant` | Tenant ID | Permanently deletes the tenant and cannot be undone; its links to users and groups are removed as well, and the users and groups themselves are unaffected |
+| Delete authorization record | `Delete authorization` | Resource ID; when the resource is all instances, enter the identity (`Everyone` or the user or group ID) | Permanently deletes the authorization record and cannot be restored; the same authorization can only be created again, and recreating it produces a new record |
+
+### 4.3 Member picker
+
+The add and join actions in user, group, and tenant details all use the same member picker dialog; only the direction and the candidates differ:
+
+| Entry | Dialog title | Candidates |
+| --- | --- | --- |
+| User details › `Groups` / `Tenants` tabs | `Add to group` / `Add to tenant` | Groups / Tenants |
+| Group details › `Users` / `Tenants` tabs | `Add user` / `Add tenant` | Users / Tenants |
+| Tenant details › `Users` / `Groups` tabs | `Add user` / `Add group` | Users / Groups |
+
+**Search conditions**: when no condition is filled in, no candidates are loaded and all objects are not shown; changing any condition immediately searches again.
+
+| Candidate type | Search field | Matching |
+| --- | --- | --- |
+| Group | `Group id` | Exact match |
+| Group | `Name` | Contains the input, case-sensitive |
+| Tenant | `Tenant id` | Exact match |
+| Tenant | `Name` | Contains the input, case-sensitive |
+| User | `User id` | Multiple IDs can be entered, separated by half-width commas; matched as an ID list |
+| User | `First name contains` / `Last name contains` | Contains the input, case-insensitive |
+
+**Candidate list and submission**:
+
+* Each candidate shows its name and ID, and a user candidate also shows its email. A candidate that already belongs to the current subject still appears in the results but cannot be ticked, and is marked `Joined`.
+* Multiple selection is supported, and when there are many candidates `Load more` loads the rest; the footer shows how many are selected, the primary button is unavailable when nothing is ticked, and after ticking it shows `Add ({count})`.
+* Submission writes one item at a time in the order ticked. When all succeed, the dialog closes and the details refresh; on partial failure the dialog stays open, the failed entries remain ticked, and the dialog lists `Not completed: {ids}. The ones that did succeed are not rolled back.`; submitting again retries only the remaining entries.
+
+## 5. Related reading
+
+* [How to create a single user and hand over the initial account](/en/howto/admin/user-create/)
+* [How to import users in bulk from Excel](/en/howto/admin/user-import/)
+* [How to unlock a user or reset their password](/en/howto/admin/user-recover/)
+* [How to create a group and add members](/en/howto/admin/group-create/)
+* [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/)
+* [How to create a tenant and assign members](/en/howto/admin/tenant-create/)
+* [How to import groups in bulk from Excel](/en/howto/admin/group-import/)
+* [How to import tenants in bulk from Excel](/en/howto/admin/tenant-import/)
+* [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/)
+* [How to edit or delete an existing authorization record](/en/howto/admin/authorization-maintain/)
+* [How to update the product license](/en/howto/admin/license-update/)

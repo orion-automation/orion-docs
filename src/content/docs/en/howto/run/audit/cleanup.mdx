@@ -1,0 +1,53 @@
+---
+title: How to clean up history data
+description: Check cleanup jobs and configuration on the History Cleanup page, and manually trigger a history cleanup.
+sidebar:
+  order: 2
+---
+
+History cleanup deletes finished history data according to retention periods. On the `History Cleanup` page, confirm that cleanup jobs are healthy, review the cleanup configuration, and trigger a cleanup manually when needed. For all controls and notices, see [History cleanup interface reference](/en/reference/run/history-cleanup/).
+
+:::danger[Cleanup permanently deletes data and cannot be undone]
+A manual trigger runs the same cleanup the engine runs automatically on schedule: it permanently deletes history data past its retention period and cannot be recovered. Before running it, confirm that the retention settings meet audit and compliance requirements.
+:::
+
+## Prerequisites
+
+* Your account is in the organization administrator group `orionadmin` and can open `History Cleanup` in the Run module.
+* History cleanup is enabled on the engine: the status next to the title is `Enabled`. If it is `Disabled`, the page cannot trigger cleanup manually; change the engine configuration to re-enable it first.
+* Manual triggering requires administrator permissions; if permissions are insufficient, the engine rejects the request and explains why.
+
+## Steps
+
+### Check cleanup jobs
+
+1. From the top application menu, open `Run`, then click `History Cleanup` in the left sidebar.
+2. Check whether the status next to the title is `Enabled` or `Disabled`. If a warning appears above the page, some cleanup jobs are suspended or out of retries and will not run again; check them one by one in the list.
+3. In the job list, check each job's `State`, `Due`, and `Retries Left`: `Ready` jobs run at `Due`, while `Suspended` or out-of-retries jobs do not run. Exception information for failed jobs appears below the table.
+4. Click the refresh button in the header to get the latest data.
+
+### View cleanup configuration
+
+5. Click `Configuration` in the header to open `History Cleanup configuration`.
+6. Check whether automatic cleanup is enabled, whether a batch window is configured, and whether the current time is inside the window. With no batch window configured, cleanup jobs are created only when you run cleanup immediately.
+7. This view is read-only; to change the switch or window, adjust the engine configuration. Click `Close` when done.
+
+### Trigger a cleanup manually
+
+8. Confirm that the status is `Enabled`, then click `Run cleanup` in the header.
+9. Decide whether to keep `Run immediately (do not wait for the batch window)` selected: when selected, a cleanup is scheduled right away; when unselected, it is scheduled for the next batch window. If the engine has no batch window configured, leaving it unselected creates no new job and instead pauses existing cleanup jobs, so select it again in that case.
+10. Click `Run cleanup`.
+
+## Expected result
+
+* After successful submission, the dialog closes and the top of the page shows `History Cleanup triggered` (when immediate execution stays selected) or `Scheduled for the next batch window` (when unselected); the job list and footer summary refresh automatically.
+* A new job appears in the list, or the due time of existing jobs is rescheduled.
+* If submission fails, the dialog stays open and shows the reason (for example, insufficient permissions); address it and try again, or click `Cancel` to close the dialog.
+* Cleanup deletes only history data past its retention period (process, decision, and case instances with their related history, plus batches and historic job logs); data within the retention period is unaffected. For how many records of each batch type remain cleanable, see [How to view batches eligible for cleanup](/en/howto/run/batch/cleanable/).
+
+## Related reading
+
+* [How to audit the user operation log](/en/howto/run/audit/): view operation records and add audit notes.
+* [How to view batches eligible for cleanup](/en/howto/run/batch/cleanable/): check history retention days and cleanable counts for batches.
+* [History cleanup interface reference](/en/reference/run/history-cleanup/): status, banner, job list, configuration, and the manual trigger dialog.
+* [User operation log interface reference](/en/reference/run/user-operation-log/): filters, list, and details of the user operation log.

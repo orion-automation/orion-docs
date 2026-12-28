@@ -1,0 +1,43 @@
+---
+title: How to connect Document AI to a process
+description: Choose a published Document AI configuration on a service task, fill the file variable, and tune prompts or Schema.
+sidebar:
+  order: 71
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+When you finish, the process node reads the specified file according to the configuration and writes the validated structured result to process variables for later nodes. For fields and validation see [Document AI configuration reference — Process properties panel](/en/reference/build/idp/#7-process-properties-panel-document-ai-section).
+
+## Prerequisites
+
+* The Document AI configuration has passed every checklist item and is **published**, with a valid Schema and a working model (see [How to configure document extraction](/en/howto/build/idp-configure/)).
+* The target process has a file-type process variable holding the document to process.
+* The executor already subscribes to the configuration's Topic (the default topic when not customized).
+
+## Steps
+
+1. Open the target process in the business app, place a service task on the canvas, and select it.
+2. In the **General** group of the properties panel, switch the `Quick set` dropdown to the **Capability Center** tab and choose the target configuration; records marked `Unpublished` or `Invalid Schema` cannot be selected.
+3. In the **Document AI** section, fill `File variable` with the name of the process variable that receives the document: one variable name, not an expression.
+4. To adjust the extraction for this node only, edit `System prompt`, `Extraction prompt`, or `Output JSON Schema` (with `Format` available) in the same section; the change applies to this node only.
+5. Save the process and verify on a run.
+
+:::caution[Selecting again overwrites node inputs]
+Selecting a configuration copies the record's current prompts and Schema to the node and clears the node's existing task-level input parameters (including the file variable), which has to be filled again. Later changes to the Capability Center record do not affect existing nodes until the configuration is selected again.
+:::
+
+## Expected result
+
+* On success, the result is available by default in the process variable `idpResult`: `result` holds the validated structured result and `status` is `SUCCESS`, and `idpStatus` is written as well; the result variable name can be changed with `idpResultVariable` in the task input parameters.
+* At runtime only the checked file types are accepted, and files over a size limit are rejected outright; a PDF over the page limit has only the first N pages parsed with a warning; when retries are used up and the output still does not conform, the run fails and `idpStatus` is `FAILED`.
+* When the file variable is empty, written as an expression, contains several names, or has an invalid name, both the panel and the runtime reject it.
+* When the referenced configuration has been deleted, the top of the node says the configuration cannot be found, the run fails, and the configuration has to be selected again.
+
+## Related reading
+
+* [Document AI configuration reference — Process properties panel](/en/reference/build/idp/#7-process-properties-panel-document-ai-section)
+* [How to configure document extraction](/en/howto/build/idp-configure/)
+* [About Document AI](/en/bestpractices/aboutidp/)

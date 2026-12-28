@@ -1,0 +1,66 @@
+---
+title: How to start, copy, and manage processes
+description: Start a new item, copy an old one, add followers, favorite a process, and delete an item in a process's item list.
+sidebar:
+  order: 5
+---
+
+When you are done, you can start a new item in the item list of the target process, quickly start another one from an existing item, save the process to favorites, and delete an item you no longer need to keep when necessary. For details of each area on the list page, see [Process instances reference](/en/reference/work/process-instances/); if you have not yet found the process you want to start, see [How to find a process you can start](/en/howto/work/process/) first.
+
+## Start a new process
+
+1. Go to the item list page of the target process and select `+ New` on the right; when the list is still empty, select `+ New` in the empty state in the center of the page.
+2. Fill in `Subject` with a name you will be able to find later. This field is optional, but the list search matches only the subject, so without it you will not find the item in the list later.
+3. Fill in the start form that comes with the process. If a required field is empty or a format is wrong, the error shows next to that field; fix it and select `Create` again.
+4. When colleagues need to know and follow up, select `Add follower`, find and select people in the dialog with `Search by name or email`; you can add several in a row, then select `Done` to close the dialog. The button at the bottom of the panel changes to `Followers · N`; select it again to remove or add more.
+5. Select `Create`; the button cannot be selected again while submitting.
+
+:::note[When the process has no usable start form]
+The panel shows two lines of message: `This process has no start form bound.` (or `This process uses an external form, which cannot be rendered here.` when an external form is bound) and `This process has no usable start form. Start it from the start page with variables, or ask the designer to bind a form.`, and there is no `Create` button. In this case you cannot start it under `Work`: contact the process designer for this process and ask them to bind a form to it; if you cannot resolve it yourself, contact an administrator for help. The panel has no entry to the start page. You can still fill in the subject, add followers, close the panel with `Cancel`, or ask with `Ask Stella`.
+:::
+
+## Start another one from an old item
+
+1. Select the item you want to refer to in the left list; it can be under either the `Running` or the `Finished` tab.
+2. Select `More actions` in the top-right corner and choose `Create from this one`.
+3. The panel carries over the `Subject` of the old item and the content filled in on the start form, with a line at the top: `Values from this instance are filled in — adjust them before creating.`; it uses the process version the old item used. Edit the content as needed.
+4. Select `Create`.
+
+## View progress, form, history, and comments
+
+1. Switch items on the left with the `Running` / `Finished` tabs: paused items (`Suspended`) are under `Running`, and terminated items (`Terminated`) are under `Finished`.
+2. When there are many items, use sorting (`Newest first` / `Oldest first`) or search to find one: select the search button above the list to expand the input box, and enter a keyword from the subject; items without a subject cannot be found.
+3. After selecting an item, view it on the right in three tabs: `Form` shows the content filled in when starting, read-only; `History` uses `Timeline` or `Diagram` to show which steps it went through and who handled them; `Discussion` shows communication among colleagues about this item.
+4. To write a new comment in `Discussion`, switch to the `Discussion` tab first: the input box appears at the bottom of the tab only when the item currently has steps waiting to be handled; finished items or items with no open step can only show comments.
+
+## Favorite the process
+
+1. Select `More actions` in the top-right corner and choose `Add to favorites`; when the menu text changes to `Remove from favorites`, it is marked.
+2. Favorites apply to the whole process, not to a single item, so you can add it even when no item is selected. The desktop currently has no favorites list you can open to view; the mark is only on this computer. To remove it, select `More actions` and choose `Remove from favorites`.
+
+## Delete an item
+
+1. Select the item to delete in the left list.
+2. Select `More actions` in the top-right corner and choose `Delete instance`. Although it is called "Delete instance", it deletes the currently selected item and does not delete the whole process.
+3. The confirmation dialog title is `Delete this instance` and its body explains the consequence: a running item shows `This instance is still running. Deleting terminates it and removes its history — this cannot be undone.`; a finished item shows `This instance has ended. Deleting removes its history — this cannot be undone.` Check it and select `Delete`; select `Cancel` if you do not want to delete.
+4. If it shows `This instance no longer exists; refreshing the list will update it.`, the item has already been deleted by someone else; select `Sync` to refresh the list.
+
+:::danger[Deletion cannot be undone]
+A running item is terminated immediately, and its form content and handling records are removed along with it; a finished item has its history removed. Neither deletion can be undone.
+:::
+
+## Expected result
+
+* After creation succeeds, the panel closes with no success message, the list refreshes automatically and selects the new item (the first under `Running`); followers receive a notification about this item and can see it in their own list.
+* If a required field on the start form is empty or a format is wrong, the panel stays open and the error shows next to that field; if submitting fails, `Could not create: …` appears below the form, the filled content and selected followers are kept, and you can fix it and retry.
+* Create from this one carries over the old item's subject and filled content and uses the process version the old item used; select `Create` after editing, and the new item likewise appears as the first row and is selected.
+* After adding to favorites, the menu text changes to `Remove from favorites`, recorded only on this computer; after deletion succeeds, the confirmation dialog closes, the list refreshes and selects the remaining item automatically, and shows an empty list when none is left.
+* When the process has no usable start form, the panel shows only a message and no `Create` button; contact the process designer to bind a form, then come back to start.
+
+## Related reading
+
+* [Process instances reference](/en/reference/work/process-instances/): full description of the list, details, new-instance panel, followers, deletion, and the three tabs.
+* [Process catalog reference](/en/reference/work/process-catalog/): the summary bar and finding processes by keyword and category on the `Processes` page.
+* [How to find a process you can start](/en/howto/work/process/): steps before entering the item list of the target process.
+* [Task details and handling reference](/en/reference/work/task-detail/): handling and comments in Inbox after the item reaches you.
+* [How to handle, hand over, and follow a task](/en/howto/work/inbox-detail/): steps for claiming, submitting, handing over, and viewing process history.

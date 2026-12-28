@@ -1,0 +1,35 @@
+---
+title: How to present a service blueprint in Report mode and export it
+description: Present a blueprint read-only in Report mode, switch views, focus a stage, lock the bottom row, and export PNG or SVG.
+sidebar:
+  order: 95
+---
+
+After this guide, you can switch a service blueprint into a clean read-only presentation for a review: editing entries are hidden, you can switch between `Customer journey` and `End-to-end process`, focus a single stage, check the legend, lock the bottom outcome row, and export an image or vector file. For the controls available in Report mode, see [Service Blueprint interface reference](/en/reference/lab/service-blueprint/).
+
+## Prerequisites
+
+* A mostly complete service blueprint exists and is saved.
+* If the presentation needs only some rows, set them up in edit mode with `Rows` first; that entry is hidden once you enter Report mode.
+
+## Steps
+
+1. In edit mode, open `Rows` and tick or clear row types and `Compact empty rows` as the presentation needs; you can open `Legend` to check what each line and boundary means. Confirm the save status shows `Saved` when done.
+2. Select `Report mode` on the toolbar. Names and stage names become plain text, editing entries are put away, and open dialogs and dropdowns close.
+3. Switch between `Customer journey` and `End-to-end process` in the order you present; use `Focus` when needed to choose `All stages` or one stage. Zoom, `Fit to view`, and `Legend` are also available in Report mode.
+4. When you reach the bottom results, the `Outcomes & metrics` row is locked to the bottom edge of the viewport by default; to compare with content below, select `Unlock bottom row` so it scrolls with the canvas, then select `Lock bottom row` to pin it again.
+5. To take the diagram with you, select `More` and choose `Image (PNG)` or `Vector (SVG)`. The export follows the current view, focused stage, and visible rows; Report mode does not offer JSON export, Save as, Reset sample, or Delete.
+6. Select `Exit report mode` when the presentation ends; editing entries come back.
+
+## Expected result
+
+* In Report mode, activity blocks, stage names, and metrics are read-only; empty activity blocks and empty outcome metric cards do not appear, and the floating toolbar and link action buttons are not shown.
+* You can switch views and use Focus, Legend, zoom, Fit to view, and bottom row lock / unlock; the `More` menu contains only PNG and SVG export.
+* The exported PNG or SVG matches the current view, focused stage, and visible rows, and is saved to the browser's download location.
+* Leaving Report mode restores all editing entries; Report mode does not change saved content, and every time you re-enter it the bottom outcome row starts locked again.
+
+## Related reading
+
+* [Service Blueprint interface reference](/en/reference/lab/service-blueprint/): toolbar, rows, focus, legend, Overview, and Report mode controls.
+* [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/): the Detailed design drawer and outcome metric fields.
+* [How to save, compare, and restore service blueprint versions](/en/howto/build/blueprint-versions/): keep a version for the review and compare changes.

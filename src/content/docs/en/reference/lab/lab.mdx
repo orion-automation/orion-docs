@@ -1,0 +1,111 @@
+---
+title: ORI Experience Lab interface reference
+description: "Shared ORI Experience Lab interface: entry page, list cards and menus, dialogs, save and cloud sync, import, and export."
+sidebar:
+  order: 1
+---
+
+This page covers the entry page and the lists, menus, dialogs, save states, and import/export shared by both tools. For the canvases, see [Customer Journey Map interface reference](/en/reference/lab/journey-map/) and [Service Blueprint interface reference](/en/reference/lab/service-blueprint/); for where the module fits, see [About ORI Experience Lab](/en/bestpractices/aboutlab/).
+
+## 1. Entry page
+
+The entry page is `Lab` in the Build module and carries a `BETA` mark. In the `Available tools` area, the `Journey Map` and `Service Blueprint` cards open their list pages and show `{n} saved` when records exist (including the built-in sample). The `Planned` card is a preview only and cannot be opened yet.
+
+## 2. Entering, switching, and returning
+
+A list page returns to the entry page. Returning from a canvas saves first, closes the record, and goes back to that tool's list page. To switch tools, return to the entry page first. Journey Map `Guide` opens as a full page; `Back` returns to where it was opened from.
+
+## 3. List page notices
+
+| Situation | What you see |
+| --- | --- |
+| The list could not be loaded | Shows `Could not read data. Please retry.` and `Retry`; selecting `Retry` loads it again. |
+| This browser cannot save data | A notice says the content is valid only during this session and is not kept after a refresh or close. |
+| No records yet | Shows `No journey maps yet` or `No service blueprints yet` with a create button. |
+
+## 4. List cards
+
+Cards are laid out in a grid, and the whole card opens the record. The top shows the name (`Untitled journey map` or `Untitled service blueprint` when unnamed), the update time, and the `Sample` badge.
+
+| Area | Journey Map | Service Blueprint |
+| --- | --- | --- |
+| Description | The scenario, or a hint when empty. | `Journey`, or `Value stream` in the end-to-end process view, or a hint when empty. |
+| Preview | A thumbnail of the stage color band and sentiment curve: the band is split by stage, and the curve plots each stage's average sentiment so you can see where the experience drops. | Up to three outcome metrics (name, current and target value, progress bar); metrics that miss the target or have unreadable progress are shown first, and connected readings carry a source marker. |
+| Footer | Four counts: `Phases`, `Steps`, `Pain points`, `Opportunities`; status is `Draft`, `In progress`, `Published`, or `Archived`. | View pill `Customer journey` or `End-to-end process`; status is `In review`, `Published`, or `Archived`; `Draft` is not shown. |
+
+User records come first, most recently updated first, and the built-in sample comes last. Each tool comes with one sample: it can be edited and saved but not deleted, and its menu has an extra `Reset sample`. Use `Save as` to keep your changes.
+
+## 5. List card "More actions" menu
+
+| Menu item | Available for | Result |
+| --- | --- | --- |
+| `Open`, `Save as`, `Delete` | All records; `Delete` for non-sample records only | Opens the canvas, the save-as-copy dialog, or the delete confirmation. |
+| `Reset sample` | Sample records | Opens a reset confirmation that restores the sample to its initial content. |
+| `Archive` / `Unarchive` | Non-sample journey maps | Switches between `Archived` and `Draft`; unarchiving returns to draft, and archived records stay in the list. Blueprint status is changed in `Blueprint properties`. |
+
+## 6. Shared dialogs
+
+### 6.1 Save as copy
+
+Opened from a list card or from `Save as` in the canvas `More` menu; the title is `Save as copy`. `Copy name` is prefilled with `{name} copy`, can be edited, and cannot be empty. `Save copy` creates a new user record and opens it directly; the original stays unchanged, and the copy carries no sample badge.
+
+### 6.2 Delete confirmation
+
+The title is `Delete journey map` or `Delete service blueprint`, and the button is `Delete`. Confirming permanently deletes the record and its version snapshots, with no way to restore them; save a copy or export JSON first if you need to keep it. Deleting a journey map does not affect a linked blueprint, and deleting a blueprint does not affect a linked journey.
+
+### 6.3 Reset sample confirmation
+
+The title is `Reset journey sample` or `Reset blueprint sample`, and the button is `Reset`. Confirming restores the sample to its initial content: all your changes are lost, the undo history is cleared, and the assets and content that come with the sample are restored as well. Use `Save as` first to keep your changes.
+
+## 7. Save status and cloud sync
+
+Both tools auto-save to the current browser after a pause in editing; opening an existing record shows `Saved`, and leaving the canvas completes any pending save first.
+
+| Status | Meaning |
+| --- | --- |
+| `Saving…` | Changes are being saved to this browser. |
+| `Saved` | Content is saved to this browser. |
+| `Save failed` | This change could not be saved to this browser; the content stays on this page, and the next edit tries to save again. Confirm that saving has recovered before leaving the canvas, or changes may be lost. |
+| `Saving is not available here` | This browser cannot save data; this change is valid only until you close or refresh the page. |
+
+When cloud sync is on, saved content is also kept as a copy in the cloud. When the same record was changed both locally and in the cloud, the more recently updated one is shown; when the cloud cannot be reached, the list still shows the records already in this browser. Cloud sync status appears only in the Journey Map canvas header; the Service Blueprint is also synced to the cloud, but its sync status is not shown.
+
+| Cloud sync status | Meaning |
+| --- | --- |
+| `Syncing…` | This change is being synced to the cloud. |
+| `Synced to cloud` | The cloud copy is up to date. |
+| `Cloud sync failed — saved locally` | The change could not be synced to the cloud, but the local content is still saved and you can keep editing. |
+
+When cloud sync fails, the save status stays `Saved` and does not change to `Save failed`.
+
+## 8. Import and export
+
+`Import` is in the list page header, and export entries are in the canvas `More` menu. JSON can be imported again; other formats are for reading or sharing only.
+
+| Tool | Export item | File name | Content and use |
+| --- | --- | --- | --- |
+| Journey Map | `Export JSON` | `{name}.journey-map.json` | The whole record; can be imported again. |
+| Journey Map | `Export CSV (Excel)` | `{name}.csv` | One row per step, for reading and sharing in a spreadsheet. |
+| Service Blueprint | `Image (PNG)` | `{name}.png` | The whole image as exported from the current view and visible rows; contains no editable data. |
+| Service Blueprint | `Vector (SVG)` | `{name}.svg` | The same content as vector graphics, for editing in design tools. |
+| Service Blueprint | `Data (JSON)` | `{name}.service-blueprint.json` | The whole record; can be imported again. |
+
+File names come from the record name, with `\ / : * ? " < > |` replaced by `-`; an empty name falls back to `journey-map` or `service-blueprint`. Import accepts only JSON exported from the same tool; anything else shows `Could not read that file. Make sure it is a journey-map JSON export.` or `Could not read that file. Make sure it is a service-blueprint JSON export.`. A successful import creates a new user record and opens it directly, without overwriting existing records and without a sample badge.
+
+**Journey Map CSV columns**: one row per step; multiple values in one cell are separated by semicolons.
+
+| Column | Content |
+| --- | --- |
+| `Stage` / `Step` | Stage and step names. |
+| `Customer action` / `Customer goal` | The action and goal of the step. |
+| `Thoughts and feelings` / `Customer expectations` | The thoughts and expectations of the step. |
+| `Sentiment (1-5)` | The sentiment score; empty when not rated. |
+| `Touchpoints` | Names of linked touchpoints. |
+| `Pain points` / `Pain severity` | Pain point names and `High`, `Medium`, or `Low`. |
+| `Opportunities` / `Opportunity priority` | Opportunity names and `High`, `Medium`, or `Low`. |
+
+## 9. Related pages
+
+* [About ORI Experience Lab](/en/bestpractices/aboutlab/)
+* [About Customer Journey Maps](/en/bestpractices/aboutjourneymap/) and [Customer Journey Map interface reference](/en/reference/lab/journey-map/)
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/) and [Service Blueprint interface reference](/en/reference/lab/service-blueprint/)

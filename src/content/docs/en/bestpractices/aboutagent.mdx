@@ -1,0 +1,46 @@
+---
+title: About agents
+description: What an agent is, its parts, its two access modes, links to models and skills, and its runtime and output trade-offs.
+sidebar:
+  order: 24
+---
+
+An agent is the Capability Center component that assembles a **model, skills, and instructions** into an executable role. It decides where it is called from, which model it thinks with, which skills it may call, and what format it outputs. Once published, it can be bound to an agent task in a process, or set to Chat access so selected members talk to it in the chat entry.
+
+## 1. The problem it solves
+
+A model only generates text. To do a job reliably, it also needs to be told what it is good at, what steps to take, which tools it may use, when to stop, and who receives the result. Keeping this in one publishable, reusable agent lets several processes and chat entries share a single configuration.
+
+## 2. What it is and what it is not
+
+* **An executable role configuration**: defined by its access mode, persona, runtime, model, skills, and output.
+* **Not the model itself**: model access is maintained in Model components. An agent copies a configuration through **Import model** and can then be changed and exported independently.
+* **Not a skill**: skills provide the concrete capabilities. The agent decides which skills to use and how to organize the answer, and skills do not bind a model.
+* **Not a fixed workflow**: Chat access serves the chat entry, and Workflow Agent Task is triggered by an agent task in a process. How many rounds a run takes and which skill is called first are decided by the agent itself at runtime.
+
+## 3. Key concepts
+
+Persona and instructions are split into **Expertise**, **Instructions** (steps and hard constraints), and **Tone and boundaries** (voice and things not to do). The Skills tab stores a reference to each Capability Center skill plus a snapshot from when it was added. Output is one of four formats: JSON defines its structure with an output example, and Variable list defines it with an output variable table.
+
+| Concept | Meaning |
+| --- | --- |
+| Access mode | **Chat**: talked to in the chat entry, visible only after publishing, with the audience decided by the dedicated permission group's members. **Workflow Agent Task**: called by an agent task node in a process. |
+| Runtime and limits | **Agent call process** defaults to the built-in runtime. **Max reasoning rounds** defaults to 20 and accepts 1–50 (one round = one reasoning pass plus one skill execution). **Runtime limits** cap total calls, tokens, and duration. At the round limit or above a limit, Chat access hands over to a person, and a Workflow Agent Task ends with ERROR and hands control back to the process. |
+| Task planning and reflection | Off by default. When on, the agent first lists a plan and then adjusts it based on actual results; Result reflection can judge along with the decision or run a separate evaluation. Chat access can name skills that require human approval, and a match is handed to a person to confirm. |
+
+## 4. Relationship to other modules
+
+Models and skills are maintained in the Capability Center; an agent copies the model configuration and keeps a snapshot of its skills. Processes use agents through an agent task or the chat entry, and the dedicated permission group's members are maintained under Organization › Groups.
+
+## 5. Design trade-offs and limits
+
+* **Model copied, skills referenced with a snapshot**: an agent can be exported and tuned on its own, and a deleted skill still shows what was wrapped. The cost is that a model update must be imported again and skills must be refreshed manually.
+* **Rounds and spend managed separately**: rounds control loop steps, while runtime limits cap total calls, tokens, and duration (rounds default to 20, limits are unlimited by default). Adding a cap to a running agent takes effect immediately.
+* **Task planning and reflection off by default**: when on, the agent plans before acting and may make more model calls; choosing `Reflect separately` calls the model one extra time to evaluate, and if no conclusion is reached it continues as `Judge with the decision`.
+* **Chat access uses a dedicated permission group**: each agent with Chat access automatically creates a dedicated permission group; the cost is that members are maintained under Organization › Groups, and until the group is created, the chat entry cannot use this agent yet.
+* **Outputs for people and programs kept apart**: only Text and Markdown allow ORION AI to polish answers; JSON and variable list are read by programs, where rewriting would break the format. An agent has one default output format.
+
+## Start here
+
+* Tabs, fields, and process binding: [Agent configuration interface reference](/en/reference/build/agent/)
+* Task routes: [Access mode and chat permissions](/en/howto/build/agent-access/), [Persona and runtime limits](/en/howto/build/agent-behavior/), [Model](/en/howto/build/agent-model/), [Skills](/en/howto/build/agent-skills/), [Output format](/en/howto/build/agent-output/), [Process binding](/en/howto/build/agent-use/)

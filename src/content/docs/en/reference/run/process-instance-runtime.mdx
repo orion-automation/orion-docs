@@ -1,0 +1,90 @@
+---
+title: Process instance runtime view reference
+description: "Runtime view of a process instance: toolbar actions and options, the tab overview, and a reference for each tab."
+sidebar:
+  order: 21
+---
+
+The `Runtime` view of the process instance detail page is used to work on an instance that is still running: where it has got to, which jobs or user tasks are unfinished, whether there are incidents, and which manual actions are needed (suspend, send a message, modify variables, terminate, and so on). It lists only running data; to review what has already happened, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+For the page shell, canvas, instance summary, shared toolbar controls, and view switching, see [Process instance interface reference](/en/reference/run/process-instance/); for the overview tab shared by both views, see [Process instance · Overview tab](/en/reference/run/process-instance-overview/).
+
+## 1. Runtime toolbar actions
+
+The toolbar actions apply to the current instance: `Suspend` / `Activate`, `Add variable`, `Send message`, `Modify instances`, and `Terminate process instance`. Every dialog shows the current instance ID. Except for `Modify instances`, a successful submission closes the dialog and refreshes the page in place; a failure keeps the dialog open and shows the reason. Reopening a dialog resets its options to their defaults.
+
+### 1.1 Suspend and Activate
+
+One button shows `Suspend` or `Activate` according to the current state of the instance. The two are inverses of each other, and neither changes the tab currently shown:
+
+* `Suspend`: the instance stops, and its jobs, external tasks, and timers are suspended as well until it is activated again.
+* `Activate`: the instance resumes, and the suspended jobs, external tasks, and timers are restored; timers that are already due fire immediately.
+
+### 1.2 Add variable
+
+One or more variables can be written to the root scope of the instance (all nodes in the process can read them). Each row of the variable table holds a variable name, a type (default `String`), and a value; the blank row at the end adds another. Rows without a name are not submitted, and at least one row with both a name and a value is required.
+
+Variables are written one by one. If an entry fails midway, the variables already written are not rolled back automatically; the dialog states how many were written, which entry failed, and why. Saving again after fixing it continues the write.
+
+### 1.3 Send message
+
+A message is sent to the current instance by `Message name`, and variables filled in `Variables to inject` are written to the root scope of the instance; blank variable rows are not submitted. The message name must match a message defined in the process model; if it is wrong or does not exist, the instance receives nothing.
+
+Messages are processed asynchronously by a batch job. A successful submission only means the request has been accepted, and the page refreshes automatically afterward; whether a later part of the process was triggered is shown by the nodes or records related to the message.
+
+### 1.4 Process modification
+
+`Modify instances` opens the process modification page directly without a dialog. The current version and the ID of the current instance are carried over, but the edit scope is still selected on the scope step of the process modification page; a node is then selected on the canvas and the modification to apply is chosen before execution. For usage, see [How to edit a running process instance](/en/howto/run/process/modify/).
+
+### 1.5 Terminate process instance
+
+This destructive action cannot be undone: the instance stops immediately, and on success the page leaves the detail page for the process definitions page. The dialog options are unchecked by default except the last one:
+
+| Option | Effect when checked |
+| --- | --- |
+| `Skip custom execution listeners` | Does not trigger custom execution listeners configured in the process on termination (commonly used for sending notifications or cleaning up external data). |
+| `Skip input/output mappings` | Does not run the input/output variable mappings of nodes on termination. |
+| `Do not delete related subprocess instances` | Subprocess instances started by this instance are kept instead of being terminated with it. |
+| `Return an error if the instance no longer exists` | Checked by default; reports an error when the instance no longer exists. When unchecked, an instance that no longer exists is treated as success. |
+
+## 2. Tab overview and counts
+
+In the Runtime view the tabs are, in order: `Overview`, `Variables`, `Agents`, `Incidents`, `Called Process Instances`, `Jobs`, `User Tasks`, and `External Tasks`. Except for `Overview`, the number on a tab is the total under the current filter or search and is hidden when 0. The `Agents` tab appears only when the instance has started agents (it is not shown when the instance itself is an agent subprocess); the other tabs are always shown.
+
+| Tab | Use it to look up |
+| --- | --- |
+| `Overview` | Identity, process definition, timing and execution, and related instances of the instance, in four groups. |
+| `Variables` | Values and scopes of the current runtime variables, with search, update, and delete. |
+| `Agents` | Agent executions started by this instance, with the status, model, and skill calls of each execution. |
+| `Incidents` | Unresolved incidents: type filter, incident details, and annotations. |
+| `Called Process Instances` | Subprocess instances started by this instance through call activities, and their states. |
+| `Jobs` | Background jobs pending at this moment: filters, execute now, retries, due date, priority, and so on. |
+| `User Tasks` | Running user tasks that can be completed, claimed, reassigned, delegated, or sent to the error or escalation branch. |
+| `External Tasks` | Tasks waiting for external workers: lock filter, complete, report failure, extend lock, unlock, and so on. |
+
+Each view remembers the tab it last showed, and switching to another instance returns to `Overview`. If the `Agents` tab no longer applies after a refresh and is the tab currently shown, the page falls back to `Overview` automatically.
+
+## 3. Per-tab references
+
+Each tab's filters, columns, row actions, dialogs, and state messages are covered in its own reference page:
+
+| Tab | Reference page |
+| --- | --- |
+| `Overview` | [Process instance · Overview tab](/en/reference/run/process-instance-overview/) |
+| `Variables` | [Process instance · Runtime · Variables tab](/en/reference/run/process-instance-runtime-variables/) |
+| `Agents` | [Process instance · Agents tab](/en/reference/run/process-instance-runtime-agent/) |
+| `Incidents` | [Process instance · Runtime · Incidents tab](/en/reference/run/process-instance-runtime-incidents/) |
+| `Called Process Instances` | [Process instance · Called process instances tab](/en/reference/run/process-instance-called-processes/) |
+| `Jobs` | [Process instance · Runtime · Jobs tab](/en/reference/run/process-instance-runtime-jobs/) |
+| `User Tasks` | [Process instance · Runtime · User tasks tab](/en/reference/run/process-instance-runtime-user-tasks/) |
+| `External Tasks` | [Process instance · Runtime · External tasks tab](/en/reference/run/process-instance-runtime-external-tasks/) |
+
+For the tabs of the History view, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 4. Related reading
+
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): troubleshooting path in the Runtime view.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): reviewing history data after an instance finishes.
+* [How to edit a running process instance](/en/howto/run/process/modify/): how the process modification page works.
+* [How to delete a process definition or process instances and send a signal](/en/howto/run/process/more/): termination and deletion paths.
+* [Process instance interface reference](/en/reference/run/process-instance/): page shell, canvas, and view switching.

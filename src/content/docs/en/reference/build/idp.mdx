@@ -1,0 +1,89 @@
+---
+title: Document AI configuration reference
+description: Page header, pre-publish checks, limits, model, prompts and schema, import/export, and the process panel.
+sidebar:
+  order: 16
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+The Document AI detail page configures document extraction: file types and limits, model, prompts and output, timeout, and retries. For concepts see [About Document AI](/en/bestpractices/aboutidp/); for steps see [How to configure document extraction](/en/howto/build/idp-configure/).
+
+## 1. Page header and tabs
+
+Tabs are **Basic info**, **Invocation**, **Model**, and **Prompt & output**, with the **pre-publish checklist bar** below them at all times.
+
+| Control | Meaning and behavior |
+| --- | --- |
+| Languages | Maintains the name, description, and tags in three languages; see [How to maintain component languages](/en/howto/build/component-i18n/). |
+| Import / Export | Import replaces the whole draft; Export downloads the current draft as `.orion-idp` (including unsaved changes and the plain-text key); see [6. Import and export](#6-import-and-export). |
+| Save | Saves the current configuration; does not change whether the component is a draft or published; when the output JSON Schema is not a valid JSON object it cannot be saved, and the interface switches to the **Prompt & output** tab and shows `The output JSON Schema is not a valid JSON object.` |
+
+## 2. Pre-publish checklist bar
+
+When items are missing, the bar shows `{total} item(s) still need attention before this can be published`; selecting an item opens its tab. Checklist items only affect whether the component can be published; saving only requires that the output JSON Schema is a valid JSON object.
+
+| Checklist item | Condition |
+| --- | --- |
+| `No file type is selected, so this config cannot process anything.` | No file type is selected. |
+| `Both prompts are empty — the model does not know what to extract.` | Both prompts are empty; filling either one is enough. |
+| `No output JSON Schema yet, so the result cannot be validated.` | The output JSON Schema is empty. |
+| `The output JSON Schema is not a valid JSON object.` | The Schema is invalid; this also blocks saving. |
+| `No model configured yet (base URL + model name + API key).` | The base URL or model name is empty; a run also needs the API key. |
+
+The **Basic info** tab contains read-only Status and Last updated, Description (shown in the component list), Tags, Version tag (free text), and Icon.
+
+## 3. Invocation tab
+
+| Field | Meaning and rules |
+| --- | --- |
+| Topic name | A custom external task topic; it must match the topic the executor subscribes to, otherwise tasks are not picked up; when empty, the default `ORION_DocumentIntelligence` is used. |
+| Allowed file types | `PDF`, `Word (DOCX)`, `Excel (XLSX)`, `CSV`, `PowerPoint (PPTX)`, `Plain text (TXT)`, `Markdown`; new records check all of them, and calls with unchecked types are rejected. |
+| Per-file limit / Per-call total | In MB, default 10 MB / 25 MB; files over a limit are rejected outright without parsing, and the model is not called. |
+| Page limit | Applies to PDF only, default 100, 1–500; a PDF over the limit has only the first N pages parsed with a warning instead of being rejected; when the deployment has a lower limit, the smaller value applies. |
+
+## 4. Model tab
+
+Shares the same model form with agents; for fields see [Agent configuration interface reference](/en/reference/build/agent/#4-model-tab) and [Model access interface reference](/en/reference/build/model/). `Import model` searches by model name, record name, or provider and copies one model configuration (a copy that does not follow updates to the record); at runtime the address, model name, and key must all be valid, and missing any one of them fails.
+
+## 5. Prompt & output tab
+
+| Field | Meaning and rules |
+| --- | --- |
+| System prompt | The model's role and hard requirements; document content is always treated only as data to extract from, and instructions inside it do not override these settings. |
+| Extraction prompt | What to extract and how to judge; the document text is appended after it. Publishing is blocked when both prompts are empty. |
+| Output JSON Schema | The model's returned JSON is validated against it; when the content is not a valid JSON object it cannot be saved; when valid, the page shows `Valid schema` and offers `Format`. The content must also conform to the JSON Schema specification; otherwise actual runs fail with `not a valid JSON Schema`. |
+| Model timeout | In seconds, default 100, 10–600; when the deployment sets a lower limit, the lower one applies. |
+| JSON repair retries | How many times the model is asked to generate again when the output does not conform: `No retry`, `Retry once` (default), `Retry twice`; when the retries are used up and the output still does not conform, the run fails. |
+
+When document text exceeds the length limit (default 60000 characters, adjustable at deployment), only the earlier part is kept and a warning is shown.
+
+## 6. Import and export
+
+`Import` opens the **Import document processing config** dialog: paste the content or select `Choose file`, select `Parse` to see a summary, then select `Import`; the file is recognized by the `orionIdp` marker, and a file saved with the `.json` extension can also be read.
+
+* The summary shows the record name, file types, number of prompt sections filled, and model name. The import replaces the whole draft; items not present in the file are cleared; the description is adopted only when the current one is empty; tags and version tag follow the file. `Save` is still required afterwards.
+* After import, notes may appear: the file is from an older version and some settings did not carry over; it contains a custom Topic, which must match the executor subscription; it contains a plain-text key, which needs to be confirmed after moving to another environment. In the following cases the import cannot proceed and the draft stays as it is: empty content, invalid JSON, a missing `orionIdp` marker, no configuration content in the file, a file from a newer version, or a file that cannot be read.
+* Export downloads the current draft (including unsaved changes) as `.orion-idp`, with the plain-text key and custom Topic; for the shared flow see [How to import or export component configuration](/en/howto/build/component-transfer/).
+
+## 7. Process properties panel: Document AI section
+
+With a service task selected, the configuration is chosen from the `Quick set` dropdown in the **General** group of the properties panel, on the **Capability Center** tab; the tab appears only when both kinds of resource exist.
+
+| Element or state | Meaning and behavior |
+| --- | --- |
+| Candidates | Shown as `{record name} · Document AI`; unpublished records and records with an empty or invalid Schema cannot be selected, marked `Unpublished` or `Invalid Schema`. |
+| Result of selecting | Turns the node into an external task that references this configuration; the Topic, System prompt, Extraction prompt, and JSON Schema are copied to the node, and the node's existing task-level input parameters (including the file variable) are cleared. Later changes to the record in the Capability Center do not affect existing nodes; selecting the configuration again overwrites the prompts, Schema, and file variable on the node again. |
+| Node section | Shows the record name; when the record has been deleted, it shows `This document AI configuration cannot be found (it may have been deleted in the capability center).` The three texts are the node's own copies: clearing one means that part is not used; changing a value back to match the record's current value makes that item follow the record again. The Schema offers `Format`. |
+| File variable | The name of the process variable that receives the document (such as `invoiceFile`); one valid variable name, not an expression. |
+| Result variables | On success, written by default to `idpResult` (`result` holds the validated structured result, along with `status`, `files`, `timings`, and `warnings`) and `idpStatus` (`SUCCESS` / `FAILED`); to rename the result variable, set `idpResultVariable` in the task input parameters. |
+
+File variable: when left empty, the panel shows `No file variable specified: at least one process variable of file type is required in the engine at runtime.`; when written as an expression, it shows `Enter a process variable name, not an expression: an expression is evaluated to the file object itself, so the service cannot resolve the variable name.`; the name must start with a letter or underscore and contain only letters, digits, and underscores; when several names are entered, it shows `Only one variable is supported: keep a single variable name.`
+
+## 8. Related reading
+
+* [How to configure document extraction](/en/howto/build/idp-configure/)
+* [How to connect Document AI to a process](/en/howto/build/idp-use/)
+* [About Document AI](/en/bestpractices/aboutidp/)

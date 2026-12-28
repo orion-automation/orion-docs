@@ -1,0 +1,39 @@
+---
+title: How to write response fields back to process variables
+description: Configure status code, full response body, and response field write-backs to process variables for later nodes.
+sidebar:
+  order: 21
+---
+
+After this guide, the status code, full response body, or specific fields returned when a process calls the connector are written to the process variables you specify, and later nodes can reference them directly. For field definitions on the Response tab, see [Connector interface reference — Response tab](/en/reference/build/connector/#7-response-tab).
+
+## Prerequisites
+
+* A connector with its method and endpoint URL filled in already exists (see [How to integrate a REST endpoint](/en/howto/build/connector-request/)).
+* You have a real response JSON from the target API, or you know the field paths and types you want.
+
+## Steps
+
+1. On the connector detail page, switch to the **Response** tab.
+2. If you need the status code, enter a process variable name (for example, `orderStatus`) in **Store status code in variable**; leave it empty if you do not.
+3. If you need the full response body, enter a process variable name (for example, `orderDetail`) in **Store response in variable**; leave it empty if you do not.
+4. To extract individual fields, paste a real response JSON in **Response sample** and select **Generate from response** to create the **Response body fields** table, then delete the rows you do not need.
+5. Check the **Response body fields** table row by row: enter the path in the response in **Response field** (for example, `data.orderId`; enter `statusCode` to get the HTTP status code); select the actual JSON type in **Type**; enter the target variable in **Process variable**. Rows with an empty **Response field** or **Process variable** are not written back.
+6. Select **Save** in the header; if this is a new connector, return to the Capability Center list to publish it as needed.
+
+## Expected result
+
+* The status code, full response body, and each response field are written to their own process variables without overwriting each other; when you configure only field mappings and leave **Store response in variable** empty, later nodes can still use the variables mapped to those fields.
+* Written values are converted according to the **Type** column: `string`, `number`, `integer`, and `boolean` are written as their type, while `object` and `array` keep their structure.
+* The columns of the response body field table are **Response field**, **Type**, **Process variable**, **Required**, **Description**, and **Actions**; blank rows are not saved.
+* After saving, later process nodes can read the status code or response content from the variable names you entered.
+
+:::caution[Do not reuse variable names]
+Do not point multiple write-back rows at the same process variable name: when a process variable has several write-backs, only the first one takes effect.
+:::
+
+## Related reading
+
+* [Connector interface reference — Response tab](/en/reference/build/connector/#7-response-tab)
+* [How to test a connector request](/en/howto/build/connector-test/): verify response field paths against a real call.
+* [How to reference a connector in a process](/en/howto/build/connector-use/)

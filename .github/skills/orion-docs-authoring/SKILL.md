@@ -64,6 +64,7 @@ linter 的 `DEV_API_PATH` 只豁免 `prose/impl-leak` 一条，其余机械规�
 - 用户给出一个文件让你 review 是否符合规范
 - 需要判断「这个内容该写成哪种文档」
 - 需要把现有文档翻译成 `en` / `ja`
+- 写某个功能模块/功能块的操作说明、按钮说明或产品手册：先按 [orion-feature-manual](../orion-feature-manual/SKILL.md) 做功能拆解与四型归位，再按本 skill 落盘
 
 不适用：改样式、改组件、改配置、修构建——那些与文档内容无关。
 
@@ -86,6 +87,7 @@ linter 的 `DEV_API_PATH` 只豁免 `prose/impl-leak` 一条，其余机械规�
 - 参考手册里出现「如何配置…」→ 这是 How-to，不是 Reference
 - 概念解析里出现可执行步骤或命令 → 这是 How-to，不是 Explanation
 - 同一篇既讲「为什么」又讲「怎么做」 → 拆成两篇，互相链接
+- 一个模块的全部页签、按钮和步骤写成一篇「如何配置 X」→ 这是混合型模块说明书，用 [orion-feature-manual](../orion-feature-manual/SKILL.md) 拆成 Explanation + Reference + 按用户目标划分的 How-to；不是每个模块都有操作步骤
 
 ## 第二步：确定落点
 
@@ -113,6 +115,7 @@ linter 的 `DEV_API_PATH` 只豁免 `prose/impl-leak` 一条，其余机械规�
    - 禁止 Emoji、禁止装饰性图片与图标组件充当内容
      （技术示意图例外：BPMN 生命周期、架构图等，用 `/img/x.svg` 或相对 assets 路径）
    - 禁止占位链接（`](url)`）；ASide 之外的组件必须先 import
+   - 禁止用 Mermaid `flowchart` 等通用图形画流程图：ORI 是 BPMN 产品，涉及流程 / 业务流转的图必须采用产品标准 BPMN 图示，资产未就绪时省略并用文字说明（见 [本仓约定](./references/repo-conventions.md)）
    - `:::tip` 等 Aside 必须闭合；`<Tabs>` / `<TabItem>` 必须成对
    - Tutorial 禁止分支选项；Explanation 禁止代码块与操作指令
    - How-to 标题以「如何」开头；Explanation 标题以「关于 / 为什么」开头
@@ -180,6 +183,7 @@ npx astro dev stop
 
 ## 参考
 
+- [功能手册撰写：功能块拆解、控件盘点与四型归位](../orion-feature-manual/SKILL.md)：写模块/操作说明前先读
 - [四型细则：定位、硬规则、骨架、反例](./references/doc-types.md)
 - [本仓约定：路径、frontmatter、MDX、i18n、校验](./references/repo-conventions.md)
 - [机械检查脚本](./scripts/lint-diataxis.mjs)

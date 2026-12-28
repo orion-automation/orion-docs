@@ -1,0 +1,44 @@
+---
+title: How to grant a user or group access to a resource
+description: "How to create an authorization record with a resource type, type, identity, resource ID, and permissions."
+sidebar:
+  order: 9
+---
+
+After this task, the engine has one more authorization record that grants the specified permissions to a user or group; when you choose `Global`, the record serves as a baseline for everyone. For concepts, see [About the Organization module](/en/bestpractices/aboutorganization/); for resource types, the permission catalog, and field descriptions, see [Authorization interface reference](/en/reference/admin/authorization/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin` and can open `Organization › Authorization`.
+* The user or group to grant already exists.
+* You know the resource type, the resource object, and the permissions to grant; for how to write a resource ID, see [Resource types at a glance](/en/reference/admin/authorization/#4-resource-types-at-a-glance).
+* You know whether this record should add permissions (`Grant`), remove permissions (`Revoke`), or serve as a baseline for everyone (`Global`).
+
+## Steps
+
+1. Open `Organization › Authorization` and select the target type in the resource type dropdown on the toolbar; the new drawer uses that type by default.
+2. Select `Create authorization`.
+3. Confirm or change the type in `Resource type`; changing it replaces the whole permission list with that type's permission catalog, and when you select `System`, `Resource ID` is fixed to `*`.
+4. In `Type`, select `Grant`, `Revoke`, or `Global`; when you select `Global`, the identity is fixed to everyone.
+5. In `Identity`, select `User` or `Group` and enter the matching ID; you can skip this for `Global`.
+6. In `Resource ID`, enter the scope: `*` means all instances; to limit it to one object, enter that object's ID; for application resources, enter the module name, such as `design`, `run`, or `task`.
+7. In `Permissions`, clear the permissions you do not want, or select `Unselect all` first and then tick items one by one; all permissions are ticked by default.
+8. Select `Create`; the button is unavailable when the identity or resource ID is empty.
+
+:::caution[Only one record of each kind]
+Only one record is allowed for the same "type + identity + resource type + resource ID". When the drawer says a record like this already exists, the engine rejects the creation; adjust the identity or resource, or follow [How to edit or delete an existing authorization record](/en/howto/admin/authorization-maintain/). This warning only compares records on the current page; the final decision is whether the engine accepts the record.
+:::
+
+## Expected result
+
+* After a successful creation, the drawer closes, the top notification shows `Authorization created`, and the list refreshes with a new row.
+* The list shows the identity, type, resource type, resource ID, and permissions you entered; when the resource ID is `*`, it shows `All instances`.
+* Ticking all permissions saves them as `All permissions`, ticking none saves `No permissions`, and otherwise the ticked permissions are saved.
+* If creation fails, the drawer stays open and shows the reason; fix it and retry.
+
+## Related reading
+
+* [Authorization interface reference](/en/reference/admin/authorization/): resource types at a glance, permission catalog, permission identifier descriptions, and field descriptions.
+* [About the Organization module](/en/bestpractices/aboutorganization/): elements of an authorization record, the uniqueness constraint, and "a record is not the same as effective permissions".
+* [How to edit or delete an existing authorization record](/en/howto/admin/authorization-maintain/): change an existing record or revoke access.
+* [How to create a group and add members](/en/howto/admin/group-create/): prepare a group before granting permissions to a group.

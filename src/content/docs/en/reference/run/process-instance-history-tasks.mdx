@@ -1,0 +1,52 @@
+---
+title: Process instance · History · User tasks tab
+description: "User tasks of this process instance in the History view: states, read-only scope, and the task operation history."
+sidebar:
+  order: 34
+---
+
+The `User Tasks` tab in the History view lists the user tasks that appeared on this instance, including tasks that were completed, deleted, or ended together with the process instance. It shows who was responsible for each step, when it started, how long it took, whether it ended normally or was deleted, and what operations were performed on it. Everything here is read-only: the tasks are finished, and completing, claiming, and delegating exist only in the [Process instance · Runtime · User tasks tab](/en/reference/run/process-instance-runtime-user-tasks/). For the page shell and view switching, see [Process instance interface reference](/en/reference/run/process-instance/); for toolbar actions and the tab overview, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Historic task list
+
+One row is one user task that appeared on this instance.
+
+| Column | Meaning |
+| --- | --- |
+| `Task Name` | Task name; shows the activity ID or the activity name on the diagram when the task has no name. Selecting it highlights the matching node on the canvas without filtering this table. |
+| `Assignee` | Identifier of the user the task is assigned to; `—` when it has never been assigned. |
+| `Priority` | Task priority; higher numbers take priority. |
+| `Start time` / `End time` | When the task appeared and ended; newest start time first by default. A task that has not ended has no end time and shows `—`. |
+| `Duration` | Elapsed time from start to end; `—` while the task has not ended. |
+| `State` | `In progress`, `Completed`, or `Deleted`; see [1.1 What the states mean](#11-what-the-states-mean). |
+| Expand column | Expands a row to see raw fields (task ID, due date, delete reason, activity instance ID, process and instance identifiers, and so on), each of which can be copied. The specific reason a task was deleted or canceled is in `Delete Reason`. |
+| `Actions` | The `Operation history` icon at the end of the row opens the `Task operation history` dialog for this task; see [2. Task operation history](#2-task-operation-history). |
+
+### 1.1 What the states mean
+
+| State | Meaning |
+| --- | --- |
+| `In progress` | The task has no end time yet and is still waiting to be handled; to handle it, switch to the `User Tasks` tab in the Runtime view. |
+| `Completed` | The task was completed normally, and the process can move past this step. |
+| `Deleted` | The task ended without being completed normally, for example because it was canceled, deleted, or ended together with the process instance; the reason is recorded in `Delete Reason` in the expanded row. |
+
+When there are no historic tasks, it shows `This instance has no user task history`; when loading fails, it shows `Failed to load user tasks`, and `Refresh` in the toolbar reloads.
+
+## 2. Task operation history
+
+The `Operation history` icon at the end of a row opens the `Task operation history` dialog, which lists every operation performed on the task in reverse time order, to verify how the task changed:
+
+* `User`: identifier of the user who performed the operation.
+* `Operation`: operation type.
+* `Target`: the object and field that were changed, for example `Task · assignee` for the task's assignee.
+* `Change`: the values before and after the change; empty values show `—`.
+
+`Time` is newest first by default and its order can be toggled. Expanding an entry shows all raw fields, which can be copied; notes also appear there among the raw fields. Notes cannot be edited in this dialog; to add or change a note, use the [Operation details drawer](/en/reference/run/process-instance-history-user-operations/#2-operation-details-drawer) in the `User Operations` tab. When there are no operation records, it shows `This task has no operation records yet`; when loading fails, it shows `Failed to load user operation logs`.
+
+## 3. Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and the tab overview.
+* [Process instance · Runtime · User tasks tab](/en/reference/run/process-instance-runtime-user-tasks/): handling and delegating tasks in progress.
+* [Process instance · History · User operations tab](/en/reference/run/process-instance-history-user-operations/): viewing and editing notes across all operations of the instance.
+* [Process definition · Runtime · User tasks tab](/en/reference/run/process-runtime-user-tasks/): viewing running user tasks by process definition.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): checking task durations and operation history.

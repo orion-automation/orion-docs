@@ -1,0 +1,215 @@
+---
+title: Workspace detail reference
+description: "Header, overview cards, tabs, README and collaborator drawers, and the dialogs on the workspace detail page."
+sidebar:
+  order: 2
+---
+
+The workspace detail page is the entry point for a workspace, bringing together its business apps, resources, test runs, and documentation. This page lists what each element means, what its actions do, and the messages it shows, following the page layout; for how workspaces fit into ORION, see [About workspaces](/en/bestpractices/aboutworkspace/).
+
+## 1. Header
+
+| Element | Meaning and effect |
+| --- | --- |
+| Workspace name and tags | The name comes from the workspace info, and the workspace's tags appear next to it. When the workspace does not exist or has been archived, the page shows `Workspace not found or has been archived` and `Back to list`. |
+| `Edit` | Opens the `Workspace Info` drawer, where the name, tags, and description can be changed. See [Other dialogs and drawers](#9-other-dialogs-and-drawers). |
+| `Manage collaborators` / `Add collaborators` | Opens the collaborators drawer. When other collaborators besides you exist, it shows their avatars and `Manage collaborators`; when there are none yet, it shows `Add collaborators`. |
+| `More actions` | Appears only when you are the owner and the workspace is not archived; the menu has a single item, `Archive Workspace`. This page offers no entry to transfer ownership or export the whole workspace. |
+
+The header does not show the owner, description, or update time; these appear in the `Workspace Info` drawer.
+
+## 2. Overview cards
+
+| Card | What it shows | Meaning | Can it be opened |
+| --- | --- | --- | --- |
+| Business Apps | The two numbers `Deployed` and `Draft` | `Deployed`: the number of apps whose latest version is deployed; `Draft`: all other apps, including apps that have never been deployed. | Not clickable |
+| Resources | A number and `Items` | The total number of design resources in the workspace across five types: BPMN, decisions (DMN), forms, business objects, and connectors. | Not clickable |
+| Play | The two numbers `Running` and `Finished` | Same source as the `Play` tab: the sum of unfinished and finished instances in the engine for each BPMN process. | Clickable when at least one process definition key can be matched: opens the process instance list of Run Center in a new tab, filtered to those processes; otherwise the whole card is not clickable. |
+| README | `Read Full` | The entry point to the workspace's documentation. | The whole card is clickable and opens the README drawer. |
+
+## 3. Tabs
+
+| Tab | Meaning of the number on the tab | Tab content |
+| --- | --- | --- |
+| `Business Apps` | Total number of apps | View, search, and create apps, and import existing app packages; the app row menu provides rename, export, import resources, Legacy import, and delete. |
+| `Resources` | Total number of resources when not searching; number of matches in the current view when searching | Find resources across apps, browse them by list, business architecture, or capability map, and export the list. |
+| `Play` | Number of countable BPMN process resources (not the instance count) | View the running and finished instance counts of each process by app, and drill down to Run Center. |
+
+The detail page opens on `Business Apps` by default. The bar of this tab also provides a search box, `Import App`, and `Create Business App`.
+
+## 4. Business Apps tab
+
+| Column / element | Meaning |
+| --- | --- |
+| `App name` | The app's name and icon; selecting the whole row opens the app detail page. For the app layout and resource actions, see [Business app reference](/en/reference/workspace/business-app/). |
+| `Resources` | The number of design resources in the app; shows `—` when the resource list has not been loaded. |
+| `Updated` | When the app was last updated. |
+| `Actions` | The `⋯` menu at the end of the row; items are listed in the table below. |
+
+The search box filters by app name, case-insensitively. When there are no apps yet, the page provides an entry to create one; when the search has no matches, it shows `No matching business apps found`; when loading fails, it shows `Failed to load apps. Check your connection and try again.` and `Retry`.
+
+| Menu item | Effect and consequences |
+| --- | --- |
+| `Rename` | Opens the rename dialog, which changes only the app name. |
+| `Export App Package` | Opens the export progress dialog and generates an `.orion-app.zip` containing all the app's resources and version history. Before exporting, it warns that connector and external worker configurations may contain credentials and the file must be kept safe. For steps, see [How to export and import business apps](/en/howto/build/app-transfer/). |
+| `Import Resources into App` | Creates the resources selected from an app package as new resources in the current app, without overwriting existing resources with the same name in the app. For steps, see [How to export and import business apps](/en/howto/build/app-transfer/). |
+| `Import ORION Legacy Version` | Imports JSON exported by an older ORION version, containing only BPMN, DMN, and forms with all their version history; other types are skipped automatically, and duplicate names get a suffix automatically. For steps, see [How to export and import business apps](/en/howto/build/app-transfer/). |
+| `Delete` | Opens a delete confirmation that requires typing the app name exactly; after confirmation, the app and all its resources are deleted permanently. |
+
+Export, import, and Legacy import on app rows are unavailable in local demo mode and immediately report that they are not supported.
+
+## 5. Resources tab
+
+When the workspace has no resources, the page shows only the empty state `No resources yet. Flows, decisions, forms, connectors and business objects inside your apps are counted here.`; the view switcher, search, and export do not appear.
+
+### 5.1 Views and search
+
+| View | What it shows | When to use it |
+| --- | --- | --- |
+| `List` (default) | Resource table grouped by resource type: BPMN, decisions (DMN), forms, business objects, connectors. Type groups are collapsed by default and expand automatically while searching. | Find resources by name or owning app. |
+| `Business architecture` | Lists only BPMN processes, grouped by business domain → business capability (this level may be absent) → process group → process. Business domains and business capabilities are expanded by default, and process groups are collapsed by default. | Locate processes by business architecture and check process codes and saved versions. |
+| `Capability map` | Laid out from the business domains and process sets enabled in My Engine → Business Architecture; supports zoom, pan, expand, and collapse; selecting a process set opens its process list. | Compare with the enabled business architecture to see which processes are mapped and what state each is in. |
+
+All three views share one search box: the List view matches resource name and owning app; the Business architecture view also matches process name, process code, business domain, business capability, and process group. During a search, all levels expand automatically; when nothing matches, it shows `No matching resources found`.
+
+`Full-text` appears only in the List view. It searches inside BPMN content for element names, documentation, condition expressions, scripts, text annotations, parameter values, and extension attributes; it cannot be turned on when the workspace has no BPMN. When turned on, it first shows `Indexing {done}/{total}`, and when complete shows `{n} BPMN processes indexed`, along with `{n} failed to load` if some files cannot be read, while the remaining files can still be searched. The index becomes ready file by file, so you can search while it builds. A matching resource's name carries the number of matches, and up to 6 matching snippets are listed below the row, with labels naming the element and field each comes from; selecting a snippet opens that resource. Turning it on re-indexes every time, and full-text search turns off automatically after you switch workspaces.
+
+Resource status:
+
+| Status | Meaning |
+| --- | --- |
+| `In review` | The resource has a publish review in progress; it is shown in preference when all three statuses are present. |
+| `Published` | The resource has been published and is on the shelf. |
+| `Draft` | The resource has not been published or has been unpublished; when the status is missing, it is shown as `Draft`. |
+
+### 5.2 Columns and rows in each view
+
+List view:
+
+| Column | Meaning |
+| --- | --- |
+| `Resource` | The resource name. The order within a type group matches the app order on the `Business Apps` tab, and resources within the same app are sorted by resource name. |
+| `Application` | The app the resource belongs to. |
+| `Status` | See the table above. |
+| `Updated` | When the resource was last updated; shows `—` when missing. |
+
+Selecting a resource row opens the owning app's detail page and locates that resource.
+
+Business architecture view:
+
+| Column | Meaning |
+| --- | --- |
+| `Process`, `Process code` | The process name and code. |
+| `Resource file`, `Application` | The BPMN file containing the process and the app it belongs to. |
+| `Status` | See the resource status table. |
+| `Version` | The version number when the file was saved, not the deployed version; shows `—` when it cannot be read. |
+| `Updated` | When the file was last updated. |
+
+One row corresponds to one process; when a BPMN file contains several processes, each takes its own row with the same resource file; files that cannot be read also keep a row and are shown by resource name. Content not assigned to a business domain or process group is placed under `Unassigned business domain` and `Unassigned process group`, at the end. Selecting a process row opens the corresponding BPMN file. When the workspace has no BPMN at all, it shows `No BPMN process in this workspace yet`.
+
+Capability map view:
+
+* The skeleton uses only the business domains and process sets enabled in My Engine → Business Architecture; when none are enabled, the whole page shows `No process set is enabled yet. Enable domains and process sets in My Engine → Business Architecture and this map will follow that structure.` and no unassigned section is shown.
+* Each business domain is one block containing its process sets, labeled with the count and the number of `Published`, `In review`, and `Draft` processes; a block with no processes yet shows `No process mapped yet` and cannot be opened.
+* You can `Expand all` / `Collapse all`, zoom, and drag to pan; domain columns can also be collapsed individually.
+* Selecting a set with processes opens its process list, where each row shows the process name, `App name · Resource name`, and the status; selecting a row opens the corresponding BPMN file. The second-level page offers `Back` to return to the previous level.
+* Content that does not fall into the enabled structure is gathered separately under `Unassigned` at the bottom.
+* When loading fails, it shows `Failed to load the business architecture` and `Retry`; switching to another view and back does not retry automatically.
+
+### 5.3 Export list
+
+`Export list` exports only all rows after the current view's filter, regardless of collapsed groups; it is not clickable when the current view has no rows to export or is still loading.
+
+| View | Exported columns |
+| --- | --- |
+| List | Type, resource name, owning app, status, update time |
+| Business architecture, Capability map | Process name, process code, resource file, owning app, status, version, update time, business domain, business capability, process group |
+
+The List view exports a resources CSV, and Business architecture and Capability map export an architecture CSV; headers follow the interface language, and dates use the local format.
+
+### 5.4 Load failures
+
+| Situation | Message |
+| --- | --- |
+| List view fails to load | `Failed to load apps. Check your connection and try again.` and `Retry` |
+| Business architecture view fails to load | `Failed to load apps. Check your connection and try again.` and `Retry` |
+| Capability map view fails to load | `Failed to load the business architecture` and `Retry` |
+
+## 6. Play tab
+
+| Column | Meaning |
+| --- | --- |
+| `Resource` | One BPMN process resource; one row corresponds to one file. |
+| `Process definition key` | All process definition keys parsed from the file, separated by commas for multiple pools; shows `—` when none can be parsed. |
+| `Running` | The number of unfinished instances in the engine for these keys. |
+| `Finished` | The number of finished instances in the engine for these keys. |
+
+The table is grouped by business app: each app row carries its count and is fully expanded by default, and rows within a group are sorted by resource name. When the same key appears in several files, it is counted only on the first file; rows whose process cannot be read or whose counts cannot be fetched show 0, without affecting other rows. The table footer has a single `Subtotal` row, the sum of all rows, matching the number on the overview card; there is no subtotal at the end of each app group.
+
+Rows with at least one parsed process definition key can be selected, opening the process instance list of Run Center in a new tab and filtering by that row's keys; rows without a key are not clickable. These numbers count real instances in the engine; local simulation does not produce them.
+
+When the workspace has no BPMN yet, it shows `No flow (BPMN) resources in this workspace yet.`; when loading fails, it shows `Failed to load apps. Check your connection and try again.` and `Retry`.
+
+## 7. README drawer
+
+Opened from the `README` overview card; the drawer slides in from the right and its width can be adjusted by dragging.
+
+| Element | Position and meaning |
+| --- | --- |
+| `Edit` / `Back to preview` | Mode button in the drawer header. Reading mode shows `Edit`; editing mode shows `Back to preview`. |
+| `Save` | Appears only in editing mode; not clickable when there are no changes, and shows `Saving…` while saving. The drawer has no bottom toolbar. |
+| Reading mode | Content is rendered as Markdown when present and can be selected and copied; empty content shows `No README yet. Click "Edit" in the top right to start writing.`; load failure shows `Failed to load the README. Check your connection and try again.` and `Retry`. |
+| Editing mode | Write in Markdown; after saving succeeds, it returns to reading mode automatically. When saving fails, an error bar appears below the header and the drawer stays in editing mode with the written content kept. |
+
+With substantive changes (line-ending whitespace alone does not count), closing the drawer or switching to `Back to preview` first asks `The README has unsaved changes. Discard them?`; confirming discards the changes. With no changes, it leaves directly without a prompt.
+
+## 8. Collaborators drawer
+
+Opened from the collaborators button in the header; the title is `Manage collaborators`. Adding, changing roles, and removing in the drawer take effect immediately, with no `Save` or `Cancel`; related controls are unavailable while an operation is in progress.
+
+| Element | Meaning |
+| --- | --- |
+| Search box | Search people by name or email; exact account names are also supported; people already in this workspace (including the owner and you) do not appear as candidates. |
+| Candidate row | Shows the name and `userId · email`; `Add` on the right adds the person to the member table with the default role `Editor`. |
+| `Member` | Member name; your own row is marked `(you)`. |
+| `Role` | The owner is fixed in the first row and has no role dropdown; other members can change their role in a dropdown. The only assignable roles are `Manager`, `Editor`, and `Commenter`; `Owner` is not in the dropdown. |
+| `Actions` | Removes that member; your own row has no remove button. |
+
+The owner is fixed in the first row of the member table with an `Owner` badge, cannot have its role changed or be removed, and this page offers no way to transfer ownership. The interface lists only role names and does not explain how permissions differ between roles.
+
+| Message | Meaning |
+| --- | --- |
+| `Type a name or email to search for people` | No keyword has been entered in the search box yet. |
+| `No matching people found` | No matching person was found. |
+| `Everyone matching is already in this workspace — keep typing to narrow it down` | Everyone found is already in the workspace; keep typing a more specific keyword. |
+| `Failed to search people, please retry` | The search did not succeed; try again later. |
+| `Failed to add the collaborator, please retry` | Adding the person did not succeed; you can retry. |
+| `Failed to remove the collaborator, please retry` | Removing did not succeed; you can retry. |
+| `Failed to change the role, please retry` | Changing the role did not succeed; you can retry. |
+| `Could not add them to the workspace member group — check that this account may modify group members` | Adding did not complete: your account lacks permission to modify group members, or an administrator needs to handle it. |
+| `Collaborator added, but this workspace has no member group yet, so they cannot see it for now` | Yellow notice. The person is already in the member table but cannot see this workspace yet; an administrator needs to fill in the member group for this workspace. The same message appears when removing a member encounters the same situation. |
+
+## 9. Other dialogs and drawers
+
+| Name | Entry point | Content and consequences |
+| --- | --- | --- |
+| Workspace Info | Header `Edit` | Editable: `Workspace name` (required), `Tags` (press Enter to add, up to 5), `Description` (optional); read-only: `Created`, `Last updated`, `Owner`. At the bottom, `Cancel` / `Update`; selecting `Update` updates the header name and tags accordingly. Closing the drawer does not save and gives no prompt. For steps, see [How to create a workspace](/en/howto/build/workspace/). |
+| Create Business App | Business Apps tab `Create Business App` | Enter `App Name` (required) and `Description` (optional, but only the name is saved on creation; the description you enter is not carried into the new app). The dialog shows the three stages included in an app: `Discovery`, `Design`, and `Play`. After creation succeeds, it goes directly to the new app's detail page. For steps, see [How to manage business apps in a workspace](/en/howto/build/workspace-apps/). |
+| Rename | App row `⋯` → `Rename` | Changes only the app name; closes directly when the name has not changed; on a save failure, keeps the dialog open and shows the reason. |
+| Delete | App row `⋯` → `Delete` | Requires typing the app name exactly to confirm; when the input does not match, shows `Name does not match. Type it exactly.`; after confirmation, the app and all its resources are permanently deleted; on failure, the dialog stays open. |
+| Archive Workspace | Header `More actions` → `Archive Workspace` | Available to the owner only; requires typing the workspace name exactly; after confirmation, the workspace is removed from the workspace list and cannot be restored, with no recycle bin; on success, it returns to the workspace list. |
+| Export App Package | App row `⋯` → `Export App Package` | Three-phase progress dialog that automatically downloads `.orion-app.zip` when finished; keep the page open during export; `Cancel Export` is available, and cancelling produces no file; on failure, `Retry` is available. See [How to export and import business apps](/en/howto/build/app-transfer/). |
+| Import App | Business Apps tab `Import App` | Creates a new app in the current workspace and restores the resources and version history in the app package; the new app name can be changed, a suffix is added automatically when it has the same name as an existing app, and existing apps are not overwritten. See [How to export and import business apps](/en/howto/build/app-transfer/). |
+| Import Resources into App | App row `⋯` → `Import Resources into App` | Creates the resources selected in the app package as new resources in the app without overwriting existing resources. See [How to export and import business apps](/en/howto/build/app-transfer/). |
+| Import ORION Legacy Version | App row `⋯` → `Import ORION Legacy Version` | Imports JSON exported by an older ORION version, limited to BPMN, DMN, and forms with all their version history; other types are skipped automatically, and duplicate names get a suffix automatically. See [How to export and import business apps](/en/howto/build/app-transfer/). |
+| Configure App | Opened when continuing an app from the home page | Has only one item, `Runtime Engine`, where a runtime engine connection can be created or edited for the app (engine purpose, engine address, auth config, note). For engine configuration, see [How to connect a cloud engine](/en/howto/build/engine-add/). |
+
+## Related tasks
+
+* [How to manage workspace details](/en/howto/build/workspace-detail/)
+* [How to manage business apps in a workspace](/en/howto/build/workspace-apps/)
+* [How to browse workspace resources](/en/howto/build/workspace-resources/)
+* [How to view workspace test runs](/en/howto/build/workspace-runs/)
+* [How to maintain the README and collaborators](/en/howto/build/workspace-readme/)
+* [How to export and import business apps](/en/howto/build/app-transfer/)
+* [How to create a workspace](/en/howto/build/workspace/)

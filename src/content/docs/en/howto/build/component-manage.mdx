@@ -1,0 +1,36 @@
+---
+title: How to create, publish, and unpublish Capability Center components
+description: Create any of the six component types, configure and save the component, then publish, unpublish, or remove it.
+sidebar:
+  order: 10
+---
+
+When you finish, you have a configured component that business apps can select, and you know how to take it down or delete it. All six component categories follow the same route: a new component is a draft, saving does not publish it, and it becomes usable only after you publish it. For controls and fields, see [Capability Center list reference](/en/reference/build/capability-center/).
+
+## Prerequisites
+
+* The category of component you want to create is activated in your organization; if the tab shows `Locked / not activated`, ask your administrator to activate it first.
+
+## Steps
+
+1. Open **Build › Capability Center** and, on the category tabs at the top, select the type to create: `Connector`, `External Worker`, `Model`, `Document AI`, `Skill`, or `Agent`.
+2. Select `Create`, enter a name that makes the purpose clear, and select `Create` in the dialog. The new component appears in the list as `Draft`.
+3. Open the new component, complete its configuration according to that type's interface reference, and select `Save` in the header. For configuration steps, see the matching how-to, such as [How to connect a model service and verify it with a test](/en/howto/build/model-setup/).
+4. Return to the Capability Center, select `Publish` in the target component's `Actions` menu, and select `Confirm` in the dialog.
+5. To take the component down, select `Unpublish` in the same menu; after you confirm, it returns to `Draft`. To delete it permanently, select `Remove`.
+
+:::danger[Removal cannot be undone]
+`Remove` deletes the component and its configuration with no undo; `Unpublish` keeps the configuration but may break business apps that reference it. Check the scope of references before you act.
+:::
+
+## Expected result
+
+* When creation succeeds, the dialog closes and the new component appears in the current category as `Draft`.
+* Saving stores configuration only and does not change the publish state. Problems such as an External Worker without a topic, a Document AI output JSON Schema that is not valid JSON, or a connector path parameter with no matching position in the address block saving; fix them as prompted and select `Save` again. Other unfinished items can be saved first.
+* After publishing, the status becomes `Published` and the second item in the `Actions` menu becomes `Unpublish`; after unpublishing, the status returns to `Draft`; after removal, the component disappears from the list.
+
+## Related reading
+
+* [About the Capability Center](/en/bestpractices/aboutcapabilitycenter/): the boundary between draft and published.
+* [Capability Center list reference](/en/reference/build/capability-center/): tabs, search, sorting, and menu items.
+* [How to maintain component languages](/en/howto/build/component-i18n/), [How to import or export component configuration](/en/howto/build/component-transfer/).

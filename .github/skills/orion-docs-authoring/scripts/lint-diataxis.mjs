@@ -512,8 +512,23 @@ function lintFile(absPath, repoRoot, forcedType) {
 				add('error', 'howto/teaching', 'How-to 拒绝教学：删除「本节将介绍…」', n);
 			for (const { n } of anyLine(/原理是|总的来说|总之|什么是/))
 				add('warn', 'howto/explanation', '疑似解释性内容，How-to 只给行动指令', n);
-			if (anyLine(/前置条件|先决条件|前提|Prerequisites/i).length === 0)
-				add('warn', 'howto/prerequisites', '缺少「前置条件」小节');
+			{
+				// 「前置条件」是可选小节：只写读者必须事先具备的东西。可以有，但里面不能是空的；没有也不报。
+				const preRe = /^(#{2,3})\s*.*(前置条件|先决条件|前提条件|Prerequisites)/i;
+				const preLines = lines;
+				const idx = preLines.findIndex((l) => preRe.test(typeof l === 'string' ? l : l.text));
+				if (idx >= 0) {
+					const lvl = (typeof preLines[idx] === 'string' ? preLines[idx] : preLines[idx].text).match(/^#+/)[0].length;
+					let j = idx + 1;
+					let hasItem = false;
+					for (; j < preLines.length; j++) {
+						const t = typeof preLines[j] === 'string' ? preLines[j] : preLines[j].text;
+						if (new RegExp('^#{1,' + lvl + '}\\s').test(t)) break;
+						if (/^\s*([*-]|\d+\.)\s+\S/.test(t)) hasItem = true;
+					}
+					if (!hasItem) add('warn', 'howto/prerequisites', '「前置条件」小节是空的：写出必须事先具备的条件，或整节删除');
+				}
+			}
 			break;
 		}
 

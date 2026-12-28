@@ -1,0 +1,38 @@
+---
+title: How to bind an external worker template in a process
+description: Bind a template from Quick set on a service task, fill in parameters, and resolve topic or missing-parameter notices.
+sidebar:
+  order: 31
+---
+
+After this guide the service task in the process becomes an external task and carries the template's Topic and input parameters; the `Template parameters` area appears at the top of the properties panel and shows sync notices with the template. For states and fields, see [External worker template interface reference — Process properties panel](/en/reference/build/worker/#5-process-properties-panel-template-parameters).
+
+## Prerequisites
+
+* The external worker template has a Topic filled in and is saved (see [How to define an external worker template](/en/howto/build/worker-template/)).
+* You know where the value of each input variable comes from (constant, process variable, expression, or script).
+
+## Steps
+
+1. In the target process canvas of the business app, place a service task and select it.
+2. In the properties panel, open the `Quick set` dropdown in the `General` group, switch to the `Capability Center` tab, and select the target template (the tabs appear only when both this app and the Capability Center have content; a template marked `no topic yet` cannot be selected).
+3. After selection the node immediately receives the template's Topic, all input variables, and the initial values from the template. Edit each parameter value as needed in `Template parameters` at the top of the properties panel.
+4. To change how a parameter value is produced, select the value mode icon in that row, switch among `Constant`, `Variable`, `Expression`, and `Script`, and then fill in the value; scripts or long content can be edited in a dialog.
+5. Handle sync notices as instructed:
+   * When `Topic differs from the template ({topic}) — the engine will never dispatch this task` appears, select `Use template topic` to change the node Topic back to the template's current value.
+   * When `Template updated — {n} parameter(s) missing` or `{n} template parameter(s) missing` appears, select `Add missing` to add the missing parameter rows, then fill in values.
+6. When you need to check the template, select `Open in capability center` to open the template detail page in a new tab.
+7. Save the process.
+
+## Expected result
+
+* The service task becomes an external task with the Topic and template parameters complete; when in sync with the template, the `Template parameters` title shows a check mark (tooltip `In sync with the template`).
+* When the template structure later changes (Topic, variable name, display name, `Required`, or value mode), a sync notice appears and goes away after the parameters are added or the topic is aligned; changing only template values does not affect values already filled on the node.
+* `Variable` and `Expression` have the same effect; after you reopen the node, `Variable` appears as `Expression`, and this is not lost configuration.
+* After the template is deleted in the Capability Center, the node shows `This template was not found (it may have been deleted in the capability center)` and existing parameters are kept; you can select another template, or select `<none>` in `Quick set` to clear the binding (this also clears the node's input parameters and appearance).
+
+## Related reading
+
+* [External worker template interface reference — Process properties panel](/en/reference/build/worker/#5-process-properties-panel-template-parameters)
+* [How to define an external worker template](/en/howto/build/worker-template/)
+* [About external worker templates](/en/bestpractices/aboutworker/)

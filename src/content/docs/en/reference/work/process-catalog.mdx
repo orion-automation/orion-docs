@@ -1,0 +1,99 @@
+---
+title: Process catalog reference
+description: "The Processes page: search, Sync, Ask Stella, summary figures, category tags, cards, empty states, and paging."
+sidebar:
+  order: 4
+---
+
+`Processes` lists every process you can start and shows the overall figures for the processes under your name. The buttons, figures, cards, and messages on this page are described below. For where this page sits in `Work` and how it shares work with other entries, see [About the Work module](/en/bestpractices/aboutwork/). The UI calls each process run an "instance"; this page uses that term.
+
+## 1. Header and toolbar
+
+| Area or button | Contents and behavior |
+| --- | --- |
+| Title `Processes` | Page name. Below the title is a lead line: `Open a card to see its instances; start a new one from the instance page.` |
+| Match count | After you enter a search term or select a category tag, the lead line changes to `{count} matching processes`; the number is the number of cards currently filtered. |
+| `Search processes` | Search input box; see [Search and category tags](#3-search-and-category-tags). |
+| `Sync` | Re-reads the startable processes, the running counts on each card, and the top summary figures, and returns the card list to the first page. |
+| `Ask Stella` | Opens or collapses the assistant panel on this page; see [Ask Stella in the process catalog](#7-ask-stella-in-the-process-catalog). |
+
+## 2. Top summary bar
+
+A summary bar under the title is split into four cells. The figures cover the overall situation of your current account across all processes and do not change with the search term or category tag.
+
+| Cell | Meaning of the figure |
+| --- | --- |
+| `Running` | The number of instances you started that have not ended, for all processes combined. |
+| `Startable` | The number of processes you are allowed to start. |
+| `Started` | Two figures side by side, labeled `7 Days` and `30 Days`: the number of instances you started in the last 7 days and 30 days. |
+| `Finished` | Two figures side by side, labeled `7 Days` and `30 Days`: the number of instances you finished (ended) in the last 7 days and 30 days. |
+
+When a figure cannot be read, that position shows `—` instead of 0, meaning it has not been read yet. When reading fails, the messages are as follows:
+
+| Message | When it appears | What `Retry` does |
+| --- | --- | --- |
+| `{count} summary figures could not be read` | One or more figures in the summary bar could not be read; the message appears below the summary bar. | Re-reads only the summary bar figures. |
+| `{count} processes show no running count` | The running count on a card could not be read, and that card shows `— running`; the message appears above the card area. | Re-reads only the running counts of those cards. |
+| `Failed to load. Please retry.` | Nothing on the page could be read; the summary bar and cards are not shown. | Re-reads the whole page. |
+
+## 3. Search and category tags
+
+| Control or state | Contents and behavior |
+| --- | --- |
+| `Search processes` | Entering a process name or keyword filters right away, matching process name, process description, and category. To the right of the input box is `Clear search`; pressing Esc also clears it. |
+| Category tag bar | Appears only when some processes have a category; when no process has a category the whole bar is hidden. The line starts with `Filter processes by category`; the first tag is always `All` (the number after it is the total number of processes currently loaded), followed by up to 8 of the most used categories. |
+| Selected tag | Selecting a tag shows only processes in that category; selecting the same tag again clears it. When a tag and a search term are both present, both conditions apply. |
+| No filter results | See [Empty states](#5-empty-states). |
+
+## 4. Process cards
+
+Each card represents one process you can start; the whole card is an entry point.
+
+| Card element | Contents and behavior |
+| --- | --- |
+| Name | The name of the process. |
+| Description | The description that comes with the process; this line is hidden when the process has no description. |
+| Running count | `{count} running` (for example `3 running`): the number of instances of this process that you started and that have not ended. This mark is hidden when the count is 0; it shows `— running` when the count cannot be read. |
+| Category tags | Up to 3 side by side; any extra are collapsed into one `+N`. Tags are display only and cannot be selected. |
+| `View` | Entry text in the bottom-right corner of the card; has the same effect as selecting the whole card. |
+
+Selecting a card opens the **instance list for this process**, not the new-instance form directly; the process is also recorded in `Recently used` on the Work Hub. For the structure of the list page and the new-item entry, see [Process instances reference](/en/reference/work/process-instances/); for `Recently used`, see [Work Hub reference](/en/reference/work/workbench/).
+
+## 5. Empty states
+
+| Situation | What the page shows |
+| --- | --- |
+| You have no process you can start | The card area shows `No process you can start` and explains that whether you can start a process depends on its authorization; if you should be able to start a process, contact your administrator to enable it. There is no button here; `Sync` in the top-right corner still reloads. |
+| Search or category has no result | The card area shows `No matching process`, suggests trying another name or keyword, and offers `Clear filters`; this clears both the search term and the selected category. `Sync` in the top-right corner and the search box are still usable. |
+| The whole page fails to load | Shows `Failed to load. Please retry.` and `Retry`. |
+
+## 6. Pagination
+
+When the filtered processes take more than one page, pagination appears below the card area: it shows the current range and total `{start}–{end} of {total}`, lets you switch the number of `Rows per page`, turn pages with `Previous page` and `Next page`, or enter a page number in `Go to`. Entering a search term or switching category returns to the first page; pagination is hidden when there is only one page.
+
+## 7. Ask Stella in the process catalog
+
+`Ask Stella` opens the same Stella assistant as on the Work Hub; the catalog page only adds the following.
+
+| Item | Contents |
+| --- | --- |
+| Opening note | The panel explains that it can read the information on this page: how many figures there are, which items are listed, and how many are running, and notes that this version reads only the information you have and will not handle anything for you. |
+| Suggested questions | Three: `I want to start a process`, `Which processes are running?`, and `What will starting a process ask for?`; select one to send it. |
+| Input area | Input placeholder is `Ask something…`; while an answer is being generated the button changes to `Stop`, which interrupts this round of answering. Answers carry a `Preview` badge and can be expanded to view the `Thought process`. |
+
+| Capability | Description |
+| --- | --- |
+| Answer questions about this page | Answers with the total startable processes, the running processes, the current search term or category, and the first few listed processes, with running ones first. |
+| Find startable processes | Finds matching processes among those you can start, based on what you want to do. |
+| Explain what starting asks for | Explains which fields the start form of a process asks for, and who handles it after starting and where it waits. |
+| Draft a start form | Drafts a start form from what you say; the draft itself is not submitted. |
+| Quick buttons below an answer | A process name button opens the instance list of that process; `Fill in the form for me` brings the draft into the new-instance panel for that process so you can check and edit it. |
+| Go to other pages | When an answer involves somewhere outside this page, the panel offers buttons such as `Open my tasks` and `Open business apps`. |
+
+The assistant on this page does not start processes for you: it does not create new items, submit forms, approve on your behalf, change data, or send messages. When you use `Fill in the form for me`, the draft is only pre-filled into the new-instance panel; whether to submit is still up to you selecting `Create`. A draft generated on the catalog page is valid for 10 minutes and is carried over automatically when you jump to the new-instance panel. When the assistant is not enabled or not connected, answers note that they are based on the information on the page.
+
+## Related actions
+
+* [How to find a process you can start](/en/howto/work/process/)
+* [Process instances reference](/en/reference/work/process-instances/)
+* [Work Hub reference](/en/reference/work/workbench/)

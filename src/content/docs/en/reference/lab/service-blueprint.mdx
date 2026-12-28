@@ -1,0 +1,193 @@
+---
+title: Service Blueprint interface reference
+description: Service Blueprint list, canvas toolbar, views and rows, activity blocks, links, lanes, Overview, Report mode, export.
+sidebar:
+  order: 3
+---
+
+This page describes the controls, row names, and export options on the Service Blueprint list page and canvas. For the Detailed design drawer, metric readings, systems and resources fields, process links, blueprint properties, and version comparison, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/); for shared dialogs and save status, see [ORI Experience Lab interface reference](/en/reference/lab/lab/); for the tool's scope and trade-offs, see [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/).
+
+## 1. List page and creation
+
+| Control or area | Purpose |
+| --- | --- |
+| `New service blueprint` | Opens the creation dialog. |
+| `Import` | Reads JSON exported from the Service Blueprint tool, creates a record, and opens it without overwriting existing records; when the file cannot be read, shows `Could not read that file. Make sure it is a service-blueprint JSON export.` |
+| List card | Shows the name, update time, linked journey or value stream, up to three outcome metric summaries, the saved view, and the status (`In review`, `Published`, or `Archived` when not Draft). The menu includes `Open` and `Save as`; sample records also have `Reset sample` (all changes are lost), and ordinary records also have `Delete` (permanent). |
+
+Fields in the creation dialog:
+
+| Field or control | Purpose |
+| --- | --- |
+| `Name` | Name of the new blueprint; created as `Untitled service blueprint` when left empty. |
+| `Starting point` | `Blank skeleton` (4 empty stages, six lanes, and three boundaries), `Example: appliance retail purchase` (a complete customer journey example), or `End-to-end process demo` (an appliance retail end-to-end chain that opens the `End-to-end process` view by default). |
+| Import from journey map | Lists existing journey maps and their stage counts. Selecting one creates a blueprint with that journey's stages, stage colors, and customer actions, names it `{journey name} · Service blueprint`, opens it in Customer journey view, and links it to that journey; selecting it again clears the selection. |
+| `Create`, `Cancel` | Creating opens the blueprint directly; Cancel or closing the dialog creates nothing. |
+
+## 2. Canvas header and toolbar
+
+The header contains the back-to-list entry, an editable blueprint name (`Untitled service blueprint` when empty), a `Sample` marker for sample records, a summary of the linked journey, a `Journey changed` notice, and the save status. Save status means the same as in [Save status and cloud sync](/en/reference/lab/lab/).
+
+| Control | Shown when | Purpose |
+| --- | --- | --- |
+| `Customer journey` / `End-to-end process` | Always | Switches between the two views and saves the current view with the document; does not change the lane an activity belongs to. |
+| Undo / Redo | Edit mode | Steps back or forward one change across the whole document. |
+| Zoom / `Fit to view` | Always | Zoom range is about 30%–160%; `Fit to view` brings the whole diagram into view. |
+| `Overview` | Always | Opens or closes the read-only overview, see [6. Overview](#6-overview). |
+| `Lanes` | Edit mode | Opens the Lanes dialog, see [5. Lanes](#5-lanes). |
+| `Systems` | Edit mode | Opens the resource dictionary, where resources with the same name are maintained across the whole diagram, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/). |
+| `Version history` | Edit mode | Opens the Version history dialog, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/). |
+| `Properties` | Edit mode | Opens the Blueprint properties dialog for the linked journey, business goal, status, and version, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/). |
+| `Rows` | Edit mode | Turns rows such as metrics, time, policy, organization, and outcomes on or off, see [2.1 Rows](#21-rows). |
+| `Focus` | Always | Shows only one stage, see [2.2 Focus](#22-focus). |
+| `Legend` | Always | Opens the legend overlay to see what lines and boundaries mean in the current view, see [4.2 Dependency links and legend](#42-dependency-links-and-legend). |
+| `Add phase` | Edit mode | Adds a stage at the end. |
+| `More` | Always | Document-level actions, see [2.3 More menu](#23-more-menu). |
+
+When the window is narrow, less-frequent tools collapse into a `…` menu; Report mode hides editing entries, see [7. Report mode](#7-report-mode).
+
+### 2.1 Rows
+
+Each switch is saved with the document, and row names follow the view.
+
+| Switch | Customer journey view | End-to-end process view | Default |
+| --- | --- | --- | --- |
+| Metrics row | `Metrics` | `Performance KPI` | On |
+| Time row | `Time` | `Cycle time` | On |
+| Phase performance band | `Phase performance & core KPI` | `Phase performance & core KPI` | On |
+| Emotion curve | `Customer emotion` | `Customer emotion` | On (off by default in `End-to-end process demo`) |
+| Constraint row | `Policy & regulation` | `Policy & compliance` | On |
+| Organization row | `Organization` | `Owning organization` | Off (built-in samples turn it on) |
+| Outcome row | `Outcomes & metrics` | `Results & KPI` | On |
+| `Compact empty rows` | Same | Same | Off |
+
+With `Compact empty rows` on, lanes and information rows with no content collapse to a narrow band that keeps only the row name and an add button; content can still be added.
+
+### 2.2 Focus
+
+The `Narrow the view to one stage` panel lists `All stages` and each stage; selecting one draws only that stage column on the canvas. The focus selection is saved with the document and is available in Report mode too; select `All stages` to restore all columns.
+
+### 2.3 More menu
+
+| Menu item | Available in | Purpose |
+| --- | --- | --- |
+| `Save as` | Edit mode | Opens the save-as-copy dialog. |
+| `Reset sample` | Edit mode, sample records | Restores the sample to its built-in initial content; all changes are lost. |
+| `Image (PNG)`, `Vector (SVG)` | Edit mode and Report mode | Exports PNG or SVG as the current view, visible rows, and focus state. |
+| `Data (JSON)` | Edit mode | Downloads `{name}.service-blueprint.json` containing the whole blueprint document. |
+| `Delete` | Edit mode, non-sample records | Permanently deletes the blueprint and its version snapshots; cannot be recovered. |
+
+## 3. Views and rows
+
+The canvas is a table of stage columns by rows. Stage names in the column header can be edited in place, and the stage color can be changed. The header offers `Move left`, `Move right`, and `Delete phase`; deleting a stage immediately removes the whole column with its activities, links, and stage content, with no confirmation. When `Phase performance & core KPI` is on, the header summary band shows that stage's first cycle time and the outcome metric furthest from its target, with progress when it can be calculated. In Report mode, the header is read-only.
+
+### 3.1 Customer journey view
+
+| Row | Meaning and content |
+| --- | --- |
+| `Metrics` | Process metrics for the stage, such as conversion rate, duration, or cost; editable in the cell, with detailed fields maintained in the Detailed design drawer. |
+| `Time` | Estimated duration of the stage; editable in the cell. |
+| `Physical evidence` | Documents, pages, notifications, physical items, or links the customer actually receives at this stage; can carry a URL, attachment, linked touchpoint, and producing system. |
+| `Customer actions` | Steps the customer takes to reach their goal, edited directly in the cell; steps imported from a journey come in as customer action blocks. |
+| `Customer emotion` | One five-level rating per stage: `Frustrated`, `Strained`, `Neutral`, `Smooth`, `Motivated`, joined into a curve across stages. |
+| `Line of interaction`, `Line of visibility`, `Line of internal interaction` | Three boundaries separating, in order, customer actions from frontstage actions, frontstage from backstage, and backstage from support processes. |
+| `Frontstage actions` | Employee actions and technology the customer can see, shown as activity blocks. |
+| `Back stage` | Internal work the customer cannot see that supports the frontstage, shown as activity blocks. |
+| `Support processes` | Processes and systems that make the above happen, shown as activity blocks. |
+| `Systems & resources` | List of applications, external services, data, and infrastructure the stage relies on; resources with the same name share a name, icon, type, and note across the diagram, are maintained in `Systems`, and cannot be dragged or linked. |
+| `Organization` | Departments or teams that own the stage; multiple selections allowed. |
+| `Policy & regulation` | Items that constrain the stage; editable in the cell. |
+| `Outcomes & metrics` | Outcome metric cards for the stage, with name, current value, unit, direction, target, and progress. |
+
+### 3.2 End-to-end process view
+
+End-to-end process view uses the same data, presented in the language of process and architecture. It does not draw the `Physical evidence` and `Customer actions` rows; customer action blocks appear in the top `Business process activity` row, and the data they belong to is unchanged.
+
+| Row | Meaning and content |
+| --- | --- |
+| `Performance KPI` | Output, efficiency, or cost measured at this stage. |
+| `Cycle time` | Time the stage takes from start to finish, including waiting and queuing. |
+| `Customer emotion` | Same emotion curve as in Customer journey view; can be turned off in Rows. |
+| `Business process activity` | Process steps carried out by people, corresponding to the Frontstage actions lane. |
+| `Core process / supporting process` | The only boundary line, separating business process activities from the layers below. |
+| `Supporting activities` | Internal handoffs that do not directly create customer value but the business cannot run without, corresponding to the Back stage lane. |
+| `Enabling processes` | Policies, master data, platforms, and governance that let the process run, corresponding to the Support processes lane. |
+| `IT systems` | Applications and connectors the stage relies on; the same data as `Systems & resources`. |
+| `Owning organization` | Department or team responsible for the stage; multiple selections allowed. |
+| `Policy & compliance` | Regulations and internal controls that constrain the stage. |
+| `Results & KPI` | Business results the stage must achieve, with current and target values. |
+
+In `Properties`, the journey field appears as `Value stream` in this view.
+
+### 3.3 Basic canvas actions
+
+| Action | Behavior |
+| --- | --- |
+| Pan and zoom | Scroll wheel or two-finger scroll pans the canvas and does not zoom; zoom with the toolbar buttons or `Fit to view`. |
+| Move or resize activities | Drag an activity to another stage or lane; it belongs to the cell where it lands. Position can be nudged within the cell, and handles can be dragged to resize. |
+| Duplicate or delete activities | `Duplicate` creates a copy with the same content, tags, properties, and process links; deleting an activity also deletes the links connected to it. |
+| Open Detailed design | Double-click an activity block, or select `Properties` on the floating toolbar, to open the Detailed design drawer. |
+| Create a link | Drag from an edge handle of an activity block onto another block to create a `Sequence` link; only one link is kept per pair of activities, and links cannot go to headers, information rows, or the activity itself. |
+| Change or delete a link | Hovering or selecting a link shows switch and delete buttons at its midpoint; switching cycles Sequence → Triggered by result → Depends on output → Handoff across lanes → Information exchange, and the button tooltip shows the current relation name. |
+
+## 4. Activity blocks and dependency links
+
+### 4.1 Activity blocks
+
+| Area | Description |
+| --- | --- |
+| Body | Activity text, editable in place; shown as plain text in Report mode. |
+| Type badge | Shown when the activity type is not Human action or Customer interaction and the block is in the Frontstage actions, Back stage, or Support processes lane; `System action`, `AI action`, and `External service` each have an icon and a tooltip with the type name. The Customer actions lane is always treated as customer interaction. |
+| Employee emotion | In Customer journey view, activities in the Frontstage actions, Back stage, and Support processes lanes can be set to one of five emotion levels (Frustrated, Strained, Neutral, Smooth, Motivated), and the value shows on the block. |
+| Footer summary | Number of linked processes, up to three tags (extra ones collapse to `+n`), and counts of KPI / SLA, service problems, and opportunities; full details are maintained in Detailed design. |
+| Floating toolbar | `Properties`, `Reset` (returns to the default position after the block has been moved in its cell), `Emotion` (employee-layer activities), `Process` (opens the process link overlay), `Duplicate`, `Delete`. Hidden in Report mode. |
+
+### 4.2 Dependency links and legend
+
+| Type | Meaning | Legend line |
+| --- | --- | --- |
+| `Sequence` | Two activities follow one another; the default relation for a new link. | Solid arrow |
+| `Triggered by result` | The result of the preceding activity triggers the next activity. | Solid arrow (bolt) |
+| `Depends on output` | The later activity depends on the output of the earlier one. | Dashed arrow |
+| `Handoff across lanes` | Work is handed off between lanes. | Solid arrow (handoff) |
+| `Information exchange` | Two activities need to negotiate or are mutually prerequisite. | Two-way arrow |
+
+The `Legend` overlay explains the lines in the current view as read-only reference: in Customer journey view, dashed lines mark the customer / internal boundary, solid lines mark the line of visibility, and the customer emotion curve and employee emotion are listed separately; in End-to-end process view, dashed lines mark process layer boundaries and solid lines mark the core process / supporting process boundary, with only the customer emotion curve listed. The five link types are the same in both views.
+
+## 5. Lanes
+
+The `Lanes` dialog adjusts the structure of the layers. Each row can be renamed, hidden or shown, moved up or down, or deleted; renaming changes only the display name, not the structural type.
+
+| Control | Purpose |
+| --- | --- |
+| Name | Display name of the lane; once renamed, the structural type is shown next to it. |
+| Hide / show | Hidden lanes are not drawn; their data is kept and can be shown again. |
+| `Move up`, `Move down` | Change the order of the layers. |
+| `Remove this lane` | Unavailable when only one lane remains; removing a lane moves its activities to the first lane of the same type rather than deleting them. |
+| `Structural type` + `Add lane` | Pick one of six structural types (Physical evidence, Customer actions, Frontstage actions, Back stage, Support processes, Systems & resources) and add a lane; the new lane is named `{type name} 2` and can be renamed. The type of an existing lane cannot be changed, and lanes of the same type stay next to each other. |
+
+## 6. Overview
+
+`Overview` opens a read-only long view over the canvas. The header shows the blueprint name, business goal, status, linked journey, version, and six counts: stages, activities, relations, systems, organization, and business services. Below, it lists each stage with its name and first cycle time, evidence, stage information, systems and resources, each activity layer (activity type, processes, roles, services, systems, business objects, and counts of KPIs, problems, and opportunities), and outcome metrics; when there are no stages or a stage has no content, an inline notice appears. `Back to canvas` closes the overview.
+
+## 7. Report mode
+
+Report mode is for reading and presenting, and keeps only viewing and presentation entries:
+
+* Hides name editing, the linked journey summary, `Journey changed`, save status, Undo / Redo, `Lanes`, `Systems`, `Version history`, `Properties`, `Rows`, and `Add phase`, and closes any open dialogs and dropdowns; editing entries such as stage renaming, dragging, resizing, the floating toolbar, link buttons, and edge handles are unavailable.
+* Keeps view switching, zoom and `Fit to view`, `Overview`, the `Report mode` toggle, `Focus`, `Legend`, and the bottom outcome row lock; `More` keeps only `Image (PNG)` and `Vector (SVG)`.
+* Activity blocks and stage names appear as plain text; empty activity blocks and empty outcome metric cards are not drawn; blocks and links cannot be edited, while process previews and jump entries remain available for viewing.
+* The bottom `Outcomes & metrics` row is locked to the bottom edge of the viewport by default; `Unlock bottom row` lets it scroll with the canvas, and `Lock bottom row` pins it again. Report mode does not change saved content, and the row starts locked again each time you enter Report mode.
+
+## 8. Creating a service blueprint from a journey map
+
+Select `Create service blueprint` in the `More` menu of the Journey Map canvas: if the journey has no linked blueprint yet, the blueprint is created directly and the Service Blueprint tool opens; if a blueprint already exists, the [Existing blueprint dialog](/en/reference/lab/journey-map/) appears first, where an existing blueprint can be opened or `Create new blueprint` chosen. The created blueprint brings in stages, stage colors, and customer action blocks, and is linked to that journey; the phase axis can be synced later in Blueprint properties.
+
+## 9. Related how-to guides
+
+* Creating from a journey and syncing stages: [How to create a service blueprint from a customer journey and sync its phase axis](/en/howto/build/blueprint-from-journey/)
+* Building activities and links: [How to build a service blueprint with activity blocks and dependency links](/en/howto/build/blueprint-model/)
+* Configuring outcome metrics and readings: [How to configure service blueprint outcome metrics and data sources](/en/howto/build/blueprint-outcomes/)
+* Linking processes from the engine: [How to bind service activities to BPMN processes](/en/howto/build/blueprint-process/)
+* Saving, comparing, and restoring versions: [How to save, compare, and restore service blueprint versions](/en/howto/build/blueprint-versions/)
+* Presenting and exporting: [How to present a service blueprint in Report mode and export it](/en/howto/build/blueprint-review/)

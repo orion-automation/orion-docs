@@ -1,0 +1,41 @@
+---
+title: How to assign a process to the architecture and generate its code
+description: Assign BPMN processes to enabled domains, capabilities, and process groups, then generate and save process codes.
+sidebar:
+  order: 85
+---
+
+After this task, the target processes in the current BPMN have a business domain, a business capability (when present), a process group, and a process code saved with the process; the code appears in the workspace Business architecture view. For fields and saving rules see [My Business Architecture reference](/en/reference/engines/business-architecture/).
+
+## Prerequisites
+
+* At least one process group is enabled with a valid business domain code and process group code (entry point: [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/)); when none is enabled, the dialog prompts you to enable one.
+* You know the business domain, business capability (when the domain has that level), and process group for each process.
+* You know that generating a code consumes that process group's next number and saves the process immediately; regenerating consumes another new number and replaces the existing code, and old numbers are not reused.
+
+## Steps
+
+1. Select `Business architecture` on the process editor toolbar (or the same item in the menu when the toolbar is collapsed) to open the `Maintain business architecture` dialog: each process has one card; identify the target process by the process name at the top of the card.
+2. Select `Business domain` (only domains with an enabled process group are listed); if the domain has a business capability level, select `Business capability` next, or `Not in a capability` when the process belongs to none and the domain has directly attached process groups.
+3. In `Process group`, select the process group (enabled items under that domain that match the selected business capability).
+4. Check the read-only `Process code`: before a code is generated it shows the preview of the code to be used (such as `STRAT_G02_0007`) and the button reads `Generate`; when it shows `Not generated` or the button is unavailable, go back to `My Business Architecture`, fix the code, and reopen the dialog.
+5. Select `Generate`: this immediately takes the current number and increments the process group's next number; the assignment and code are saved with the process, the button becomes `Regenerate`, and `Code saved` appears. The result takes effect immediately; closing or canceling the dialog does not undo it.
+6. Handle other processes with steps 2 to 5, then select `Apply` when all are done. `Regenerate` replaces the current code with a new number, does not reuse old numbers, and has no second confirmation, so avoid it unless needed.
+
+:::caution[Effects of changes and saving]
+* After generating, changing the business domain, business capability, or process group clears the displayed code, so generate again; selecting `Apply` at that point saves the new assignment with an empty process code (the old code is cleared too).
+* Closing the dialog without selecting `Apply` or regenerating does not save changed assignments; results already generated are unaffected.
+* Selecting `Generate` saves the current assignments of all cards in the dialog at the same time.
+:::
+
+## Expected result
+
+* After generating, the button becomes `Regenerate` and `Code saved` appears, and the matching process group's `Next Number` in `My Business Architecture` increments by one.
+* After selecting `Apply`, the dialog closes and the `Business architecture` button on the toolbar carries a state mark; the assignment and code are saved with the process document and travel with exports and deployments.
+* The `Process code` and other columns in the workspace Business architecture view show the new code and assignment, and the capability map follows the enabled structure; if the old code is referenced externally, update those references too.
+
+## Related reading
+
+* [My Business Architecture reference](/en/reference/engines/business-architecture/)
+* [About My Business Architecture](/en/bestpractices/aboutbusinessarchitecture/)
+* [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/)

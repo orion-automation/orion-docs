@@ -1,0 +1,37 @@
+---
+title: How to bind service activities to BPMN processes
+description: Bind blueprint activities to BPMN process definitions, mark the relation, and create a new process from an activity.
+sidebar:
+  order: 93
+---
+
+After this guide, the target activity is bound to a BPMN process definition: the footer shows the number of linked processes, and the process panel shows a read-only diagram, version, and 14-day instance trend, with jumps to the Designer or Run Center. For field definitions, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/).
+
+## Prerequisites
+
+* A service blueprint exists with at least one activity block in the frontstage, backstage, or support layer.
+* **Linking an existing process**: the deployment is connected to a process engine, the target process is deployed, and your account can see that process definition.
+* **Creating a process**: your account can enter a process design workspace, and the target workspace already has a business app.
+
+## Steps
+
+1. Hover over or select the target activity and select `Process` on the toolbar (you can also select the process count at the bottom or `Linked processes` in `Block details`) to open the process overlay.
+2. Type part of the process name to search; with no match it shows `No matching process definition`, and when the search fails it shows `Query failed: {error}`.
+3. Select the target process; it is bound to the current activity and becomes a tab; the panel shows the name, key, version, read-only diagram, and 14-day trend, with `Suspended` when suspended.
+4. In the relation buttons, choose `Implements`, `Supports`, or `Decomposes` (default `Implements`).
+5. Select `More actions` and choose `Open in Designer` or `Go to Run Center`. The first time you open the Designer, select the file marked `This file contains the process` in `Choose the design file for this process` and select `Open`; after that it opens directly; the Run Center opens in a new tab.
+6. Select `Link a process` to bind more processes; to remove a wrong link, select `Unbind this process`, which removes only the link and does not affect the definition in the engine.
+7. When no matching process exists in the engine yet, choose `Create a process for this activity` at the bottom of the search results, choose `Workspace` and `Business app`, fill in `Process name`, and select `Create and open`. The file is created under Orchestration in the selected app, bound to the current activity automatically, and opened in the Designer; when `This workspace has no business app yet. Create one in Design first.` appears, create a business app first.
+8. Close the overlay and confirm the process count appears in the activity block footer and the save status shows `Saved`.
+
+## Expected result
+
+* After binding a process, the activity shows a read-only diagram, name, key, version, relation, and 14-day trend by tab; once the design file is confirmed, it can be opened directly in the Designer or via the Run Center.
+* After a process is created successfully, the file sits under Orchestration in the selected app, the activity is bound automatically, and the Designer opens; if it cannot be created, it shows `Could not create the process. Try again later.`, and you can simply try again later.
+* Unbinding removes only the link between the activity and the process definition, without affecting the definition in the engine or other activities.
+
+## Related reading
+
+* [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/): the process panel, design file, and new process.
+* [Service Blueprint interface reference](/en/reference/lab/service-blueprint/): activity block footer, toolbar, and links.
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/): the semantic boundary between blueprints and BPMN processes.

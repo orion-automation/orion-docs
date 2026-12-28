@@ -1,0 +1,90 @@
+---
+title: About Service Blueprints
+description: What service blueprints solve, how they relate to journeys and BPMN processes, the two views, and their trade-offs.
+sidebar:
+  order: 35
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<p><Badge text="Beta" variant="caution" /></p>
+
+Service Blueprint is ORI Experience Lab's structured model of how a service is delivered, seen from the **provider's perspective**: it runs horizontally along the stages of the customer journey, layers vertically by customer visibility and responsibility, and records in each cell the evidence the customer receives, frontstage and backstage actions, support processes, systems and resources, and outcome metrics. A customer journey map tells what the customer goes through; a service blueprint goes on to tell who delivers that experience, with which processes and systems.
+
+## 1. The problem it solves
+
+The interfaces, documents, and notifications a customer sees do not appear out of nowhere. To fix one frontstage experience, you first need to see who acts in front of the customer, who supports from the backstage, which systems and policies it depends on, and how the duration and results of this segment are measured. A service blueprint puts these into one stage-aligned table, to:
+
+* See which backstage actions, support processes, and systems are tangled behind a frontstage experience, so that you do not change the frontstage without changing the root cause;
+* Use activity types to distinguish people, systems, AI, external services, and customers, and judge which steps can be automated;
+* Express collaboration with dependency links, without treating them as an executable process;
+* Put stage metrics, outcome metrics, and evidence on one diagram, separating manual readings from automatic fetches.
+
+## 2. What it is and what it is not
+
+* **A staged, layered service delivery model**: six default lanes (Physical evidence, Customer actions, Frontstage actions, Back stage, Support processes, and Systems & resources), with stage columns that can be shared with a customer journey map.
+* **Not a BPMN flowchart**: links between activities express collaboration semantics only; the engine does not execute them, and binding a process definition neither generates, modifies, nor deploys BPMN.
+* **Not a monitoring dashboard**: outcome metrics show current values and progress, and can take readings from APIs, BI boards, or process mining; instance monitoring still happens in the Run Center, and the blueprint only provides jump entries and a 14-day trend summary.
+* **Not an approval system**: the document status (`Draft`, `In review`, `Published`, `Archived`) and version number are only document properties and do not trigger any approval flow.
+* **Not dependent on a journey map**: it can be created independently from a blank skeleton or an example; when linked to a journey, the blueprint follows its stage axis and prompts you to sync when journey stages change.
+
+## 3. How to read its structure
+
+### 3.1 Two views, one dataset
+
+The blueprint can switch between two perspectives; switching changes only the presentation and row names, not the lane an activity belongs to.
+
+| View | Questions it answers | Main rows and boundaries |
+| --- | --- | --- |
+| Customer journey | What the customer sees, what staff do in front of the customer, how the backstage supports it | `Physical evidence`, `Customer actions`, `Frontstage actions`, `Back stage`, `Support processes`, `Systems & resources`, plus switchable `Metrics`, `Time`, `Customer emotion`, `Organization`, `Policy & regulation`, and `Outcomes & metrics` rows; three boundaries: `Line of interaction`, `Line of visibility`, `Line of internal interaction` |
+| End-to-end process | Which business, automation, support, and enabling capabilities make up this value chain | `Business process activity`, `Supporting activities`, `Enabling processes`, plus `Performance KPI`, `Cycle time`, `IT systems`, `Owning organization`, `Policy & compliance`, and `Results & KPI`; one boundary: `Core process / supporting process` |
+
+End-to-end process view does not draw the `Physical evidence` and `Customer actions` rows; customer action blocks move to the top `Business process activity` row. To maintain content in those two rows, switch back to Customer journey view.
+
+### 3.2 Lanes and activity blocks
+
+The default lanes from top to bottom are Physical evidence, Customer actions, Frontstage actions, Back stage, Support processes, and Systems & resources. Each lane has a fixed structural type and can be renamed, hidden, moved up or down, or extended with a new lane of the same type; when a lane is removed, its activities move to the first lane of the same type rather than being lost.
+
+Activity blocks are the main carriers of the Frontstage actions, Back stage, Support processes, and Customer actions layers, and can be dragged across stages or lanes, duplicated, resized, and deleted. Activity types are Human action, System action, AI action, External service, and Customer interaction; non-human types in the Frontstage actions, Back stage, and Support processes lanes are marked on the block to help judge who completes that cell; activities in those lanes can also carry an emotion. Full attributes are maintained in `Detailed design`.
+
+### 3.3 Stage information and outcome metrics
+
+`Metrics`, `Time` (`Performance KPI` and `Cycle time` in End-to-end process view), and `Policy & regulation` are stage-level **process information**, describing how the segment runs and what constrains it. `Outcomes & metrics` are **outcome readings**: each metric has a name, current value, unit, target, direction, and data source, and shows a progress bar when progress can be calculated. The former answers how this segment runs, and the latter answers what results it achieved and how far it is from the target.
+
+Outcome metric data sources are ranked by credibility in four tiers: **Manual, API, BI board, Process mining**. API or Process mining readings are shown differently from manual entry and are refetched automatically at the refresh rate you set; authentication tokens are provided by the deployment, and the blueprint does not store secrets. BI board registers only a link and does not write numbers back automatically; Process mining provides five fixed metrics: `Cases`, `Automation`, `Completion`, `Avg. duration`, and `Blockers`.
+
+### 3.4 Dependency relationships between activities
+
+Connection points on the edge of an activity block can be dragged onto another activity to create a dependency link. The default is `Sequence`, and buttons on the link cycle through five relations: `Sequence`, `Triggered by result`, `Depends on output`, `Handoff across lanes`, and `Information exchange`. Only one link is kept per pair of activities; deleting a link does not affect the two activities.
+
+### 3.5 Relationship to customer journey maps and BPMN processes
+
+* **Reference the journey map, do not copy the phase axis**: the blueprint follows the journey map's stage axis; activities can link to specific journey steps, and one step can correspond to several activities. When journey stages are added, renamed, or deleted, the header shows `Journey changed`; confirming the sync adjusts only the phase axis and names, without deleting service activities. Added stages come in as empty columns, deleted stage columns are kept but no longer correspond to the journey, and manually added columns are also kept.
+* **Bind BPMN processes, do not embed execution**: one activity can bind several process definitions, each marked `Implements`, `Supports`, or `Decomposes`; the panel shows a read-only diagram, version, suspension status, and 14-day instance trend, with jumps to the Designer or Run Center; opening the Designer for the first time requires confirming the matching design file. A blank process can also be created from an activity. Binding and unbinding never affect the process definition in the engine.
+
+## 4. How it works and its limits
+
+* **Local first**: auto-save primarily keeps your work in the current browser; if cloud sync is enabled in your environment, changes are also saved as a cloud copy. Version snapshots are kept in the current browser, and exported JSON contains only the current blueprint content, not version history.
+* **Version history**: version snapshots can be saved with notes, up to 20 per blueprint; an automatic backup is taken before a restore, and any version can be compared with the current content to see changes in document properties, stages, activities, links, stage attributes, and dictionaries.
+* **`Overview` and Report mode**: Overview is a read-only long view summarized by stage; Report mode hides editing entries and keeps view switching, zoom, Overview, Focus, Legend, the bottom row lock, and PNG / SVG export; content cannot be edited.
+* **Beta limits**: the interface and fields may keep evolving; approval, real-time multi-user collaborative editing, and generating BPMN processes from blueprints are not available yet.
+
+## 5. Design trade-offs and limits
+
+* **One table with two views, not two separate diagrams**: avoids maintaining a customer view and a process view that drift apart, and lets you switch and compare at any time; the cost is that the two views differ in row names, boundaries, and visible layers, and `Physical evidence` and `Customer actions` can only be viewed and maintained in Customer journey view.
+* **A fixed lane matrix, not a free-form process canvas**: fixed layers make horizontal comparison by visible / invisible / support easy, with clear ownership; the cost is less expressive power for free topology than BPMN, and execution semantics belong in the Designer.
+* **Reference the journey, rather than copy it**: the blueprint can notice journey changes, but syncing covers only the phase axis and names, does not turn new steps into blueprint activities automatically, and does not delete blueprint content automatically; columns whose reference was removed still need your judgment on how to handle them.
+* **Manual entry or connected readings**: manual entry works immediately but is not a real-time fact; API, BI board, and Process mining improve credibility but depend on the network, authentication tokens, and whether the deployment has connected a process-mining service, and BI board only registers a link without embedding the board.
+* **Summary block, details in the drawer**: blocks keep only the action, process, a few tags, and counts so that long text does not drown the canvas; the cost is that full attributes, problems, and opportunities require opening `Detailed design`.
+* **Report mode is read-only**: prevents accidental edits during a review and still allows others to switch views, focus, and export; the cost is that nothing can be changed until you exit back to editing.
+
+## Start here
+
+* Interface, rows, and Report mode: [Service Blueprint interface reference](/en/reference/lab/service-blueprint/)
+* Detailed design, metrics, and process links: [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/)
+* Creating a blueprint from a journey: [How to create a service blueprint from a customer journey and sync its phase axis](/en/howto/build/blueprint-from-journey/)
+* Building activities and links: [How to build a service blueprint with activity blocks and dependency links](/en/howto/build/blueprint-model/)
+* Configuring outcome metrics: [How to configure service blueprint outcome metrics and data sources](/en/howto/build/blueprint-outcomes/)
+* Linking processes: [How to bind service activities to BPMN processes](/en/howto/build/blueprint-process/)
+* Version management: [How to save, compare, and restore service blueprint versions](/en/howto/build/blueprint-versions/)
+* Presenting and exporting: [How to present a service blueprint in Report mode and export it](/en/howto/build/blueprint-review/)

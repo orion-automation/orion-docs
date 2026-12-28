@@ -1,0 +1,94 @@
+---
+title: External worker template interface reference
+description: Fields, input variables, validation, preview, import, and template parameter sync notices and actions.
+sidebar:
+  order: 12
+---
+
+This page covers the fields, validation, and preview on the external worker template detail page, and the `Template parameters` area in the properties panel after a process binds the template. For purpose, see [About external worker templates](/en/bestpractices/aboutworker/).
+
+## 1. Page and header
+
+The detail page has two tabs, `Basic information` and `Configuration`. The name is read-only; leaving with unsaved changes asks for confirmation. The `Languages` entry in the header is described in [How to maintain component languages](/en/howto/build/component-i18n/).
+
+| Element | Meaning and behavior |
+| --- | --- |
+| `Import` | Replaces the current draft as a whole, see [4. Import and export](#4-import-and-export); it changes only the draft and still needs saving. |
+| `Export` | Downloads the current draft (including unsaved changes) as `.orion-worker-template`; not interchangeable with a business app's `.orion-worker`. |
+| `Save` | Saves the template; when an issue blocks saving, the first issue is shown and saving is stopped. |
+
+## 2. Basic information tab
+
+`Status` and `Last updated` are read-only and show `Draft` or `Published`. `Description` appears in the component list, `Tags` are used for filtering and search, `Version tag` is free text, and `Icon` is applied to service tasks that reference the template.
+
+## 3. Configuration tab
+
+### 3.1 Topic name
+
+`Topic name` is required and may contain only letters, digits, underscores, dots, colons, and dashes; it must match what the external program subscribes to, or the engine will not dispatch the task. A template without a Topic is marked `no topic yet` in the Quick set list and cannot be selected.
+
+### 3.2 Input variables
+
+When you select the template, input variables are brought into the node and passed to the external program at runtime. The table has a blank row at the end; entering a row adds it, and blank rows are not saved.
+
+* `Variable name`: the variable name the external program uses to read the value; letters, digits, and underscores only, cannot start with a digit, and cannot repeat; a row with a value but no variable name reports an error and cannot be saved.
+* `Display name`: the name shown only in the interface; it is not written to the process.
+* `Required`: when checked, saving is blocked if no value is filled; the template parameters area marks it with `*`.
+* `Value mode`: `Constant` by default; `Constant` is sent exactly as entered (if it contains `${…}`, it is still evaluated and a warning is shown), `Variable` takes the current value of a process variable, `Expression` is evaluated at runtime, and `Script` runs and uses its return value (`JavaScript` / `Groovy`).
+* `Value`: for Variable and Expression, enter the name or expression content directly, without `${…}`.
+
+`Script` chooses `Script language` in the `Edit script` dialog; long values in other modes are edited in the `Edit value` dialog and written back to the draft with `Apply`.
+
+Values in the template are only initial values when you select it: after binding they are saved on the node, and changing template values later does not overwrite the node; a sync notice appears on the node only when the Topic, variable name, display name, `Required`, or value mode changes.
+
+### 3.3 Template validation
+
+Issues are listed below the table, and the title shows the total and how many block saving; errors block saving and warnings only remind.
+
+* Errors: Topic missing or invalid; variable name missing, invalid, or duplicate (with the row number); `Required` checked with no value; unclosed `${…}`; JavaScript syntax errors or syntax beyond the engine baseline (ES2021), with line number and reason (Groovy is not checked).
+* Warnings: empty script (the value is empty at runtime); a constant containing `${…}` (it is still evaluated).
+
+### 3.4 Preview: what this step sends to the engine
+
+The collapsible area at the bottom is collapsed by default and only displays, never sends. Each line shows the `Topic` and each variable: `Constant` gives the final text; `Variable` and `Expression` give the raw text and referenced process variables and are marked `Has runtime values`; `Script` is marked `Script`. When process variables exist, `Sample value` can be filled in, and the substituted result is shown only for pure variable references; sample values are not written to the template and create no changes.
+
+## 4. Import and export
+
+`Import` opens the `Import external worker template` dialog, where file content is pasted or a file is selected with `Choose file`, then `Parse` and `Import` are selected; files are recognized by content, not by suffix.
+
+* Import replaces the Topic, input variables, and appearance with the file's values and clears items the file does not contain; `Tags` and `Version tag` follow the file, and `Save` is still required.
+* When the file has no Topic, a notice says the template cannot be bound to any external task node; after a legacy file is imported, the original `Variable` is shown as `Expression`, with the same effect.
+* If the content is empty, is not valid JSON, or lacks the `orionWorkerTemplate` marker (for example, a `.orion-worker` imported by mistake), the import fails with a specific message; a file exported by a newer ORION version prompts you to upgrade before importing.
+
+## 5. Process properties panel: template parameters
+
+After selecting a service task bound to a template, the `Template parameters` area appears at the top of the properties panel and shows the template name; the input parameter list below edits the same set of parameters, and changing either one updates the other.
+
+### 5.1 Binding entry
+
+The `Quick set` dropdown in the `General` group can search and select a template by name; when both this app and the Capability Center have content, the `This app` and `Capability Center` tabs are shown. A template without a Topic is marked `no topic yet` and cannot be selected; selecting `<none>` clears the binding and implementation (Topic, input parameters, appearance). After selection, the node receives the template's Topic and all input parameters (with the template's initial values); when the name is empty or still the last auto-filled name, it changes to the template name, and the icon uses the template icon.
+
+### 5.2 Parameter rows
+
+Template parameters come first and node-authored parameters after; both are editable. Each row has a display name, variable name, `*` (required), a value mode switch entry, a value input, and `Edit enlarged` (`Edit script` for scripts). Selecting the value mode icon switches among `Constant`, `Variable`, `Expression`, and `Script`, and immediately rewrites the value of that parameter on the node; template parameter rows not yet added with `Add missing` cannot be edited.
+
+`Variable` and `Expression` store the same content on the node (`${…}`); after you reopen the node, `Variable` appears as `Expression` with the same effect — this is not lost configuration. `Script` still appears as `Script`.
+
+### 5.3 Sync status
+
+When the template structure and Topic match, only a check mark appears next to the title (tooltip `In sync with the template`); when they differ or parameters are missing, a notice appears above the parameter rows:
+
+| Notice | Meaning and handling |
+| --- | --- |
+| `Topic differs from the template ({topic}) — the engine will never dispatch this task` | The node Topic differs from the template; `Use template topic` changes it back to the template's current value. |
+| `Template updated — {n} parameter(s) missing` / `{n} template parameter(s) missing` | The node is missing N parameters (the template may have added parameters); `Add missing` adds the missing rows with the template's initial values, leaving existing parameters and values unchanged. |
+| `Template updated (all parameters present)` | The template was updated and the node has all parameters; review the values. |
+| `This template was not found (it may have been deleted in the capability center)` | The template has been deleted or cannot be accessed; existing parameters can still be edited, and you can select another template or `<none>` to clear the binding and parameters. |
+
+`Open in capability center` at the bottom opens the template detail page in a new tab.
+
+## Related reading
+
+* [How to define an external worker template](/en/howto/build/worker-template/)
+* [How to bind an external worker template in a process](/en/howto/build/worker-use/)
+* [How to import or export component configuration](/en/howto/build/component-transfer/)

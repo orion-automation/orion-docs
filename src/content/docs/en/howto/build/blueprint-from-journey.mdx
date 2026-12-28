@@ -1,0 +1,35 @@
+---
+title: How to create a service blueprint from a customer journey and sync its phase axis
+description: Create a blueprint from a journey with its stages and customer actions, and sync the phase axis when stages change.
+sidebar:
+  order: 90
+---
+
+After this guide, you have a service blueprint that shares its phase axis with the chosen customer journey map: stage names, stage colors, and the customer actions of each stage are carried over, and when journey stages change later you can sync them in Blueprint properties. For stage references and property fields, see [Service Blueprint detail design and links reference](/en/reference/lab/service-blueprint-detail/).
+
+## Prerequisites
+
+* A customer journey map exists with its stages and customer actions filled in and saved.
+* You know that importing from a journey brings in only stages and customer actions; backstage, support processes, systems, and other content still need to be added later.
+
+## Steps
+
+1. Open the customer journey map you want to use as the source, and confirm its stage order and customer actions are filled in.
+2. Select `More` on the canvas toolbar and choose `Create service blueprint`. If this journey already has a blueprint, choose `Create new blueprint` in the dialog (selecting an existing blueprint only opens the old one).
+3. Check the new blueprint: the name is `{journey name} · Service blueprint`, stage columns match the journey one to one and keep their colors, customer actions have come in as customer action blocks, the canvas is in `Customer journey` view, and the header shows the linked journey summary.
+4. Fill in the `Frontstage actions`, `Back stage`, `Support processes`, and `Systems & resources` layers, then wait for the save status to show `Saved`.
+5. When journey stages change, first edit and save the stages in the journey map, then return to the blueprint. After `Journey changed` appears in the header, select it or `Properties` on the toolbar to open `Blueprint properties`, and check how many stages were added, renamed, or no longer exist.
+6. Select `Sync stages`: added stages become empty columns, renamed stages are updated, stage columns deleted from the journey are kept but no longer linked to the journey, and manually added columns are kept too; existing service activities are not deleted. When it finishes, the dialog shows `Stages match the journey`.
+7. To map an activity to specific journey steps, open the activity's `Detailed design`, tick one or more steps under `Journey steps`, and select `Locate in journey` when you need to return to the journey map with a step selected. Close the drawer and confirm the save status shows `Saved`.
+
+## Expected result
+
+* The new blueprint contains the same stages, stage colors, and customer action blocks as the source journey, and is linked to the source journey.
+* After syncing, the phase axis matches the journey, while existing activities, manually added stages, and columns that lost their link are kept.
+* The activity's detailed design shows the selected journey steps and can locate them back in the journey.
+
+## Related reading
+
+* [Service Blueprint interface reference](/en/reference/lab/service-blueprint/): the creation dialog, import from journey, and canvas controls.
+* [About Service Blueprints](/en/bestpractices/aboutserviceblueprint/): the trade-off of referencing a journey rather than copying its phase axis.
+* [How to build a service blueprint with activity blocks and dependency links](/en/howto/build/blueprint-model/): continue filling in the frontstage, backstage, and support layers.
