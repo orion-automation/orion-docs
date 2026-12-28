@@ -1,39 +1,39 @@
 ---
 title: How to integrate a REST endpoint
-description: "Create a connector: set method, URL, parameters, and request body, then save and publish it."
+description: Configure a connector for a REST endpoint with method, URL, parameters, headers, and body, then save and publish it.
 sidebar:
   order: 20
 ---
 
-After this guide you will have a connector describing how to call your REST endpoint, ready to be referenced by process service tasks. Full field definitions are in the [Connector interface reference](/en/reference/build/connector/).
+When you finish, you will have a connector that describes how to call your target REST endpoint, ready to be referenced by service tasks in a process. For fields and messages, see the [Connector interface reference](/en/reference/build/connector/).
 
 ## Prerequisites
 
-* A **Connector** component exists and its detail page is open; see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/).
-* You know the endpoint's HTTP method, URL, and request format (query parameters, headers, sample body).
+* The Capability Center already has a **Connector** component (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* You have the target API's method, URL, and request format (parameters, headers, sample body), and the names of the process variables that supply values at runtime.
 
 ## Steps
 
-1. Choose the **Method** (GET, POST, PUT, PATCH, DELETE) on the request row above the tabs.
-2. Enter the full URL or relative path in **Endpoint URL**, e.g. `https://api.example.com/v1/orders/${orderId}`. Use `${variableName}` where process variables are needed; matching path parameter rows are generated in **Params**.
-3. On **Params**:
-   * add query parameters with **Name**, **Value**, **Required**, and **Description**; click the source icon before the value to switch **Constant**, **Variable**, or **Expression**; type bare text for Variable and Expression;
-   * check the auto-generated **Path parameters** rows (do not add them manually);
-   * add request headers, e.g. `Content-Type: application/json` for a JSON body.
-4. If the request has a body, open **Body**: write the **Request body template** (full JSON, **Format JSON** available), or fill **Request body fields** with name, source, required, description, then use **Generate fields from body** if helpful.
-5. On **Basic info**, write **Description** (what the endpoint does, data source, limits), optionally set **Tags**, **Version tag**, and **Icon**.
-6. Select **Save**, then publish from the Capability Center list (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+1. Open this connector's detail page and select the **Method** in the request row.
+2. Enter the full URL or a relative path in **Endpoint URL** (a relative path needs the process variable `baseUrl`). Where the path needs a process variable, write `${variableName}`; matching rows appear in the **Path parameters** table on the **Params** tab.
+3. Open the **Params** tab: in the **Query parameter template**, fill in parameter names and values. For rows that take a value at runtime, change the source to the left of the value to **Variable** (enter the variable name without `${}`) or **Expression**; constants are sent literally.
+4. Add request headers in the **Request header template**. For a JSON request body, add `Content-Type` with the value `application/json`; otherwise the other system usually returns 415.
+5. Open the **Body** tab and choose one way to write the body:
+   * To send full JSON, write it in the **Request body template** and leave **Request body fields** empty; select **Format JSON** when needed, or paste a sample and use **Generate from request body** to generate field rows.
+   * To build the body field by field, fill in **Request body fields**; field values are always written as strings, so use the **Request body template** when you need numbers, booleans, or nested structures.
+6. Open the **Basic info** tab and write **Description** (purpose, data source, and limits); fill in **Tags** and **Version tag** and choose an **Icon** as needed.
+7. Select **Save** in the header; to share it, return to the Capability Center list and select **Publish** from the actions menu.
 
 ## Expected result
 
-* The live request summary shows the method badge and compiled URL with query parameters, updating as you edit.
-* `${name}` in the URL appears as path parameter rows. Unanchored path parameters show a red message and block saving until you add them to the URL or remove them from the table.
-* An invalid JSON body template shows a warning mark; request body fields are written as strings, so use the template for exact types.
-* The header briefly shows "Saved"; after publishing, the connector can be selected from **Quick set** in a process (see [How to reference a connector in a process](/en/howto/build/connector-use/)).
+* The method and full URL with query parameters are shown below the request row and update immediately.
+* Each `${name}` in the URL appears in the **Path parameters** table; when a path parameter does not match the URL, saving is blocked and the page switches to the **Params** tab. Follow the prompt to write it into the URL or remove it.
+* When the request body template is not valid JSON, a warning appears beside the title. If both request body fields and the request body template are filled, the request is assembled from the field table only.
+* After a successful save, the button briefly shows `Saved`; once published, the connector can be selected from **Quick set** in a process (see [How to reference a connector in a process](/en/howto/build/connector-use/)).
 
 ## Related reading
 
-* [About connectors](/en/bestpractices/aboutconnector/)
-* [Connector interface reference](/en/reference/build/connector/)
+* [About connectors](/en/bestpractices/aboutconnector/): where connectors fit, their boundaries, and trade-offs.
+* [Connector interface reference](/en/reference/build/connector/): full descriptions of fields, options, and messages.
 * [How to write response fields back to process variables](/en/howto/build/connector-response/)
 * [How to test a connector request](/en/howto/build/connector-test/)

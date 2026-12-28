@@ -1,0 +1,70 @@
+---
+title: How to publish for review and deploy to an engine
+description: Submit a process for publish review and deploy the current canvas to an engine, then confirm the deployment result.
+sidebar:
+  order: 12
+---
+
+After changing a process there are two upward paths that do not replace each other: **publish review** sends a saved version into approval, while **deployment** pushes the current canvas content to an engine. A publish review does not put anything online, and deployment does not go through approval. For interface definitions, see [Process editor reference](/en/reference/workspace/process-editor/).
+
+## 1. Submit a publish review
+
+**Prerequisites**
+
+* The target resource is a process under `Orchestration` (shown as `Blueprint` in the Designer view) or a decision under `Decision`, and is saved online; forms, connectors, business objects, and documents have no publish entry.
+* ORION's approval process (`Process_ORIONOSDemo_processChangeApproval`) is deployed on the engine; when it is not deployed, submission is rejected.
+* When a `Changed parts only` review is needed, [Ownership](/en/reference/workspace/process-editor/#ownership) has been completed, with the process owner and owners of the involved lanes registered.
+
+**Steps**
+
+1. In the business app's left file tree, hover over the target resource row and open the row-end `More actions` → `Publish`. If the resource is open in the editor, the current content is saved first and then the dialog opens; if saving fails, the dialog does not open.
+2. In the `Publish review` dialog, check the read-only resource name at the top, and select `Version to publish` (defaults to the version being edited) and `Baseline version` (defaults to the immediately previous version; it cannot be the same as the version to publish).
+3. Select `Review scope`: `Changed parts only` (default; determines submitted lanes and reviewers from ownership) or `Whole process`.
+4. Check the `added`, `removed`, `changed`, and `layout` counts in the diff preview and the `Review entry points` address, then select `Submit`.
+
+**Expected result**
+
+* It shows `Publish review submitted`. The resource row shows an hourglass and `In publish review`, and the row menu gains `View review`, which opens the approval instance in a new tab; the marker disappears after the approval ends.
+* When there is only one version, `Baseline version` shows `No version to compare` and no difference is calculated; when the selected baseline exists but has no diagram, it shows `The baseline version has no diagram, so the whole process is treated as newly added` and submission continues as usual; when the two versions match, it shows `No differences between the two versions`; when this version has no diagram, submission is blocked.
+* Under `Changed parts only`, the review size shows `Touches {lanes} lane(s), {count} reviewer(s) will be notified`; when reviewers cannot be determined, it shows `Neither the affected lanes nor the process owner have owners registered`—complete ownership and submit again.
+* If submission is rejected, act on the message: when the engine has no approval process deployed, it shows `Approval process {key} is not deployed`; when the resource has no versions, it shows `This resource has no versions yet`. If loading the version list or calculating differences fails, there is no retry button; close and reopen the dialog or choose another version to load it again.
+
+:::note[Publish review is not deployment]
+A publish review only starts approval and keeps a record of who reviewed which version; for the engine to actually run this version, you still need to complete the deployment below.
+:::
+
+## 2. Deploy to an engine
+
+**Prerequisites**
+
+* At least one engine is configured in My Engines (see [How to connect a cloud engine](/en/howto/build/engine-add/)); to change the URL or authentication, see [How to change an existing engine](/en/howto/build/engine-edit/).
+* You have switched to `Developer` at the bottom of the left sidebar; the Designer view does not show `Deploy`.
+
+**Steps**
+
+1. Select `Deploy` in the editor toolbar (when the window is narrow, it is the last item in `More actions`).
+2. In the `Deploy engine and auth` section of `Deploy to engine`, select `Deploy engine`: the list comes from My Engines, defaulting to the engine marked default or otherwise the first; each row shows the engine name and “role · engine URL”. Check the read-only `Engine URL` and `Basic auth` below (the username is shown, not the password; when no auth is configured, it shows `No auth`).
+3. In `Contents`, check the first row `Current process` (cannot be removed); to deploy other files in the same batch, drag in or select files to append; files with the same name as the current process are skipped with a notice, and extra appended rows can be removed with `Remove`.
+4. Optionally enter a `Deployment name` (defaults to the main file name of the current resource), select `Deploy`, and wait for the button to recover from `Deploying…`.
+
+**Expected result**
+
+* It shows `"{name}" was deployed`, the dialog closes, and the `Run` section on the left refreshes.
+* Deployment uses the current canvas content (unsaved changes are deployed too), does not create a version, does not go through approval, and does not change the local save state.
+* When the canvas is empty, it only shows `This diagram has no content to deploy yet` without opening the dialog; when no engine is selected or contents are empty, `Deploy` cannot be clicked; when My Engines has no engine yet, the dialog offers `Open “My engines”`.
+* Common failures all point to which item to fix in My Engines: unreadable local credentials (re-enter and save the username and password for this engine); URL not a valid http(s) address (fix the engine URL); authentication failure 401/403 (check the username and password, and confirm the account has deployment permission); no engine API found at the URL 404 (the address should be the engine root, without `/engine-rest`); unreachable (check the URL, service availability, and cross-origin settings); other HTTP status (check the engine configuration or contact an administrator); unrecognized response (confirm the address points to a process engine).
+
+## 3. Confirm after deployment
+
+1. Confirm the left sidebar is in `Developer`, expand the `Run` section in the file tree, and select the engine you just deployed to in the `Run engine` dropdown.
+2. Find the process or decision you just deployed in the deployed list, and expand it to confirm the process definition key and version number; selecting a definition row opens the run page in a new tab to view details.
+3. To view instances, go to the `Play` tab of workspace detail to check the in-progress and completed instance counts for each process (see [How to view workspace test runs](/en/howto/build/workspace-runs/)).
+
+**Expected result**: the just-deployed definition appears in the run engine's list; when the list shows `No deployed process or decision definitions`, first confirm the selected engine is the one you just deployed to; if loading fails, select `Retry`.
+
+## Related reading
+
+* [How to edit and save a process](/en/howto/build/editor/)
+* [Process editor reference](/en/reference/workspace/process-editor/)
+* [How to connect a cloud engine](/en/howto/build/engine-add/), [How to change an existing engine](/en/howto/build/engine-edit/)
+* [How to view workspace test runs](/en/howto/build/workspace-runs/)

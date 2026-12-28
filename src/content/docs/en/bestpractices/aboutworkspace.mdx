@@ -1,0 +1,84 @@
+---
+title: About workspaces
+description: How workspaces, business apps, and resources fit together, who creates and collaborates, and why archiving is final.
+sidebar:
+  order: 36
+---
+
+<p class="lead">The workspace is the first layer of the ORION Build module: the boundary within which a team collaborates, designs, and maintains a set of business apps and their processes.</p>
+
+A workspace does not hold processes or forms directly; it defines the scope of team collaboration and permissions. One layer down are business apps, and the resources inside them are what actually do the work.
+
+## 1. The problem it solves
+
+One business domain rarely has just one process or one form, and more than one person takes part in designing it. If every process, decision, form, and connector were laid out flat under one account, three kinds of problems would appear:
+
+* **Unclear ownership**: there is no shared container to answer which business a process belongs to or who maintains it.
+* **Collaboration without boundaries**: who can see and edit the same set of resources can only be settled by word of mouth.
+* **Nothing can be found**: once processes multiply, the entry point is buried under resources, and people can only search by name.
+
+A workspace answers who works together through a team boundary, a business app answers which business a set of resources belongs to, and a resource answers what is actually done.
+
+## 2. The three-layer structure
+
+| Layer | Role | Question it answers |
+| --- | --- | --- |
+| Workspace | Team collaboration and permission boundary | Who works together, and which business apps live in this workspace |
+| Business app | Resource container | Where the set of resources needed to discover, design, and run one line of business is kept |
+| Resource | The object that actually does the work | A process, a decision, a form, a connector, or a business object |
+
+Resources are grouped by stage inside a business app: the Discover stage holds key findings documents and source materials; the Design stage holds orchestrated processes (shown as blueprints in Designer view), decisions, forms (UX), connectors, and business objects; the Run stage lists the definitions that have been deployed to the engine. The workspace detail page gathers design resources of all five kinds from every app into the `Resources` tab for a workspace-wide overview; but every resource always belongs to a business app, and key findings and source materials are used only inside the app they belong to.
+
+## 3. Creator, collaborators, and owner
+
+The workspace list has two tabs, and behind them there are only two relationships:
+
+* **My workspaces**: workspaces you created yourself. The creator is the owner.
+* **Participated**: workspaces someone else created and added you to as a collaborator. If you have been invited to more than one scope, the `Workspaces you were invited to` list on the tab lets you choose which scope to view.
+
+The **owner** is always the workspace's creator: the role cannot be changed to another, the interface offers no transfer entry, and only the owner sees the archive entry on the detail page. Other collaborators have one of three roles, Manager, Editor, or Commenter, and a newly added collaborator is an Editor by default. Roles distinguish who does what in design within the workspace, and the interface offers only these three assignable roles.
+
+Only after you add someone as a collaborator can that person see the workspace under `Participated`. If the message `Collaborator added, but this workspace has no member group yet, so they cannot see it for now` appears, the collaborator record has been added, but the other person cannot see the workspace yet; it appears once the matching member group for the workspace is added.
+
+## 4. Why the list shows workspaces, not resources
+
+The workspace list answers entry-level questions: which workspaces exist, who is collaborating, and when the last update happened. Resources are not laid out directly in the list for three reasons:
+
+* There are far more resources than workspaces, and a flat list would quickly make the entry point unreadable.
+* Resources are read by business architecture: business domain, business capability, process group, process, or a capability map of enabled business domains. The workspace list cannot carry that structure.
+* A resource has to be located in its app before it can be edited; you need the app context to keep working.
+
+The cost is one more step to find a process: enter a workspace, filter on the `Resources` tab, then jump to the business app it belongs to. In return the list stays short and stable, and team boundaries stay clear.
+
+## 5. Designer and Developer views: two lenses on the same resources
+
+People who map out how the business runs do not need to see deployment and XML first; people who connect systems and data need to see all resources and the deployment entry. Business apps therefore offer two views that share the same data:
+
+* **Designer view** is for business mapping: it shows only the two folders in the Discover stage and `Blueprint` and `UX` in the Design stage, hides the Decision, Connectors, and Business objects folders and the Run stage, and does not show deploy or XML in the editor.
+* **Developer view** is for building and integration: all three stages, Discover, Design, and Run, are present, all five folders in the Design stage are shown, and deploy and XML appear in the editor.
+
+Switching views only changes the lens; it does not copy or delete resources, and it does not close open tabs. A resource hidden in one view appears when you switch to the other. The view preference is saved with your account, so the same view is used on another device.
+
+## 6. Where archiving and deletion stop
+
+* **A workspace can only be archived, not deleted separately.** Archiving removes it from the list, there is no recycle bin or restore entry, and confirmation requires typing the workspace name exactly; only the owner sees the entry.
+* **A business app is deleted from the app's row menu.** Confirmation requires typing the app name exactly, and the app is deleted together with all its resources, with no undo.
+* **The app package is the way to keep work.** When an app needs to be kept, export its app package before deleting or archiving; the export includes all resources and version history. See [How to export and import business apps](/en/howto/build/app-transfer/).
+
+:::danger[Archiving and deletion cannot be undone]
+An archived workspace cannot be found again in the list or on the detail page; deleting a business app removes all of its resources with it. Both require typing the name exactly, which is the last guard against accidental clicks.
+:::
+
+## 7. Design trade-offs and limits
+
+* **Three layers instead of a flat resource list**: a workspace sets boundaries, a business app acts as a container, and resources do the work, so team collaboration and resource ownership are clear at a glance; the cost is one more entry layer, and resources across apps are gathered through the `Resources` tab on the workspace detail page.
+* **Archive means permanent removal, with no recycle bin**: the list keeps only workspaces still in use and does not grow endlessly; the cost is that mistakes cannot be recovered, so it relies on exact-name confirmation and an app package backup beforehand.
+* **Two views instead of two sets of apps**: the same resources are presented with two scopes according to people's roles, so two configurations never evolve separately; the cost is that some resources are hidden in Designer view and require switching to Developer view to handle.
+* **Three fixed collaboration roles, with no ownership transfer**: the division model is simple, and new members are Editors by default; the cost is that the interface offers no finer-grained permissions and no handover entry for the owner.
+
+## Start here
+
+* View and work with workspaces: [Workspace list reference](/en/reference/workspace/workspace-list/), [How to create a workspace](/en/howto/build/workspace/)
+* The overview and apps after entering a workspace: [Workspace detail reference](/en/reference/workspace/workspace-detail/), [How to manage workspace details](/en/howto/build/workspace-detail/)
+* Build resources in a business app: [Business app reference](/en/reference/workspace/business-app/), [How to manage business apps and resources](/en/howto/build/app/)
+* Collaboration and notes: [How to maintain the README and collaborators](/en/howto/build/workspace-readme/)

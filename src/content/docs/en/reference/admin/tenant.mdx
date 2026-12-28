@@ -1,0 +1,105 @@
+---
+title: Tenants interface reference
+description: Tenants list and filters, including group-inherited membership, create and delete dialogs, and the three detail tabs.
+sidebar:
+  order: 5
+---
+
+The Organization › Tenants page maintains the tenants on the current engine and their membership: both users and user groups can belong to multiple tenants at the same time. For shared rules, see the [Organization module interface reference](/en/reference/admin/organization/); for bulk import, see the [Organization data import reference](/en/reference/admin/import/); for concepts and trade-offs, see [About the Organization module](/en/bestpractices/aboutorganization/).
+
+## 1. List and filters
+
+### 1.1 Columns
+
+| Column | Meaning |
+| --- | --- |
+| `Tenant ID` | Unique identifier; it cannot be changed after creation. Filters, memberships, and authorizations all use it to identify a tenant. |
+| `Name` | Tenant name; shows `—` when empty. Existing tenants on the engine may have no name, while tenants created on this page must have one. |
+| `Actions` | Row action menu; contains only `Delete tenant`. |
+
+The list can be sorted by tenant ID or name; the default order is tenant ID ascending.
+
+### 1.2 Filters
+
+`Filters` on the toolbar opens the filter overlay. Multiple conditions apply together; changing any condition queries again and returns to page 1, and `Reset` clears all conditions and unchecks `Also tenants of that user’s groups`.
+
+| Field | Meaning |
+| --- | --- |
+| `Tenant ID` | Exact match (a single value). |
+| `Name` | Exact match on the full name. |
+| `Name contains` | Matches a fragment of the name; case-sensitive. |
+| `Member group (group ID)` | Enter a group ID to list only tenants that group belongs to directly. |
+| `Member user (user ID)` | Enter a user ID to list only tenants that user belongs to directly. |
+| `Also tenants of that user’s groups` | When checked, includes tenants of each group the user belongs to as well; available only when `Member user (user ID)` is filled in. |
+
+## 2. New tenant
+
+`New tenant` opens the create dialog.
+
+| Field | Rules and consequences |
+| --- | --- |
+| `Tenant ID` | Required; leading and trailing spaces are trimmed; only letters, digits, and `_ @ . -` are allowed, and the ID cannot start with `-`; it cannot be changed after creation and must be unique. After input, the dialog shows `This ID is available.` or `A tenant with this ID already exists on the engine.`; this is for reference only and does not block submission; the engine result is final. |
+| `Name` | Required (spaces only also count as empty); can be edited on the details tab, and it also cannot be empty when saving. |
+
+When either field is empty, `Create` is unavailable. On success, the dialog closes, shows `Tenant {name} created.` (`{name}` is the tenant ID), and refreshes the list; on failure, the dialog stays open and shows `The engine rejected this create call: {message}`. When the identity service is read-only, all write operations on this page are rejected and the read-only notice is shown.
+
+## 3. Delete tenant
+
+`Delete tenant` in the row action menu opens the confirmation dialog; for how to enter the confirmation string, see the [Organization module interface reference](/en/reference/admin/organization/). The tenant ID must be typed exactly to confirm.
+
+| Item | Description |
+| --- | --- |
+| Consequence | Permanently deleted and cannot be undone; links to users and user groups are removed, while the users, groups, and their other tenant links are unaffected. |
+| Success | A notice confirms the deletion and the tenant is removed from the list. |
+| No longer exists | Shows `This tenant no longer exists (someone else may have deleted it) — just refresh.` |
+| Other failures | Shows `Action failed: {message}`; the dialog stays open. |
+
+## 4. Tenant details
+
+Selecting any row opens the details drawer. The title is the name (or the tenant ID when no name is set), with the tenant ID shown as well. When list loading fails, the tab shows `Failed to load tenants.` and `Retry` reloads it.
+
+| Tab | Content and use |
+| --- | --- |
+| `Basic info` | View and edit the name; the tenant ID cannot be changed. |
+| `Users` | View, add, and remove users directly related. |
+| `Groups` | View, add, and remove user groups directly related. |
+
+The tenant details do not have an authorizations tab (authorizations are attached to users or user groups); authorizations for the `Tenant` and `Tenant membership` resource types are listed in the [Authorization interface reference](/en/reference/admin/authorization/).
+
+### 4.1 Basic info
+
+| Item | Description |
+| --- | --- |
+| `Name` | Required. When empty or only spaces, `Name cannot be empty.` appears and `Save` is unavailable; an existing tenant without a name also needs a name before it can be saved. |
+| `Save` | Available only when the name is not empty and something changed; when unchanged it shows `No changes yet`. On success, shows `Tenant {name} updated.` and updates the drawer and list; on failure, shows `Operation failed: {message}`. |
+
+### 4.2 Users
+
+Only lists users directly related to the tenant; users that belong indirectly through a user group are not included.
+
+| Item | Description |
+| --- | --- |
+| Columns | `User id`, `Name`, `Email`. |
+| `Add Users` | Opens the [member picker](/en/reference/admin/organization/#43-member-picker) to choose existing users (users already related show `Joined` and cannot be ticked again); only the membership is created, no user is created. |
+| `Import users` | Adds existing users in bulk from Excel; only memberships are created, no user is created. See [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/). |
+| `Remove Users` | After confirmation, only the membership is removed; the user is not deleted, other memberships are unaffected, and the user can be added again. |
+| Feedback | The list and counts refresh after the action; on partial failure, unfinished items stay ticked and completed changes are not rolled back, so they can be retried. |
+
+### 4.3 Groups
+
+Only lists user groups directly related to the tenant.
+
+| Item | Description |
+| --- | --- |
+| Columns | `Group id`, `Name`, `Type`; for the meaning of `Type`, see the list in the [Groups interface reference](/en/reference/admin/group/). |
+| `Add Groups` | Opens the [member picker](/en/reference/admin/organization/#43-member-picker) to choose existing user groups (groups already related show `Joined` and cannot be added again). |
+| `Remove Groups` | After confirmation, only the link with the tenant is removed; the user group and its members are not deleted, other tenant links are unaffected, and the group can be added again. |
+| Effect on membership | Adding a group only creates the link between the tenant and the group; it does not make group members direct members. Members belong indirectly through the group and can be found with `Also tenants of that user’s groups` in the filter. |
+| Feedback | Same as the `Users` tab. |
+
+## 5. Related operations
+
+* [How to create a tenant and assign members](/en/howto/admin/tenant-create/)
+* [How to import tenants in bulk from Excel](/en/howto/admin/tenant-import/)
+* [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/)
+* [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/)

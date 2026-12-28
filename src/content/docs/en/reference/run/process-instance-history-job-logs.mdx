@@ -1,0 +1,31 @@
+---
+title: Process instance · History · Job logs tab
+description: "Job Logs for this process instance in the History view: job events by time, retries left, and exception stack traces."
+sidebar:
+  order: 33
+---
+
+The `Job Logs` tab appears only in the History view. It lists, in time order, the events that happened to background jobs on this instance (created, failed, succeeded, deleted) and, on failure, the exception stack trace, to trace the cause of a failed job. The `Jobs` tab in the Runtime view shows the jobs still queued right now; see [Process instance · Runtime · Jobs tab](/en/reference/run/process-instance-runtime-jobs/). For the page shell, see [Process instance interface reference](/en/reference/run/process-instance/); for toolbar actions and the tab overview, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Job event list
+
+Each log entry corresponds to one event that happened to a background job; the same job can have several entries.
+
+| Column | Meaning |
+| --- | --- |
+| `Event` | The event this entry records: `Created`, `Failed`, `Succeeded`, `Deleted`. |
+| `Time` | When the event happened; newest first by default. |
+| `Job type` | Type identifier of the background job, shown as the English type name (such as `timer-intermediate-transition`), matching the wording in runtime logs for easier searching. |
+| `Activity` | The process activity associated with the job; selecting it locates that node on the canvas. On a failure, when a different activity actually failed, hovering marks the `Failed activity`. |
+| `Retries left` | How many automatic retries the job had left when the event occurred; `0` means the retries are used up. |
+| `Exception message` | Error summary recorded by a failure event; `—` when there is no exception. |
+| Expand column | Expands the row to see the full exception stack trace and the remaining raw fields. |
+
+After a row with an exception is expanded, it shows the first line of the stack trace and its line count; selecting it opens the `Exception stacktrace` dialog with the full text and a copy action. When there is no stack trace, it says the history level is too low or the exception data has been cleaned up. Below the stack trace are the remaining raw fields (log ID, job ID, job due date, hostname, batch ID, and so on); each cell can be copied.
+
+## 2. Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and the tab overview.
+* [Process instance · Runtime · Jobs tab](/en/reference/run/process-instance-runtime-jobs/): jobs still queued right now and their inline actions.
+* [Process definition · History · Job logs tab](/en/reference/run/process-history-job-logs/): viewing job logs by process definition.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): the Job Executor, thread pools, and canceling execution.

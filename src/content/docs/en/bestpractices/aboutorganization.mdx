@@ -1,0 +1,119 @@
+---
+title: About the Organization module
+description: "The Organization module's scope and limits: users, groups, tenants, and authorizations, and its design trade-offs."
+sidebar:
+  order: 36
+---
+
+`Organization` is the administration module ORION provides for organization administrators. It maintains users, groups, tenants, and authorization records, and shows the platform status and the product license. Its entry is `Organization` in the top application menu. It carries no business processes; it answers three questions only: who can sign in, who can do what, and whether the platform is healthy.
+
+## 1. The problem it solves
+
+Once an organization starts using a process platform, the questions an administrator has to answer shift from "how do I draw a process" to "who can use it, what can they use, and is the platform configured correctly":
+
+* Which accounts can sign in, and what profile they hold — **users**;
+* Which people are grouped by responsibility and share permissions — **groups**;
+* How business units are kept apart, and which unit a member belongs to — **tenants**;
+* Who can do what to which kind of resource — **authorization records**;
+* What state the engine, the license, and the organization are in — the **Dashboard** and **System**.
+
+These objects are stored in the currently connected process engine; ORION does not keep a second copy. The Organization module manages them in one consistent way, and adding, changing, or deleting takes effect immediately.
+
+## 2. What it is and what it is not
+
+* **An organization-level admin console**: the Dashboard summarizes platform status and organization scale; Users, Groups, and Tenants maintain the three kinds of identity object; Authorization maintains the permission relationships between identities and resources; System shows engine parameters and the product license.
+* **Not a standalone account center**: it reads from and writes to the process engine the current deployment connects to. When a deployment sets the engine identity service to read-only, every write in this module is rejected by the engine, and the interface shows a read-only notice.
+* **Not an effective-permission simulator**: the Authorization page maintains authorization records one by one. What someone can actually do also depends on permissions inherited from their groups, the global baseline, and revoke rules; the interface shows records, not a final verdict.
+* **Not an engine operations console, and not a runtime monitoring dashboard**: the engine cannot be started, stopped, or upgraded here, engine parameters cannot be changed (operations staff handle them on the engine side), and instances, tasks, jobs, and incident trends (which belong to the Run module) are not shown. The only thing that can be changed under System is the product license.
+* **Not an address book**: a user keeps only a sign-in ID, first name, last name, email, and password; no extra profile such as department or phone number.
+
+## 3. Core concepts
+
+### 3.1 Users, groups, and tenants
+
+| Object | What it is | Identifier and profile |
+| --- | --- | --- |
+| User | A person who signs in and uses the platform | The user ID cannot be changed after creation; first name, last name, and email cannot all be empty; the initial password is set by an administrator and is not stored in the interface |
+| Group | A set that groups members by responsibility and assigns permissions as a whole; it cannot sign in | The group ID cannot be changed after creation; the name and type describe what the group is for |
+| Tenant | The isolation boundary of a business unit | The tenant ID cannot be changed after creation; the name is required |
+
+These three kinds of object are linked by **membership**, not by a hierarchy of ownership:
+
+* A user can join several groups and several tenants. The `Groups` and `Tenants` tabs in user details list only direct memberships; tenants that come indirectly through a group are not included.
+* A group can also belong to several tenants. Once a group joins a tenant, the members of that group are associated with that tenant.
+* Deleting a user, a group, or a tenant removes only the object and its membership links, never the other side: deleting a user removes their group memberships; deleting a group removes its links to members and tenants, and the users themselves are unaffected; deleting a tenant removes only its links to users and groups.
+
+### 3.2 Authorization records: who can do what to which kind of resource
+
+An authorization record consists of an **authorization type**, an **identity**, a **resource type**, a **resource ID**, and a **permission list**.
+
+| Element | Meaning |
+| --- | --- |
+| Authorization type | Whether this record sets a baseline for everyone, adds permissions, or removes permissions |
+| Identity | The user or group that is granted or revoked; the identity of a global authorization is fixed to `Everyone`. Changing the identity hands the authorization to another subject, and the previous user or group loses it immediately |
+| Resource type | Which kind of object the authorization acts on; it also decides which permissions can be ticked on this record |
+| Resource ID | Which scope of that resource type the authorization acts on: `*` means all instances, or the identifier of one object can be entered |
+| Permission list | Ticking the box grants the permission. Saving writes the whole list back to the engine, so clearing a tick revokes that permission |
+
+**The authorization type decides whether permissions are added or removed.**
+
+| Authorization type | Identity scope | Effect | Typical use |
+| --- | --- | --- | --- |
+| `Global` | Everyone (`*`); cannot point at a specific user or group | Sets the baseline permissions that apply to everyone for a resource type | Decides what a resource type grants to everyone by default |
+| `Grant` | One user or one group | Adds permissions on top of existing ones | Adds permissions the global baseline does not grant, or offsets a global revoke |
+| `Revoke` | One user or one group | Removes permissions from existing ones | Takes back a permission the global baseline grants to everyone |
+
+A single record expresses only one "add" or one "remove". Whether a user can ultimately do something is decided by the engine, which combines the records that apply to that user in this order of precedence:
+
+* An authorization limited to a specific object takes precedence over one for `*` (all instances);
+* An authorization for a specific user takes precedence over one for a group;
+* A group authorization takes precedence over a global authorization;
+* For the same subject, a grant takes precedence over a revoke.
+
+A revoke record does not necessarily take effect: whether the engine checks revoke records depends on the deployment configuration; when the check is off, revoke records are still stored in the engine but do not reduce any permission. The interface therefore always shows **records**, not the final result of permission calculation.
+
+**Resource type and resource ID.** The authorization table is shared by the whole organization, and 21 kinds of object can be authorized, from application, user, and group to process definition, task, process instance, tenant, batch, historic tasks, historic process instances, and system. For what each kind means, how to fill in its resource ID, and which permissions can be ticked, see [Authorization interface reference](/en/reference/admin/authorization/). The resource ID is most often entered wrongly in these cases:
+
+* **Membership types** (group membership, tenant membership): enter the group ID or the tenant ID, not the member's ID; whichever group or tenant is entered, its membership is acted on.
+* **Definition types identified by Key** (process definition, decision definition, decision requirements definition): enter the definition Key; one Key covers all of its versions.
+* **Application type**: enter the module name, such as `design`, `run`, `task`; for the system resource, the engine fixes the resource ID to `*`, and it cannot be changed.
+
+Authorization records have three more constraints:
+
+* **Only one record may exist for the same authorization type + identity + resource**; creating a duplicate is rejected by the engine. When a record is created, the interface only warns about duplicates across the current page, and the engine makes the final decision.
+* **Authorization type and resource type cannot be changed after creation.** To change either, delete the record and create it again, which produces a new record; identity, resource ID, and permissions can be changed.
+* **A record is not an effective permission**: the permissions tab in user details and group details lists only the application-level authorizations granted directly to that subject, as a quick check rather than a complete answer.
+
+### 3.3 Dashboard and System: what they show and what can be changed
+
+* **Dashboard** is a read-only summary: the six platform status cards show whether the configuration is healthy, and the four organization scale cards (users, groups, tenants, authorizations) show the counts in the engine. Every card leads to the matching management location; see [Dashboard interface reference](/en/reference/admin/dashboard/).
+* **System** has two tabs, `License` and `Engine parameters`: Engine parameters shows the engine, runtime, and job executor configuration in read-only form for checking and troubleshooting; the product license shows the status, name, expiration time, and days remaining, and is also where the license is updated.
+* **The product license belongs to the whole engine**, not to a tenant or a user. Updating the license immediately replaces the current license of the entire engine, and the previous license cannot be restored.
+
+### 3.4 Where the data comes from
+
+Users, groups, tenants, memberships, and authorization records can be created, edited, deleted, and imported; platform status and engine parameter details come from engine runtime information and are read-only; the product license is the only writable system information here. All of these read from and write to the currently connected process engine, and ORION keeps no copy: every open or refresh reads again, and after a write the list is read again, so changes made on the engine side appear after a refresh.
+
+## 4. Relationship to other modules
+
+* **My Engines**: maintains the list of engines to connect to; the Organization module does not switch engines and works only on the engine the current deployment connects to.
+* **Business modules**: whether an application can be entered, processes can be queried, or tasks can be worked on is checked by the engine against authorization records. The Organization module maintains the records; business modules carry out the business actions.
+* **Run**: the dashboard in Run focuses on run load such as instances, tasks, jobs, and incidents; the Organization dashboard reflects only platform configuration and organization scale.
+* **Import**: users, groups, and tenants share the same Excel import wizard and templates; for rules and messages, see [Organization data import reference](/en/reference/admin/import/).
+
+## 5. Design trade-offs and limits
+
+* **Direct engine access, no local copy**: what you read is the engine's current state, so the two sides cannot drift apart. The cost is that nothing can be managed while the engine is unreachable or the identity service is read-only, and when the engine does not return a total count, some lists can only show the range on the current page.
+* **Authorizations are managed as records, without computing effective permissions**: one record is one editable rule, which makes precise maintenance possible. The cost is that checking what someone can actually do requires combining group inheritance, the global baseline, and revoke rules yourself, or verifying on a business page.
+* **Destructive actions require typing the ID by hand**: deleting a user, a group, a tenant, or an authorization record cannot be undone and also removes membership links. The confirmation dialog requires typing the object ID exactly (for a wildcard authorization record, the identity) before continuing, to prevent slips or wrong-row clicks.
+* **Passwords appear only once**: the engine never returns the password of any account. After creating a single user, the interface stays on a handoff page where the account details can be copied and sent to the owner; the result page of a bulk import lists the initial passwords of the batch and stops the dialog from closing with a warning. A lost password can only be reset.
+* **Bulk import has no rollback**: records are created one at a time, up to 100 rows per import; a failure mid-way does not undo records already created, and rows with problems are skipped and listed on the result page to be fixed and uploaded again. Creating a single record first is the way to verify the rules before a bulk import.
+* **No approval flow and no operation history**: changes in this module take effect immediately; there is no approval workflow, and the module does not show who changed what.
+
+## Start here
+
+* Module shell and shared conventions: [Organization module interface reference](/en/reference/admin/organization/)
+* Dashboard and import: [Dashboard interface reference](/en/reference/admin/dashboard/), [Organization data import reference](/en/reference/admin/import/)
+* Users, groups, and tenants: [Users interface reference](/en/reference/admin/user/), [Groups interface reference](/en/reference/admin/group/), [Tenants interface reference](/en/reference/admin/tenant/); operations in [How to create a single user and hand over the initial account](/en/howto/admin/user-create/), [How to create a group and add members](/en/howto/admin/group-create/), [How to create a tenant and assign members](/en/howto/admin/tenant-create/)
+* Authorization records: [Authorization interface reference](/en/reference/admin/authorization/), [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/), [How to edit or delete an existing authorization record](/en/howto/admin/authorization-maintain/)
+* Engine status and license: [System interface reference](/en/reference/admin/system/), [How to update the product license](/en/howto/admin/license-update/)

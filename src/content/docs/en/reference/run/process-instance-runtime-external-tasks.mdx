@@ -1,0 +1,47 @@
+---
+title: Process instance · Runtime · External tasks tab
+description: "Runtime External tasks tab: filtering, columns, what each status means, and the effects of each row action."
+sidebar:
+  order: 28
+---
+
+This tab lists the external tasks of this instance right now. Use it to see whether a task is locked and which step it belongs to, and to take it over from the row. Events and full error details are in `External Task Logs` in the History view ([reference](/en/reference/run/process-instance-history-external-task-logs/)); for the page shell and overview, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/).
+
+## 1. External task list
+
+Quick filters are single select: `All`, `Locked` (held by a worker), `Not locked` (waiting to be fetched), `Retries left` (can be dispatched again after a failure), `Retries exhausted` (no longer reruns automatically), and `Suspended` (suspended along with the process).
+
+| Column / area | Meaning |
+| --- | --- |
+| `State` | `Available`, `Locked`, or `Suspended`; see [1.1 What the statuses mean](#11-what-the-statuses-mean). |
+| `Topic` / `Activity ID` / `Worker ID` | Workers fetch tasks by topic; `Activity ID` is the diagram node (selecting it highlights the node); `Worker ID` is the current worker, and `—` means the task has not been fetched or has been unlocked. |
+| `Retries Left` / `Lock Expiration` | `Retries Left` is how many times the task can still be dispatched (`0` means exhausted and is shown in red, `—` means retries are not configured). `Lock Expiration` is when the lock ends; once it passes, the task no longer counts as `Locked`. |
+| `Error message` | Message the worker reported for the most recent failure; `—` when none was reported. Selecting it shows the full text; the full stack trace is in the failure event details under `External Task Logs` in the History view. |
+| Expanded row / `Actions` | Expanding a row lists the remaining raw fields; for the menu at the end of the row, see [1.2 Actions and consequences](#12-actions-and-consequences). |
+
+### 1.1 What the statuses mean
+
+| Status | Meaning |
+| --- | --- |
+| `Suspended` | Stopped along with the suspended instance: `Complete`, `Report failure`, `Throw BPMN error`, and `Extend lock` are rejected, while the other actions remain available. |
+| `Locked` | Held by a worker with an unexpired lock; it is not dispatched to anyone else before the lock expires. |
+| `Available` | No worker holds the task, or the lock has expired, so it is waiting to be fetched. |
+
+### 1.2 Actions and consequences
+
+Each action opens a confirmation or input dialog; hovering an unavailable item shows why it is unavailable.
+
+| Menu item | Effect, input, and when it is unavailable |
+| --- | --- |
+| `Complete` | Moves the process past this step and cannot be undone. `Worker ID` must match the current lock holder (pre-filled), and `Variables (JSON, optional)` must be an object of name-to-value pairs. Unavailable when there is no worker ID. |
+| `Report failure` | The process stops at this step and the task can be dispatched again after the retry interval. `Error message` appears in the `Error message` column, while `Error details` goes only to the history log. `Retries left` is the count remaining after this report (default: one fewer than before): `0` raises an incident immediately and stops automatic retries, and changing it back above 0 resolves the incident. A `Retry timeout (ms)` of 0 makes the task fetchable right away. Unavailable when there is no worker ID. |
+| `Throw BPMN error` | Moves the process to the branch catching this error code instead of retrying as a failure; when no event catches the code, the call is handled as a failure. `BPMN error code` is required; `Error message` and variables are optional. Unavailable when there is no worker ID. |
+| `Extend lock` | Extends the lock from now by the entered number of milliseconds (default 5 minutes). `Duration (ms)` must be greater than 0. Unavailable when the lock has expired or no worker holds it. |
+| `Unlock` | Clears the worker and the lock so the task returns to `Available`; any unfinished result from the previous worker is discarded, and the task cannot be locked again from this page. Takes effect after confirmation. Unavailable when no worker holds the task. |
+| `Set retries` / `Set priority` | Setting `Retries left` to `0` raises an incident immediately, and changing it from `0` back above 0 resolves that incident. Higher `Priority` numbers are fetched first by workers on the same topic (default 0). Both accept non-negative integers only. |
+
+## 2. Related reading
+
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): toolbar actions and the tab overview.
+* [Process instance · History · External task logs tab](/en/reference/run/process-instance-history-external-task-logs/): events and full error details.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): handling external tasks.

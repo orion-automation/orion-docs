@@ -1,0 +1,214 @@
+---
+title: Business app reference
+description: Breadcrumb, sidebar, view modes, app home, tabs, row menus, publish review, Run section, Constellation, error states.
+sidebar:
+  order: 3
+---
+
+The business app page is where you browse and edit all resources in an app and view the definitions deployed to engines. Its layout, menus, and states are described here; for concepts and design trade-offs, see [About business apps](/en/bestpractices/aboutbusinessapp/).
+
+## 1. Page structure and breadcrumb
+
+At the top, the breadcrumb reads `Workspace` › `[workspace name]` › `[app name]`, followed by the `Constellation BETA` switch:
+
+* `Workspace` returns to the workspace list; `[workspace name]` returns to the workspace detail page; `[app name]` returns to the app home.
+* When the workspace or app does not exist or has been archived, the breadcrumb shows `Workspace not found or has been archived`.
+
+The page has no app-level title bar or action buttons. Renaming an app, exporting an app package, importing resources into an app, Legacy import, and deleting an app all live in the app row menu on the workspace detail page; see [App-level actions](#14-app-level-actions).
+
+The main area has two states: with no resource open it shows the [app home](#4-app-home); once a resource is open, a [resource tab bar](#5-resource-tab-bar) appears at the top with that resource's editor below it.
+
+## 2. Left sidebar
+
+The left sidebar contains the following areas, from top to bottom:
+
+| Area | Content and behavior |
+| --- | --- |
+| App home entry | The app name; selecting it returns to the app home. |
+| Open resources | Expanded by default and collapsible; lists the resources currently open, with the same status markers as the tree and an unsaved dot. The X at the end of a row closes that resource (it does not collapse this area); to collapse the area, select its title. |
+| Three sections | The order is fixed as `Discover`, `Design`, and `Run`; section headers expand and collapse, and all are expanded by default. |
+| Module and view at the bottom | The `Build` module label on the left and the `Designer` / `Developer` segmented switch on the right; see [View modes](#3-view-modes). |
+
+The fixed directories under each section are:
+
+| Section | Directory | Designer | Developer |
+| --- | --- | --- | --- |
+| Discover | `Key Findings` | Shown | Shown |
+| Discover | `Source Materials` | Shown | Shown |
+| Design | `Orchestration` (shown as `Blueprint` in Designer) | Shown | Shown |
+| Design | `Decision` | Hidden | Shown |
+| Design | `UX` | Shown | Shown |
+| Design | `Connectors` | Hidden | Shown |
+| Design | `Business Objects` | Hidden | Shown |
+| Run | Run engine selector and deployed definitions list | Hidden | Shown |
+
+* On the right of a directory row, a pill shows the number of resources currently visible in that directory; hovering over the row switches it to the `More actions` button. Section headers do not show a count.
+* Key Findings subfolders that you create show a count only after their documents finish loading; they do not show 0 before loading.
+* The left sidebar can collapse to an icon bar; the collapsed state and width are remembered per device. When collapsed, hovering temporarily shows a preview.
+
+## 3. View modes
+
+The default is `Designer`. The two views differ only in what they show of the same resources:
+
+| Item | Designer | Developer |
+| --- | --- | --- |
+| Visible sections | `Discover`, `Design` | `Discover`, `Design`, `Run` |
+| Visible design directories | `Blueprint`, `UX` | `Orchestration`, `Decision`, `UX`, `Connectors`, `Business Objects` |
+| Process and decision editor toolbar | `Deploy` and the XML entry are hidden (an XML view that is already open can still be exited) | `Deploy` and the XML entry are shown |
+
+Switching views does not close open resource tabs or delete resources in hidden directories; to edit decisions, connectors, or business objects, switch to Developer. The view preference is saved with your account and syncs when you sign in on another device; if syncing fails, it shows `Saved on this device, but syncing to your account failed`, and the choice still applies on the current device.
+
+## 4. App home
+
+When no resource is open, the main area shows the app home:
+
+* At the top is the app name, with the line `Welcome back, pick up where you left off` below it.
+* When there is a last-edited record, a `Last edited` card shows the resource name, `Last edited {time}`, and `Continue editing`; selecting it opens the resource. No guide card is shown at the same time.
+* When there is no last-edited record, a guide card shows `Select a file to start`; if the Orchestration directory (called Blueprint in Designer) currently has no processes, the card also shows a `New Process` button, which does not appear when processes already exist.
+* Below is the AI input box, where you can ask questions about the current app. The add-attachment button at the lower left is available when a local source materials folder is linked; when no folder is linked, it shows `Link the source-material folder first, then you can add files to it`. After you send, the welcome title and guide card collapse, and the same area becomes the AI chat panel.
+* When there are past chats, `Continue a previous chat` and a count toggle appear below the input box; expanding it lists past sessions, untitled sessions show `Previous chat`, and selecting one opens that chat.
+
+## 5. Resource tab bar
+
+When a resource is open, a tab bar appears at the top of the main area:
+
+* Each tab has a resource icon, name, unsaved dot (hover tooltip `Unsaved changes`), and a close X. Hovering over an inactive tab shows the name and the section and directory it belongs to.
+* Closing a tab does not ask about unsaved changes and does not delete the resource.
+* The `…` menu on the tab bar has only two items, `Rename` and `Delete`; Constellation virtual resource tabs and Source Materials tabs do not have this menu.
+* `⌘/Ctrl+S` saves the currently selected resource.
+
+## 6. Resource types
+
+| Directory | Interface name | Purpose | Identifier prefix | Opens after creation |
+| --- | --- | --- | --- | --- |
+| Discover › Key Findings | Document | Records research conclusions and the current process state | None | Document editor (visual / Markdown source) |
+| Discover › Key Findings | Subfolder | Groups Key Findings documents | None | No editor; expands in the tree |
+| Discover › Source Materials | Local material (distinguished by extension) | Read-only view of files in the linked local folder | None; not an app resource | Preview on the right; see [Key findings and source materials reference](/en/reference/workspace/discovery-materials/) |
+| Design › Orchestration (Blueprint) | BPMN | Orchestrates process steps and branches | `bpmn_` | Process canvas; see [Process editor reference](/en/reference/workspace/process-editor/) |
+| Design › Decision | DMN | Defines business rules and judgments | `dmn_` | Decision editor; see [Decision editor reference](/en/reference/workspace/decision-editor/) |
+| Design › UX | Form | Input interface for user tasks | `ux_` | Form designer; see [Form designer reference](/en/reference/workspace/form-designer/) |
+| Design › Connectors | HTTP API | A process actively calls an external service | `connector_` | HTTP connector editor; see [In-app connectors reference](/en/reference/workspace/app-connector/) |
+| Design › Connectors | External Worker (creation entry named `New JS Worker`) | External tasks are handled by an executor program | `connector_` | JS Worker editor; see [JS Worker reference](/en/reference/workspace/js-worker/) |
+| Design › Business Objects | Business Object | Defines fields, constraints, and documentation | `ob_` | Business object editor; see [Business objects reference](/en/reference/workspace/business-object/) |
+| Virtual resource | Constellation (BETA) | Shows how design resources reference each other and task assignments | None | Constellation tab on the right; not saved, no versions, not exported |
+
+* The identifier prefix is fixed and cannot be edited; you only fill in the suffix after the underscore. The suffix may contain only English letters, digits, and underscores, and defaults to the current timestamp. If the format is wrong, it shows `The identifier may only contain letters, digits and underscores — no spaces or special characters.` The identifier serves as the unchanging identity when migrating across systems.
+* HTTP APIs and External Workers under Connectors share the `connector_` prefix; when the name lacks a `.http.json` or `.worker.json` suffix, it is appended automatically, and the type is determined by the resource's actual content when opened.
+* `External Worker` and `New JS Worker` are two names for the same kind of resource: the creation entry in the directory is called JS Worker, and the resource type label is External Worker.
+
+:::caution[New Folder in design directories is not saved]
+`New Folder` in the five Design directories creates only a temporary group in the current page tree. It is not saved as an app resource, disappears when the page is refreshed, and has no rename or delete entry. Only folders under `Key Findings` are real saved folder resources.
+:::
+
+## 7. New and import
+
+Menu items in each directory row's `More actions`:
+
+| Directory | Menu items |
+| --- | --- |
+| Key Findings | `New Document`, `New Folder`; subfolder rows: `New Document`, `Rename`, `Delete` |
+| Source Materials | `New Folder`, `Upload`; when no folder is linked, also `Choose local folder`; when linked, `Link other folder` and `Unlink folder`; on a device in read-only snapshot mode, `Open a folder temporarily` or `Choose another folder` |
+| Orchestration / Blueprint | `New Process`, `Import` (BPMN file), `New Folder` |
+| Decision | `New Decision`, `Import` (DMN file), `New Folder` |
+| UX | `New Form`, `Import` (form file), `New Folder` |
+| Connectors | `New JS Worker`, `New HTTP API`, `New Folder`, `Import` (connector file), `Import from AI Capability Center` |
+| Business Objects | `New Business Object`, `New Folder`, `Import` (business object file) |
+
+* **New**: the dialog contains a required `Name`; the five design resource types also have a required `Identifier`, while Key Findings documents and folders have only a name. On success, the editor opens directly as a tab. A new resource has editable blank or default content: a blank canvas for processes, an empty decision table with one input, one output, and one rule for decisions, a blank form for forms, a blank GET configuration for HTTP APIs, the default Worker definition for External Workers, and an empty object for business objects (the table name is derived from the resource name and can be edited).
+* **Import file**: Import in a directory menu creates a new resource. The file is validated first; if validation fails, only an error is shown and no confirmation dialog opens; on success, a confirmation dialog shows `The file passed validation`, the name is pre-filled from the file name without its extension, and the `Identifier` remains editable; the confirm button is `Import`, and success shows `Imported "{name}"`. Import in the editor toolbar only replaces the current draft and still requires a separate save.
+* **Import from AI Capability Center**: applies only to HTTP APIs, in two steps: first select a connector from the AI Capability Center by name, URL, or description (you cannot proceed without a selection), then confirm the new resource's name and `connector_` identifier. It creates a new HTTP API resource inside the app.
+
+## 8. Resource row menu
+
+Design resource rows show a remote status icon (draft / published, with the status name on hover), a review-in-progress hourglass, and an unsaved dot; Key Findings documents show only an unsaved dot. The `…` menu at the end of a row varies by resource:
+
+| Resource | Menu items | Notes |
+| --- | --- | --- |
+| Design resources (process, decision, form, connector, business object) | `Save as`, `Rename`, `Download`, `Delete`; processes and decisions also have `Publish`; resources in review also have `View review` | See each item below. |
+| Files not yet saved online | `Copy` | Creates a copy with the same content in the same directory; it still exists only in the current browser. |
+| Key Findings documents | `Rename`, `Download`, `Delete` | No Copy, Save as, or Publish. Documents can be dragged within Key Findings: into a subfolder, between subfolders, or back to the root level. |
+| Key Findings subfolders | `New Document`, `Rename`, `Delete` | Deleting a folder deletes everything inside it. |
+| Source Materials | No rename, delete, or copy menu | Files are maintained in the local folder; see [Key findings and source materials reference](/en/reference/workspace/discovery-materials/). |
+
+What each menu item does and its consequences:
+
+* **Save as**: copies the current design resource into an independent new resource. The dialog asks only for `Resource name`, defaulting to the original name with `copy` before the extension; the new resource gets a new identifier, keeps the body, configuration, documentation, and tags, and does not rewrite identifiers inside processes or decisions; for an already-open resource, the copy contains unsaved changes. `Save as` in the editor toolbar creates a new version of the same resource; the two mean different things.
+* **Rename**: the dialog title is `Rename`; enter `Name` and select `Save`; if the name has not changed, the dialog closes without saving.
+* **Download**: exports a file for the resource type with the correct extension: process `.bpmn`, decision `.dmn`, form `.form.json`, business object `.bo.json`, HTTP API `.orion-connector`, External Worker `.orion-worker`; Key Findings documents download with their original file name. Downloaded files can be imported again directly.
+* **Publish**: appears only in the row menu of remote processes and decisions; it submits a publish review, not a deployment; see [Publish review and deploy](#10-publish-review-and-deploy).
+* **View review**: appears only when the resource has a review in progress; it opens the matching review instance in a new tab. After the review ends, the hourglass and this item disappear automatically.
+* **Delete**: opens the delete confirmation dialog; see the next section.
+
+## 9. Delete confirmation
+
+Deleting a resource and deleting a Key Findings subfolder share the same confirmation, which requires typing the name exactly:
+
+| Object | Dialog title | Body |
+| --- | --- | --- |
+| Resource | `Delete this resource?` | `"{name}" will be deleted. This cannot be undone.` |
+| Key Findings subfolder | `Delete this folder?` | `"{name}" and everything inside it will be deleted. This cannot be undone.` |
+
+* You must type the full resource name exactly (case-sensitive; leading and trailing spaces are ignored); if it does not match, it shows `Name does not match. Type it exactly.` and the `Delete` button is unavailable.
+* Deletion cannot be undone; there is no recycle bin. Deleting a Key Findings subfolder also deletes its documents and subfolders, and deleting a design resource closes any open tab for it.
+* If deletion fails, the dialog stays open and shows the reason.
+
+## 10. Publish review and deploy
+
+| Action | Entry | Effect and result | Interface marker |
+| --- | --- | --- | --- |
+| Publish review | `Publish` in a process or decision row menu | Saves current changes first (if saving fails, the dialog does not open), then choose the version to publish, baseline version, and review scope, check the differences and the lanes to be submitted, and submit to reviewers; it does not send the definition to an engine directly. | While in review, the row shows an hourglass with the tooltip `In publish review`, and the menu shows `View review`. |
+| Deploy | `Deploy` in the process or decision editor toolbar, visible only in Developer view | Sends the current definition to the selected engine; after success it appears in the `Run` section on the left. | The toolbar button `Deploy`. |
+
+Forms, connectors, business objects, and documents have no publish or deploy entry. For all publish dialog options, deployment steps, and the review process, see [How to publish for review and deploy to an engine](/en/howto/build/publish/); for editor toolbar details, see [Process editor reference](/en/reference/workspace/process-editor/).
+
+## 11. Run section
+
+The `Run` section is shown only in Developer view and shows which processes and decisions are deployed on the current engine:
+
+* The `Run engine` selector at the top selects by default the engine marked as default in `My Engines`; options show the engine name and purpose (`Dev` / `Test` / `QA` / `Prod`), and the end of the list has `Manage my engines`. Expanding the selector refreshes the engine list.
+* Below is the list of BPMN process definitions and DMN decision definitions deployed on the selected engine, shown as folder-style rows by definition name. Expanding a row shows the definition key and a `v{version}` version pill; suspended definitions carry a `Suspended` marker.
+* Selecting a definition row opens the matching process or decision monitoring page in the runtime center in a new tab; for details, see [How to find a process definition and open its details](/en/howto/run/process/).
+
+| Situation | Display | Available action |
+| --- | --- | --- |
+| No engine configured yet | `No engines configured yet` and an explanation | `Open “My engines”` (new tab), or first connect an engine as described in [How to connect a cloud engine](/en/howto/build/engine-add/) |
+| The engine exists but definitions cannot be read | The specific error message | `Retry` |
+| No deployed definitions on the engine | `No deployed process or decision definitions` | Deploy in the process or decision editor |
+
+## 12. Constellation BETA
+
+The `Constellation BETA` switch in the breadcrumb opens the Constellation tab on the right (a virtual resource that does not appear in the left tree and is not recorded as last edited). It analyzes only processes, decisions, forms, connectors, and business objects in the Design section, not Key Findings documents or Source Materials: `Perspective` switches between `Process` (references between resources) and `Access` (user task assignee and candidate scope assignments), and `Layout` switches between `Graph` and `Table`; it supports search, `Filter by resource type`, overlaying `Business architecture`, `Export table` (CSV), and `Analyze again`. The legend distinguishes `Resolved` from dashed `Inferred`, and node details list the resources it references and that reference it, with `Open resource` to jump to the matching tab in the app. When there are no analyzable resources, it shows `No design resources are available for analysis`; in the Access perspective, when no user task has an assignee or candidate scope configured, it shows `No user task in this app declares an assignee or candidate scope yet`. Turning the switch off returns to the app home.
+
+## 13. Load, empty, and error states
+
+| Situation | Display | Available action |
+| --- | --- | --- |
+| Workspace or app does not exist or is archived | Breadcrumb `Workspace not found or has been archived` | Return to the workspace list |
+| Failed to load design resources | `Failed to load design resources` and `Retry`; at this point the directory may list built-in sample files (such as `order-to-cash.bpmn`), which are local samples and not real resources in the app | `Retry`; you can also check resources in Developer view |
+| Remote design resources are empty | `No design resources yet` | Create or import from the directory menu |
+| Key Findings subfolder is empty or failed to load | `No documents yet`; on failure, `Failed to load documents` and `Retry` | `Retry` or `New Document` in the subfolder menu |
+| Current version content of a process or decision cannot be read | `The content of this version cannot be read (the diagram and its settings are both empty)` and an old-version recovery area listing up to 3 candidates | Select a candidate and restore it; restoring does not delete the broken version; for details, see [How to link a local source materials folder](/en/howto/build/app-materials/) |
+| Form designer failed to load | `Failed to load the form designer. Please reload the page.` | `Reload page`; other editors show an error and `Retry` when they fail to load |
+| Local demo mode | Local samples can be browsed | Exporting or importing app packages and Legacy import are not supported; these actions show a local demo mode message |
+
+## 14. App-level actions
+
+The app detail page itself provides no app-level actions. All of the following are in the `…` menu of an app row in the business apps table on the [Workspace detail reference](/en/reference/workspace/workspace-detail/):
+
+| Menu item | Effect and consequences | Details |
+| --- | --- | --- |
+| `Rename` | Changes the app name and updates the workspace apps table, breadcrumb, and app home title; the description entered at creation is not shown on the app page and has no edit entry. | [How to manage business apps in a workspace](/en/howto/build/workspace-apps/) |
+| `Export App Package` | Generates `app-name.orion-app.zip`, containing all resources in the app and all historical versions. The progress dialog shows three stages: collecting resources, reading version content, and generating the ZIP; keep the page open during export, and you can `Cancel Export` (no file is generated); on success the file downloads automatically, and on failure you can `Retry`. Connector and External Worker configuration may contain credentials, so keep the exported package safe; engine configuration, workspace members, and locally linked Source Materials are not in the package. | [How to export and import business apps](/en/howto/build/app-transfer/) |
+| `Import Resources into App` | Imports resources from an `.orion-app.zip` into the current app. It only creates new resources and never overwrites existing ones; importing the same package repeatedly creates duplicate resources. | [How to export and import business apps](/en/howto/build/app-transfer/) |
+| `Import ORION Legacy Version` | Imports resource JSON exported by older versions; accepts only processes, decisions, and forms with all their historical versions, and skips Pages, skills, variable sets, and empty resources; duplicate names get a suffix such as ` (2)` automatically; older DMN namespaces and form structures produce conversion warnings. | [How to export and import business apps](/en/howto/build/app-transfer/) |
+| `Delete` | The delete dialog requires typing the app name exactly; after deletion the app and all its resources are removed, with no undo and no recycle bin. | [How to manage business apps in a workspace](/en/howto/build/workspace-apps/) |
+
+The top of the business apps tab on the workspace detail page also has `Import App`, which creates an app in the current workspace and imports a package into it. There is no Copy entry for apps; for an independent copy, export the app package and import it as a new app.
+
+## Related tasks
+
+* [How to manage business apps and resources](/en/howto/build/app/)
+* [How to export and import business apps](/en/howto/build/app-transfer/)
+* [How to link a local source materials folder](/en/howto/build/app-materials/)
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/)
+* [About business apps](/en/bestpractices/aboutbusinessapp/)

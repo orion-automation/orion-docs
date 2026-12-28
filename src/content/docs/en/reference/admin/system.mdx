@@ -1,0 +1,76 @@
+---
+title: System interface reference
+description: License states and update consequences plus engine parameter groups and readings on the Organization › System page.
+sidebar:
+  order: 7
+---
+
+The Organization › System page answers two questions: whether the product license is valid and when it expires, and which runtime parameters the engine is actually using. Except for updating the product license, everything is read-only; engine parameters have to be changed by operations on the engine side. For the shared shell, see [Organization module interface reference](/en/reference/admin/organization/); for the license scope, see [About the Organization module](/en/bestpractices/aboutorganization/).
+
+The `License` (default) and `Engine parameters` tabs load and report errors independently: a failure on one side does not affect the other. The toolbar `Refresh` reloads both at once. Entering from the platform status card on the [Dashboard](/en/reference/admin/dashboard/) lands on the corresponding tab.
+
+## 1. License tab
+
+The `Product license` card shows the product license of the whole engine; it is not split by tenant or user.
+
+| Status | Rule and meaning |
+| --- | --- |
+| `Valid` | Has an expiry time and more than 30 days remain; nothing to do. |
+| `Expiring soon` | At most 30 days remain and the license has not expired; renewal usually follows purchasing or vendor processes, so plan ahead. |
+| `Expired` | The expiry time has passed or is exactly now; some features may be unavailable. |
+| `No expiry` | The license has no expiry time. |
+
+Remaining days are rounded up to whole days: less than one day left shows 1 day, and less than one day past expiry also shows 1 day.
+
+| Field | Meaning |
+| --- | --- |
+| `License name` | Product name recorded in the license; not shown when absent. |
+| `Expires` | Expiry date and time in the current interface language format; a license with no expiry has no such row. |
+| `Days remaining` | `{days} days left` when unexpired, `expired {days} days ago` when expired, `No expiry` for a license with no expiry. |
+
+When the license carries additional information, fields such as `Customer`, `Type`, `Features` and `Valid until` are listed below a divider (new fields appear under their original names); when there is none, this section is not shown.
+
+### 1.1 Updating the license
+
+`Update license` opens a dialog for submitting a new license:
+
+| Element | Description |
+| --- | --- |
+| `License content` | Paste the license text provided by the vendor; an empty or whitespace-only value cannot be submitted, and the engine validates the format. |
+| `Update` | Replaces the engine's current product license immediately; the dialog cannot be closed while submitting. |
+
+* Updating replaces the product license of the whole engine immediately, and the old license cannot be restored.
+* If engine validation fails, the new license does not take effect, the original stays in place, the reason stays in the dialog, and the content can be corrected and submitted again.
+* On success the dialog closes and shows `License updated`; the card's status, expiry and days remaining refresh accordingly.
+
+### 1.2 Load failure
+
+Shows `Could not load` with the specific reason, without license fields or expiry hints. `Update license` remains available, so an expired license that causes a load failure can be replaced directly; use the toolbar `Refresh` to reload.
+
+## 2. Engine parameters tab
+
+Lists the engine's currently effective runtime parameters as a read-only collapsible tree. Only groups for which the engine actually returned content appear; fields vary with the engine version and configuration, and untranslated new fields are shown under their original engine names rather than omitted.
+
+| Group | Meaning | Main fields |
+| --- | --- | --- |
+| `Process engine` | Switches and default behavior of the engine itself | Engine name, Enabled, History level, Default retries, ID generator, Auto deployment, Deployment resource patterns, Default serialization, License file and others |
+| `Engine & runtime` | Engine version and runtime environment | Version, Database, Application server, Runtime, Telemetry, Engine plugins, Webapps, Commands and others |
+| `Job executor` | Thread pool and job-fetching rhythm of background jobs | Enabled, Deployment aware, Core pool size, Max pool size, Queue capacity, Keep-alive (seconds), Max jobs per acquisition, lock and wait settings, backoff settings and others |
+
+`License file` under `Process engine` is an engine startup setting and is unrelated to the product license; updating the product license does not change it.
+
+### 2.1 Readings and collapsing
+
+| Case | Display |
+| --- | --- |
+| Group | Expanded by default; once collapsed, `{count} items` appears next to the group name, and nested objects can be collapsed on their own. |
+| Value | Booleans shown as-is: `true` (on) or `false` (off); numbers have no thousands separators; empty values or empty lists show `—`; list values are joined on one line with commas and not truncated; long text is collapsed and offers `Expand` and `Collapse`. |
+
+### 2.2 Load failure
+
+Shows `Could not load`, the specific reason and `Retry`, without falling back to an empty tree or old data. A passing organization administrator check does not guarantee the engine parameters can be read: the engine side has its own permission requirement, and the reason is shown when it is missing.
+
+## 3. Related operations
+
+* [How to update the product license](/en/howto/admin/license-update/)
+* [Dashboard interface reference](/en/reference/admin/dashboard/): how platform status cards correspond to the System tabs.

@@ -1,0 +1,54 @@
+---
+title: Process instance · Runtime · User tasks tab
+description: "Runtime User tasks tab: running tasks, status meanings, and the effects of completing, claiming, delegating, or routing."
+sidebar:
+  order: 27
+---
+
+This tab lists the user tasks running on this instance right now. Use it to confirm who holds each task and to complete, claim, reassign, or delegate it directly, or to route the process to an error or escalation branch. Read-only records of finished tasks are in `User Tasks` in the History view ([reference](/en/reference/run/process-instance-history-tasks/)); for the page shell and overview, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/).
+
+## 1. Task list
+
+| Column / area | Meaning |
+| --- | --- |
+| `Task Name` | Display name; when the task is unnamed, the diagram activity name or activity ID is used. The activity ID appears next to the name. Selecting the name highlights the activity on the canvas. |
+| `Assignee` | User ID shown as stored; `—` means unassigned. |
+| `Priority` / `Created` / `Due Date` | Priority comes from the process model (default 0); an empty `Due Date` (`—`) means no deadline is set. |
+| `State` | See [1.1 What the statuses mean](#11-what-the-statuses-mean). |
+| Expanded row / `Actions` | Expanding a row lists all raw fields; for the menu at the end of the row, see [1.2 Actions and consequences](#12-actions-and-consequences). |
+
+### 1.1 What the statuses mean
+
+When more than one condition applies, the first matching status in this order is shown.
+
+| Status | Meaning |
+| --- | --- |
+| `Suspended` | The instance is suspended, so no action is available; the instance has to be activated first. |
+| `Delegated` | The task was delegated to someone else and cannot be completed directly; resolve the delegation with `Resolve delegation` first. |
+| `Overdue` | The `Due Date` has passed and the task is still incomplete. |
+| `Unassigned` | No person is assigned yet. |
+| `Active` | Has an assignee and is not suspended, delegated, or overdue. |
+
+### 1.2 Actions and consequences
+
+Each action opens a confirmation or input dialog; hovering an unavailable item shows the reason, and a failure leaves its reason in the dialog.
+
+| Menu item | Effect, input, and when it is unavailable |
+| --- | --- |
+| `Complete task` | Moves the process past this step and cannot be undone; process variables can be attached. When the task is bound to a form, `Fill with form` merges the form values into the variable table (same names overwrite, the rest are kept); filling the variable table by hand works the same way. Unavailable while the task is delegated. |
+| `Claim` | Sets the assignee to the entered `User ID`. Unavailable when an assignee already exists; use `Set assignee` to replace one. |
+| `Unclaim` | Clears the assignee so the task returns to unassigned and anyone can claim it again; the process does not move on. Unavailable when there is no assignee. |
+| `Set assignee` | Replaces the assignee with the entered `User ID`. |
+| `Delegate` | Changes the assignee to the other user and records the previous assignee as the owner; the task shows `Delegated` until that user resolves the delegation with `Resolve delegation`. |
+| `Resolve delegation` | Returns the task to the owner as assignee; the process does not move on. Process variables can be attached. Unavailable when the task is not delegated. |
+| `Throw BPMN error` | An interrupting error event: the task is cancelled and the process moves to the branch catching this error code. `BPMN error code` is required; `Error message (optional)` and variables can be left empty. The engine rejects the request when no event catches the code. |
+| `Throw BPMN escalation` | Moves the process to the branch catching this escalation code; whether this step is interrupted is decided by the process model. `BPMN escalation code` is required; variables can be left empty. The engine rejects the request when no event catches the code. |
+
+User IDs are stored as entered and are not checked against existing users; this page does not turn IDs into names. A form is only an optional way to fill in values: if it fails to load, `Reload form` tries again, and an external form cannot be rendered here, so the variable table is used instead. Attachment fields are not converted into variables automatically; upload them separately with a File variable in the variable table.
+
+## 2. Related reading
+
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): toolbar actions and the tab overview.
+* [Process instance · History · User tasks tab](/en/reference/run/process-instance-history-tasks/): read-only historic tasks and task operation history.
+* [Process definition · Runtime · User tasks tab](/en/reference/run/process-runtime-user-tasks/): reviewing user tasks across process definitions.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): working on or delegating tasks.

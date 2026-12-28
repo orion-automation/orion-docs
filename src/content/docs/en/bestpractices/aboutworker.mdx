@@ -1,44 +1,42 @@
 ---
 title: About external worker templates
-description: What an external worker template is, how it differs from an app resource, and why template and runtime stay separate.
+description: What external worker templates do, how they differ from an app's worker resource, and how templates and nodes sync.
 sidebar:
   order: 22
 ---
 
-An external worker template is a Capability Center component describing the **call contract of an External Task**: which topic's external program handles the task, and which input variables the node carries. The template answers "how is the task handed out and what does it carry"; the code that runs, plus timeouts, retries, and credentials, live in the business app's external worker resource.
+An external worker template is maintained in the Capability Center and defines how an external task is handed out and which input variables it carries: the Topic decides which external program receives the task, and the input variables decide which values are written on the node. The actual code, timeouts, retries, and credentials are maintained in the business app's external worker resource.
 
 ## 1. The problem it solves
 
-An external task must be dispatched to a program outside the engine. Repeating topic entry and local variable definitions on every node is error-prone, and copies drift when one program serves several processes.
+Filling in the Topic and entering variables by hand on every external task node is repetitive and easy to get wrong; when several processes use the same external program, the definitions also drift apart. A template turns this input into a reusable configuration: selecting the template brings in the Topic and input variables in one step, and when the template adds variables later, the process node flags which parameters are missing and can add them with one click.
 
-A template turns "what inputs this external program needs" into a reusable, publishable contract. Referencing it from a node writes the topic and input parameters at once; when the template adds a required variable, the node reports what is missing and can add it in one click.
+## 2. What it does and does not do
 
-## 2. What it is and is not
-
-* **It is a template for process-side task configuration**: topic and input variables (variable name, display name, required, value mode, value), with a design-time preview of what the node sends to the engine.
-* **It is not the runnable external program**: no business code, process management, timeouts, retries, or credentials here — those belong to the app's external worker resource. Template exports are `.orion-worker-template`, not interchangeable with an app's `.orion-worker`.
-* **It does not schedule runtime execution**: publish it in the Capability Center for use in processes; after template changes, synchronize the topic or add missing parameters on the process node.
+* **Defines the node configuration**: sets the Topic and input variables, with a preview of what the node sends to the engine.
+* **Contains no runtime code**: no business code, and no process, timeout, retry, or credential handling — those live in the business app's external worker resource. A template exports as `.orion-worker-template`, which is not interchangeable with `.orion-worker`.
 
 ## 3. Key concepts
 
 | Concept | Meaning |
 | --- | --- |
-| Topic | Task topic; the template's topic must match what the external program subscribes to, or the engine never dispatches to it. |
-| Input variables | Values passed to the external program as local variables. Variable name is the engine-side local name; display name is for people and never written to the process. |
-| Value mode | How the value is produced: Constant sent as-is; Variable and Expression evaluated by the engine; Script executed by the engine and its result used. |
-| Validation | Checks topic, variable names, required values, `${…}` balance, and script syntax before saving; blocking errors and reminders are shown separately. |
-| Preview | Substitutes sample values into variables/expressions to show the topic and parameters sent to the engine; substitutes only, does not evaluate or save. |
+| Topic | External task topic; it must match the topic the external program subscribes to, or the engine will not dispatch the task. |
+| Input variables | Values passed to the external program at runtime; the variable name is the name the external program uses to read the value, and the display name is only shown in the interface and is never written to the process. |
+| Value mode | Constant is sent exactly as entered; Variable and Expression are evaluated at runtime using the process's current values; Script runs at runtime and uses its return value. |
+| Validation and preview | Before saving, the Topic, variable names, required values, expression closure, and script syntax are checked: errors block saving and warnings only remind. Preview uses sample values to demonstrate the substituted result and writes nothing to the configuration. |
 
-## 4. Relationship to other modules
+## 4. Relationship to processes and other modules
 
-Templates are referenced by External Task nodes in processes; the node's **Template parameters** area fills values and shows sync state (topic match, missing parameters, template updated). The business app's external worker resource is the actual runtime definition; templates have no direct dependency on models, connectors, skills, or other modules.
+A process selects the template from `Quick set` on a service task; the node then becomes an external task and carries the template's Topic and input variables. The `Template parameters` area at the top of the properties panel holds the variable values and indicates whether they are in sync with the template. Models, connectors, and skills have no direct dependency on templates.
+
+The template and the node do not stay in sync automatically: when you select the template, its values are filled into the node as initial values; changing template values later does not overwrite values already filled on the node, and when the structure changes, sync manually following the notice. The benefit is that editing a template cannot silently change processes; the cost is that after a template update each node must be checked one by one.
 
 ## 5. Design trade-offs and limits
 
-* **Template vs runtime separation**: process designers care only about the node contract while operators manage credentials and runtime settings separately; both must exist for the task to work, and the template never checks whether the external program is online.
-* **Four value modes only**: constants, variables, expressions, and scripts cover common data sources without arbitrary logic orchestration; put complex computation in the external program or other nodes.
-* **Conservative validation, warnings for intent**: destructive mistakes (missing topic, duplicate names, script syntax errors) block saving; risky but intentional patterns (constant containing `${…}`, empty script) only warn, leaving the decision to you.
-* **No execution test**: preview shows what would be sent but never calls the external program; verify availability in the external system or its logs.
+* **Template and external program are separate**: designers only care about the node contract, while operations staff can manage executor credentials and parameters independently; the cost is that both must be ready before a task can run.
+* **Only four value modes are supported**: they cover common sources but offer no general logic orchestration; put complex computation in the external program or in other process nodes.
+* **Errors block saving, warnings only remind**: duplicate variable names, a missing Topic, or script syntax errors block saving; patterns that may be intentional, such as a constant containing `${…}` or an empty script, only remind.
+* **No test run**: preview only shows what will be sent; whether the external program can handle it must be verified in the external system.
 
 ## Start here
 

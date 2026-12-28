@@ -1,0 +1,42 @@
+---
+title: Process definition · Runtime · Incidents tab
+description: "Unresolved incidents of the current version: filters, full errors, annotations, and links to the owning instance."
+sidebar:
+  order: 6
+---
+
+This tab lists incidents that still exist on the current version (all unresolved). It shows which step failed and what the error is, and lets you leave an annotation. For resolved or deleted historic incidents, see [Process definition · History · Incidents tab](/en/reference/run/process-history-incidents/). For the tab bar, count rules, and definition info bar, see [Process definition runtime view reference](/en/reference/run/process-runtime/). For the page shell and toolbar, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. Filter and list
+
+The `Incident type` filter switches among `All`, `Failed Job`, and `Failed External Task`. Selecting a node on the process diagram keeps only incidents on that node; selecting the activity tag clears that filter. `Failed Job` means job retries are exhausted, and `Failed External Task` means an external task reported a failure with no retries left; custom types are shown as is.
+
+| Column | Meaning |
+| --- | --- |
+| `Activity` | Name and ID of the node where the incident occurred; selecting it highlights and locates the node on the process diagram and makes it the current activity filter. |
+| `Incident Type` | The type label above; selecting it filters by that type. |
+| `Message` | The incident message or exception stack trace; selecting it opens `Incident Detail` to view and copy the full text. |
+| `Process Instance ID` | The process instance the incident belongs to; selecting it opens that instance's details. |
+| `Occurred At` | When the incident occurred. |
+| `Annotation` | Editable in the Runtime view: an existing annotation is shown as text, and selecting it edits it; when there is none, `Add annotation` is shown. |
+| Expand row | Expands all raw fields (incident ID, execution ID, failed activity ID, cause incident ID, root cause incident ID, job definition ID, and others); empty values show `—`, and field values can be copied. Selecting `Cause Incident ID` or `Root Cause Incident ID` opens the instance it belongs to; if it cannot be found, `Could not locate the process instance for this incident` is shown. |
+
+Annotations are added, edited, or cleared in the `Add annotation` / `Edit annotation` dialog; empty content cannot be saved. Saving updates only the current row; on failure, the dialog stays open and shows the error. When no incidents match, the list is empty; when loading fails, it shows `Failed to load incidents`.
+
+## 2. Differences from the History incidents tab
+
+| Aspect | Runtime (this page) | History view |
+| --- | --- | --- |
+| Data scope | Incidents that still exist on the current version, all unresolved | All historic incidents of the current version, including resolved and deleted |
+| Filters | Only `Incident type` and the diagram activity filter | Also `Incident state`: `Open`, `Resolved`, `Deleted` |
+| Time column | `Occurred At` | `Created At` |
+| Annotation and state | The list shows an editable `Annotation` column | The list shows a read-only `State` column; annotations are read-only and visible only inside the expanded `All fields` |
+
+When the engine's history recording capability is insufficient, the History view shows a dedicated notice; see [Process definition history view reference](/en/reference/run/process-history/).
+
+## 3. Related reading
+
+* [Process definition runtime view reference](/en/reference/run/process-runtime/): tab bar, count rules, and definition info bar.
+* [Process definition · History · Incidents tab](/en/reference/run/process-history-incidents/): states, read-only annotations, and raw fields of historic incidents.
+* [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/): drilling down from the dashboard to incident records.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): handling incidents in the instance details.

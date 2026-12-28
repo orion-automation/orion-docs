@@ -1,34 +1,33 @@
 ---
 title: How to define an external worker template
-description: Define an external task topic and input variables, check validation and preview, then save and publish.
+description: Define a Topic, input variables, and value modes for an external task, review validation, and save the template.
 sidebar:
   order: 30
 ---
 
-After this guide you have an external worker template: an External Task node referencing it writes the topic and input variables, and the external program receives task data as local variables. Details: [External worker template interface reference](/en/reference/build/worker/).
+After this guide you have a reusable external worker template: when a process service task references it, the node receives the agreed Topic and input variables. For fields and validation rules, see [External worker template interface reference](/en/reference/build/worker/).
 
 ## Prerequisites
 
-* An **External Worker** template exists and its detail page is open (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
-* You have agreed with the external program on its topic and expected input variable names.
+* The Capability Center already has an external worker template (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* You have agreed with the external program on the Topic it subscribes to and the input variable names it reads.
 
 ## Steps
 
-1. On **Basic information**, fill **Description**, **Tags**, **Version tag**, and choose an **Icon**; use **Languages** for translated metadata if needed.
-2. On **Configuration**, enter the agreed topic in **Topic name**, e.g. `process-order` (letters, digits, underscores, dots, colons, dashes only).
-3. Add rows to **Input variables**:
-   * **Variable name** is the engine-side local name (letters, digits, underscores, not starting with a digit, unique); **Display name** is for people only;
-   * check **Required** when a value is mandatory; choose the **Value mode** — **Constant**, **Variable**, **Expression**, or **Script** — and fill **Value**. Type bare text for Variable and Expression, without `${…}`.
-4. For Script mode, click the value cell, choose **Script language** (JavaScript / Groovy), write the script, and select **Apply**. Long values in other modes have an enlarge button.
-5. Check the validation area under the table: fix all red errors (missing topic, missing or invalid or duplicate variable names, required but empty, unclosed `${…}`, script syntax errors); review each amber warning.
-6. Optionally expand **What this step sends to the engine** at the bottom and enter sample values to verify the topic and variable forms.
-7. Select **Save**, then publish from the Capability Center list.
+1. Open this template's detail page and, on `Basic information`, fill in `Description`, `Tags`, and `Version tag`, choose an `Icon` as needed, and maintain the three language versions through `Languages` in the header.
+2. Switch to `Configuration` and enter the Topic the external program subscribes to in `Topic name` (letters, digits, underscores, dots, colons, and dashes only).
+3. Enter each variable row by row in `Input variables`: fill in `Variable name` (letters, digits, and underscores; cannot start with a digit; no duplicates), optionally fill in `Display name`, check `Required` as needed, then choose `Value mode` before filling in `Value`.
+   * For `Variable` and `Expression`, enter the name or expression content directly without writing `${…}` yourself; for `Script`, select the value cell to open `Edit script`, choose `Script language`, and select `Apply`.
+   * Long values in other modes can be written in a dialog through `Edit enlarged`.
+4. Review the validation list below the table, fix all errors that block saving, and confirm each warning is intentional.
+5. Expand `What this step sends to the engine` at the bottom to check the Topic and each variable; when process variables exist, fill in a `Sample value` to see the substituted result.
+6. Select `Save` in the header; to let other business apps reference the template, publish it from the Capability Center list.
 
 ## Expected result
 
-* Blocking issues prevent saving and show the first error; once fixed, saving shows "Saved" briefly.
-* Preview shows constants as exact values, variables/expressions as raw text with referenced variables, scripts as "Script"; sample values are not saved and create no unsaved changes.
-* After publishing, the template can be selected from **Quick set** in process service tasks (see [How to bind an external worker template in a process](/en/howto/build/worker-use/)).
+* While an error still blocks saving, saving is blocked and the first issue is shown; once all are fixed, saving succeeds and the button shows `Saved`.
+* After saving, service tasks in processes can select this template from `Quick set` (see [How to bind an external worker template in a process](/en/howto/build/worker-use/)); a template without a Topic is marked `no topic yet` and cannot be selected.
+* The `Sample value` in the preview is only for checking the substituted result; it is not written to the template and does not make the template show unsaved changes.
 
 ## Related reading
 

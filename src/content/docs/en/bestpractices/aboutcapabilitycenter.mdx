@@ -1,140 +1,101 @@
 ---
 title: About the Capability Center
-description: "ORION Build's Capability Center: six categories, draft and published states, and the trade-offs of sharing capabilities."
+description: "What the Capability Center is, how its six component types divide work, and the trade-offs behind sharing capabilities."
 ---
 
-<p class="lead">The Capability Center is the tenant-level capability library in the ORION Build module. It turns the connections, execution, reasoning, and agent capabilities that processes and business apps need again and again into configurable, publishable, and referenceable components.</p>
+<p class="lead">The Capability Center is the tenant-level capability asset library in the ORION Build module: it turns configuration for connecting external systems, executing external tasks, calling models, processing documents, orchestrating skills, and assembling agents into publishable components that multiple business apps can reference.</p>
 
-## 1. Introduction and background
+It does not draw processes, design decisions, or forms; those stay in business apps. It makes sure the same capability does not have to be configured again in every app.
 
-In process automation, connecting to an external system, calling a large language model, extracting structured fields from a contract, or letting AI invoke an orchestration by the rules — these capabilities rarely belong to a single process. Within one company, purchase approval, expense review, and customer service tickets often all connect to the same ERP, use the same model credentials, and follow the same document extraction rules.
+## 1. The problem it solves
 
-When that configuration can only live inside each business app separately, three problems usually follow:
+Within one company, purchase approval, expense review, and customer service tickets often all connect to the same ERP, use the same model credentials, and follow the same document extraction rules. If that configuration can only be scattered across business apps, three problems usually follow:
 
-* **Duplicate work and drifting definitions**: every app keeps its own connector and model settings. Changing one endpoint means editing each copy, and before long old and new versions coexist.
-* **Hard to govern**: there is no single view of which configuration is in use, whether it has been validated, or whether it is allowed to be referenced.
-* **Costly reuse across apps**: moving a capability from one workspace to another means re-entering it by hand.
+* **Duplicate work and inconsistent configuration**: each app configures its own connector and model settings. Changing the address of one API means editing every copy, and sooner or later old and new versions coexist with no one sure which is right.
+* **Hard to govern**: there is no single view of which configuration is in use, whether it has been verified, or whether it is allowed to be referenced.
+* **Costly reuse across apps and environments**: moving from one workspace to another or from testing to production means comparing and re-entering settings by hand.
 
-The Capability Center is the answer to that problem: it maintains a separate layer of **tenant-level capability assets** outside of workspaces, so business apps reference prepared capabilities instead of each holding all the configuration themselves.
+The Capability Center answers this by maintaining a separate layer of **tenant-level capability assets** alongside workspaces and business apps: business apps reference prepared components instead of each copying the configuration. Resources in a workspace answer "what does this business app have?"; the Capability Center answers "what capabilities does this tenant have that others can use?"
 
-:::note[Context]
-Resources inside a workspace answer "what does this business app own?" The Capability Center answers "which capabilities does this tenant have that others can use?" The two have clear boundaries, and the publish and reference rules that follow build on that division.
-:::
+## 2. Components and the six categories
 
-## 2. Unpacking the concept
+A record in the Capability Center is called a **component**. It is not a statement of capability but a configurable template: a connector's address and request mapping, an external worker's subscribed topic and input variables, a model's access method and credentials, a skill's trigger rules and orchestration, and an agent's behavior and skill list are all stored in the component.
 
-### 2.1 A component is a configurable capability template
+A component has three traits:
 
-A record in the Capability Center is called a **component**. It has three traits:
+* **Configurable**: configure it on its detail page according to its type.
+* **Has a lifecycle**: a new component starts as a **draft**; only after **publishing** does it go live as a capability business apps can reference; a published component can be **unpublished** back to draft.
+* **Carries metadata**: name, description, tags, version label, last updated time, and category make up the component's identity in the list and are the basis for collaboration and search.
 
-* **Configurable**: a component is not a declaration of a capability; it is a complete configuration template — a connector's endpoint and request mapping, an external worker's runtime contract, a model's connection, a skill's trigger rules and parameter contract, an agent's behavior and skill list are all stored in the component.
-* **Stateful**: a new component starts as a **draft**. Once configured, it is **published** to go live and become available to business apps; a published component can also be **unpublished** to return to draft.
-* **Described by metadata**: name, description, tags, version, last updated time, and category identify the component in the list and support collaboration and search.
+By responsibility, the Capability Center has six categories; the tabs run roughly from the integration layer to the application layer in dependency order:
 
-Except for Document AI, the detail page of the other five categories can **export** the configuration to a file and **import** a matching export elsewhere. Export writes the current draft, including unsaved changes; import only merges content into the draft — saving and publishing still stay with the user. This lets a tuned capability travel between environments and tenants as a file.
-
-### 2.2 Six categories: from integration to intelligence
-
-The Capability Center groups components into six categories by responsibility. The left-to-right order of the tabs reflects the dependency from lower-level capabilities to higher-level results:
-
-| Category | Place in the capability map | What it typically does |
+| Category | Responsibility | Typical use |
 | --- | --- | --- |
-| Connector | Integration | Declares an external system's API as an action a process can call, including request method, parameters, request body, and response mapping. |
-| External Worker | Integration | Defines a task template for code or services running outside ORION: which task topic to subscribe to and which input variables it receives. |
-| Model | Reasoning | Describes how to connect to a large model service: provider, protocol style, endpoint, credentials, and the models available under that connection. |
-| Document AI | Document understanding | A configurable recipe that turns a document into structured data: supported file types, the model it uses, prompts, and the target output structure. |
-| Skill | Orchestration | Packages a reusable process orchestration together with trigger rules, input and result contracts, so it becomes a tool others can recognize. |
-| Agent | Application | A conversational executor assembled from a model, behavior settings, and a skill list; it picks and calls skills for a class of tasks. |
+| Connector | Declares an external system's REST endpoint as an action a process can call, including request method, parameters, request body, and response mapping. | Making an HTTP request from a process. |
+| External Worker | Defines a task template for code or services running outside ORION: which task topic to subscribe to and which input variables to receive. | Handing a task to an external worker and waiting for the result. |
+| Model | Describes how to connect to a large model service: provider, protocol style, endpoint, credentials, and available models. | Providing reasoning for agents and Document AI. |
+| Document AI | A configurable recipe for reading documents into structured data: supported file types, the model it uses, prompts, and output structure. | Extracting fields from contracts, invoices, and similar files. |
+| Skill | Packages a reusable process orchestration together with trigger rules, input, and result contracts as a tool. | A deterministic orchestration called by a process or an agent. |
+| Agent | A conversational executor assembled from a model, behavior settings, and a skill list. | Choosing and calling skills for a class of tasks. |
 
-A few relationships among the six are worth noting:
+A few dependency relationships are worth noting:
 
-* Connectors and External Workers both deal with the outside world. The difference is that a connector lets a process actively make a request, while an external worker hands a task to an outside executor and waits for the result.
-* Models are not used by processes directly; they provide reasoning for higher-level capabilities such as agents and Document AI. Document AI is also invoked as an external task by the engine, so like External Workers it is only suitable for referencing once it is published and its output structure is complete.
-* Skills and agents form the AI composition layer: a skill is a deterministic orchestration that gets called, and an agent decides when to call which skills.
+* Connectors and External Workers both deal with the outside world; the difference is that a connector lets a process initiate a request, while an external worker hands a task to an external executor and waits for the result.
+* Models are not used by processes directly; they provide reasoning for higher-level capabilities such as agents and Document AI.
+* Document AI is also invoked by the engine as an external task, much like an external worker: it is only suitable for referencing in a process once it is published and its output structure is valid.
+* Skills are deterministic orchestrations; agents decide when to call which skills.
 
-### 2.3 Relationship with business apps
+## 3. Relationship with business apps
 
-The Capability Center does not replace business apps. Business apps remain the container for processes, decisions, forms, connectors, and other resources; the Capability Center provides **components that multiple apps can share**.
+The Capability Center is not a replacement for business apps. Business apps remain the container for processes, decisions, forms, connectors, and other resources; the Capability Center provides components that multiple business apps can share.
 
-When a business app references a component, it references the record in the Capability Center rather than copying the configuration. That has two direct consequences:
+When a business app references a component, it references the record in the Capability Center rather than copying the configuration. As a result:
 
-* In a business app, the component shows up as a resource that comes from the Capability Center; its properties panel can open the original component for viewing or adjusting.
-* Changes to a component's state affect the apps that reference it: only published components can be selected by business apps; an unpublished component, even if it appears in a picker, is greyed out with an explanation of what is missing; unpublishing or removing a component may break business apps that already reference it.
+* The original component can be opened directly from the properties panel to view or adjust it.
+* For a component to work, it must be published and completely configured. Even when a record appears in the selectable list, it is grayed out with a reason if a key prerequisite is unmet: for example, an unpublished Document AI component is marked `Unpublished`, and an external worker template without a topic is marked `no topic yet`.
+* Unpublishing or removing a component may break business apps that already reference it.
 
-## 3. Lifecycle and governance
+## 4. Draft, publishing, and tenant boundaries
 
-### 3.1 Draft and published: an explicit publishing boundary
+### 4.1 Draft and published
 
-A component has two states: **Draft** and **Published**.
+A component has only two states: **draft** and **published**.
 
-* Every new component starts as a draft. Drafts can be edited freely — configuration, name, description, and tags — without worrying about external consumers.
-* **Publish** puts a component live so it can be referenced by business apps in workspaces. Publishing is an explicit confirmation, not something that happens automatically when configuration is saved.
-* **Unpublish** takes a component back to draft. It does not delete the configuration, but business apps that already reference it may break — an impact any shared capability carries.
-* **Remove** is a real deletion: the component and its configuration disappear for good, with no recovery and no recycle bin.
+* Every new component is a draft and can be edited repeatedly, including its configuration, name, description, and tags, without affecting outside consumers.
+* **Publish** puts a component live. It is a separate confirmation action; saving configuration does not publish automatically.
+* **Unpublish** takes a component down back to draft. It does not delete configuration, but business apps that reference it may break.
+* **Remove** is a real deletion: the component and its configuration are gone and cannot be recovered.
 
-:::danger[Business risk]
-Unpublishing and removing are not as light as flipping a switch. A published component may already be referenced by several business apps; check the scope of references before taking it down, and remember that removal cannot be undone.
+:::danger[Check references before unpublishing or removing]
+A published component may already be referenced by several business apps. Unpublishing does not delete configuration, but it may interrupt those apps; removal cannot be undone. Confirm who else is using it before you act.
 :::
 
-### 3.2 Tenant isolation and automatic category setup
+### 4.2 Tenant isolation
 
-All components in the Capability Center belong to the current tenant. After switching tenants, you see that tenant's own categories and components; a connector, model, or agent from one tenant never shows up in another tenant's list. This keeps data boundaries clean in multi-tenant environments.
+All components in the Capability Center belong to the current tenant. After switching tenants, you see that tenant's own categories and components; a connector, model, or agent in one tenant never appears in another tenant's list. This keeps configuration, credentials, and business knowledge invisible across tenants in a multi-tenant environment.
 
-Components are stored under six categories. The first time a tenant enters the Capability Center, the system fills in the group for each of the six categories — no manual setup by an administrator is needed. Only when a category genuinely cannot be activated does it show "Locked / not activated", indicating the current tenant has not enabled that component type. If only the initialization process failed (the page says "The AI Capability Center is not ready yet"), the interface states the actual reason and offers a retry rather than disguising it as "not activated".
+The Capability Center needs no setup by an administrator: the first time you open it you already see the six category tabs and the components your tenant has. If your organization has not enabled a kind of component, its tab shows `Locked / not activated` and only asks you to contact an administrator; components of that kind cannot be viewed or created until the administrator enables them.
 
-### 3.3 Built-in and custom components
+## 5. Metadata, languages, and import/export
 
-The **Built-in** badge in the list distinguishes components preset by the system from those created by users. Built-in and custom components appear in the same list with the same metadata, so readers can tell the source at a glance; the badge only expresses origin and does not decide which category a component belongs to or what state it is in.
+* **Languages**: a component's name, description, and tags can each be provided in Chinese, English, and Japanese. When one language is left empty, the interface shows the record's default text; you do not have to fill all three. AI translation can fill in what is still empty in the current language from other filled languages; content already filled is never overwritten.
+* **Tags**: used for grouping and search. Search matches name, description, and tags, including text in all three languages.
+* **Version label**: free-form text entered by the author (such as `v1`, `trial`, or `rev-2024.09`), not a system-incremented version number; there are no historical snapshots.
+* **Built-in marker**: distinguishes system-provided components from user-created ones. Built-in and custom components sit in the same list; the marker only shows origin and does not decide category or status.
+* **Configuration import and export**: all six categories support exporting a configuration file and importing a matching export. Export writes the current draft (including unsaved changes); import usually replaces the draft with the whole snapshot (when importing a connector from OpenAPI, cURL, or a JSON sample, it only fills in the parsed fields). Saving and publishing are still up to people. This provides a file channel for moving configuration across tenants and environments.
 
-### 3.4 Metadata: languages, tags, and version
+## 6. Why it works this way: trade-offs and limits
 
-The Capability Center serves multilingual teams, so a component's **name, description, and tags** can each be provided in Chinese, English, and Japanese. When a language is left empty, the interface falls back to that record's default name, description, and tags. AI translate can fill in the missing name, description, and tags for the current language; content that is already filled is never overwritten.
+* **A shared asset library vs. configuration per app**: the Capability Center pulls capabilities out of apps and replaces copying with referencing. The cost is maintaining a lifecycle, and changes after publishing affect multiple consumers; the gain is that one capability is configured and verified once, and addresses, credentials, prompts, and output structures have a single entry point. Temporary configuration used once and never reused is still lighter inside a business app; the Capability Center does not replace in-app resources.
+* **Explicit publishing vs. saved means live**: separating draft from published asks the editor to confirm once more after finishing. Consumers are not affected by half-finished configuration, and publishing has a clear point of accountability; the cost is that unpublishing can always interrupt consumers. The system does not forbid unpublishing; it states the impact in the confirmation dialog and leaves the decision to whoever best understands the business impact.
+* **Tenant isolation vs. global sharing**: dividing components by tenant means each tenant maintains its own components and cross-tenant reuse relies on export and import; the benefit is that configuration, credentials, and business knowledge stay invisible across tenants.
+* **Free-form version labels vs. a strict version system**: the system does not parse, increment, or enforce a format, and keeps no snapshots. While component configuration is updated in place in the same record, this avoids the burden of a version process; the cost is that version labels cannot be used for automated comparison or rollback, and this choice needs revisiting if multiple coexisting versions become necessary.
+* **Built-in next to custom, and multilingual with fallback**: built-in components are not put in a separate space, so one screen shows "what the system already provides and what I still lack", at the cost of noticing the built-in marker in the list. Multilingual metadata uses "leave empty to fall back, AI-assisted completion" to avoid the burden of forcing three languages; the cost is that after changing the default language, other filled languages do not sync automatically and still need manual review.
 
-**Tags** group and search components across categories. Lists and cards show up to three tags directly and collapse the rest into a count. **Version** is free-form text entered by the author (such as `v1`, `rev-2024.09`, or `trial`), not a system-incremented number, and there is no version history snapshot. Its value is letting teams mark "which revision is this" in their own habit, not driving the publishing flow.
+## Start here
 
-### 3.5 Finding and displaying components
-
-The Capability Center offers one consistent search experience: keywords match a component's name, description, and tags, including text in all three languages. Components can be shown as a **List** or as **Cards**, and the choice is remembered in this device's browser. The list view sorts by name, status, or last updated time; records without a timestamp always stay at the bottom. List and cards share the same actions, and switching views does not change data or sort results.
-
-## 4. Design decisions and trade-offs
-
-### 4.1 A shared asset library, or configuration per app
-
-The most direct alternative is to let each business app configure its own connections, models, and skills inside its own resources, without an extra center. That path is the shortest to get started, but it shifts the cost of reuse, governance, and consistency onto every app.
-
-The Capability Center takes the opposite direction: capabilities are pulled out of apps into a tenant-level asset library, and apps **reference** them instead of copying them. The price is maintaining a component lifecycle and accepting that a published component's changes ripple to multiple consumers; the gain is that a capability is configured and validated once, and endpoint, credential, prompt, and output structure changes have a single entry point. For one-off configuration that will never be reused, keeping it inside the business app is still lighter — which is why the Capability Center does not try to replace in-app resources.
-
-### 4.2 Explicit publishing, or saved means live
-
-Another approach is to make a component referenceable as soon as it is saved, skipping the Publish step. The Capability Center does not take it: **draft** and **published** are kept apart. A draft is the author's workspace; published is a promise to consumers. One extra confirmation buys protection for consumers against half-finished configuration, and gives publishing a clear moment of accountability.
-
-The other side of this trade-off is the risk of **unpublishing**: since consumers rely on the published state, unpublishing can always interrupt them. The system does not forbid unpublishing; it makes the impact explicit in a confirmation dialog and leaves the decision to the person who best understands the business impact.
-
-### 4.3 Tenant isolation, or global sharing
-
-The Capability Center divides components by tenant rather than building one company-wide or platform-wide shared catalog. The cost of isolation is that each tenant maintains its own components, and cross-tenant reuse has to go through exporting and importing configuration files; the benefit is that configuration, credentials, and business knowledge are invisible across tenants, matching what enterprises expect from data boundaries. Automatic category setup exists precisely to remove the extra initialization cost that isolation would otherwise bring.
-
-### 4.4 Free-form version labels, or a strict version system
-
-Version could be a strict semantic version, or just free text. The Capability Center chooses the latter: the version label is entered by users in their own convention; the system does not parse it, increment it, enforce a format, or keep history snapshots. This is a deliberate trade-off — while component configuration is still a living document updated in place inside a single record, forcing a version system would add heavy process burden; the cost is that version labels cannot be compared automatically and remain a convention among people. If multiple coexisting versions and rollback become necessary, this choice should be revisited.
-
-### 4.5 Built-in next to custom, and multilingual with fallback
-
-Built-in components are not placed in a separate space; they sit in the same list as custom components, distinguished by a badge. This makes "what the system already offers and what I still lack" visible in one screen, at the cost of having to notice the badge. Multilingual metadata uses "fall back when empty, assist with AI translation" so that filling in three languages is not a mandatory burden, while accepting that the three languages are not automatically kept in sync — after editing the default language, other filled languages still need a manual review.
-
-## 5. Where the Capability Center sits in ORION
-
-From the perspective of the Build module, the Capability Center, workspaces, and business apps have clear roles:
-
-* **Workspaces** organize business apps and resources and answer "what is this business domain doing";
-* **Business apps** carry the design output — processes, decisions, forms — and reference components from the Capability Center when needed;
-* **The Capability Center** keeps the six kinds of reusable capability components and manages their draft, published, and unpublished states.
-
-The configuration items of each component are covered by its own guide; day-to-day management of components in the Capability Center is described in [How to manage components in the Capability Center](/en/howto/build/component-manage/); referencing components from business apps is covered in [How to manage business apps and resources](/en/howto/build/app/).
-
-## Related reading
-
-* Day-to-day component management: [How to manage components in the Capability Center](/en/howto/build/component-manage/)
-* Purpose and configuration entry per category: [About connectors](/en/bestpractices/aboutconnector/), [About external worker templates](/en/bestpractices/aboutworker/), [About skills](/en/bestpractices/aboutskill/), [About agents](/en/bestpractices/aboutagent/), [About model access](/en/bestpractices/aboutmodel/), [About Document AI](/en/bestpractices/aboutidp/)
-* Referencing components from business apps: [How to manage business apps and resources](/en/howto/build/app/)
-* Workspaces and resources: [How to browse workspace resources](/en/howto/build/workspace-resources/)
+* Interface and menu items: [Capability Center list reference](/en/reference/build/capability-center/)
+* Create, publish, and unpublish: [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)
+* Multilingual name, description, and tags: [How to maintain component languages](/en/howto/build/component-i18n/)
+* Configuration backup and migration: [How to import or export component configuration](/en/howto/build/component-transfer/)
+* Positioning and configuration of each component type: [About connectors](/en/bestpractices/aboutconnector/), [About external worker templates](/en/bestpractices/aboutworker/), [About model access](/en/bestpractices/aboutmodel/), [About Document AI](/en/bestpractices/aboutidp/), [About skills](/en/bestpractices/aboutskill/), [About agents](/en/bestpractices/aboutagent/)

@@ -1,0 +1,53 @@
+---
+title: Process definition · History · Process instances tab
+description: "All process instances of the current version, including finished ones: filters, instance states, and instance history."
+sidebar:
+  order: 13
+---
+
+The `Process Instances` tab in the `History` view lists all instances of the current version, including those still running and already finished. Use it to locate a record by business key or result and open its history. The tab of the same name in the `Runtime` view lists unfinished instances only; see [Process definition · Runtime · Process instances tab](/en/reference/run/process-runtime-instances/). For the tab bar and count rules, see [Process definition history view reference](/en/reference/run/process-history/).
+
+## 1. Filters
+
+All conditions in the filter bar apply together, and changing any condition queries again from page 1.
+
+| Control | Meaning |
+| --- | --- |
+| Activity filter chip | Appears after selecting a node on the diagram; lists only instances that have executed that activity (including finished ones). Selecting the chip clears the filter. |
+| `With Incident` | Lists only instances that have incidents. |
+| `Suspended` | Lists only suspended instances. |
+| `Externally Terminated` | Lists only instances terminated from outside (terminated by a user or an API rather than ending on their own). |
+| `Internally Terminated` | Lists only instances terminated by the process itself (reaching a terminate end event). |
+| `Completed` | Lists only instances that finished normally. |
+| Business key search box | Queries business keys by containment; runs automatically after typing pauses, and clearing it restores all records. |
+| `Advanced query` | Opens the `Set query conditions` dialog to combine multiple conditions. |
+
+The fields of the advanced query dialog are the same as in the Runtime view (for the complete field list see the Runtime reference above); the differences are:
+
+* `Instance State` offers `Any state`, `Unfinished (unfinished)`, `Finished (finished)`, `Active (active)` (running and not suspended), `Suspended (suspended)`, `Completed (completed)`, `Externally terminated (externallyTerminated)`, and `Internally terminated (internallyTerminated)`.
+* The `With Incident`, `Suspended`, `Externally Terminated`, `Internally Terminated`, and `Completed` quick filters shared with the filter bar are carried into the dialog when it opens and written back to the filter bar after confirmation.
+* When the same condition appears in both places, the advanced query takes precedence.
+
+## 2. Instance list
+
+| Column | Meaning |
+| --- | --- |
+| `Instance ID` | Identifier of the process instance. |
+| `Business Key` | Business identifier of the instance; shows `—` when absent. |
+| `State` | A colored dot and the state value; not sortable: `ACTIVE` (running), `SUSPENDED` (suspended), `COMPLETED` (completed), `EXTERNALLY_TERMINATED` (externally terminated), `INTERNALLY_TERMINATED` (internally terminated). |
+| `Start Time` | When the instance started. |
+| `End Time` | When the instance ended; unfinished instances show `—`. |
+
+Sorted by `Start Time` descending by default; sortable by `Instance ID`, `Business Key`, `Start Time`, and `End Time`. Selecting any row opens the details of that instance; a finished instance opens in the History view by default.
+
+## 3. History tabs of the instance details
+
+A finished instance opens in the History view by default and offers these tabs: `Overview`, `Variables`, `Incidents`, `Called Process Instances`, `Executed Decision Instances`, `Job Logs`, `User Tasks`, `External Task Logs`, `Audit`, `User Operations`; when the instance has started agents, `Agents` also appears. For full descriptions see [Process instance history view reference](/en/reference/run/process-instance-history/); for the corresponding tabs in the Runtime view see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/).
+
+When no records match, the tab shows `No matching process instances`; when loading fails, it shows `Failed to load process instances`.
+
+## 4. Related operations
+
+* [Process definition history view reference](/en/reference/run/process-history/): tab bar, count rules, and view switching.
+* [How to search process instances](/en/howto/run/process/find-instance/): using the engine-wide process instance search page.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): viewing the full history after opening a single instance.

@@ -1,0 +1,28 @@
+---
+title: Process instance · Runtime · Incidents tab
+description: "Unresolved incidents of a running instance: type filter, columns, incident details, and adding or clearing annotations."
+sidebar:
+  order: 24
+---
+
+The `Incidents` tab lists the incidents of the current instance that are not yet resolved, and is used to tell which node the instance is stuck on and why. The Runtime view allows annotations to be edited; the History view lists all historic incidents, adds an `Incident state` filter (`All`, `Open`, `Resolved`, `Deleted`) and a `State` column, makes annotations read-only, and shows the creation time in the time column. For details, see [Process instance · History · Incidents tab](/en/reference/run/process-instance-history-incidents/). For the page shell, see [Process instance interface reference](/en/reference/run/process-instance/); for the toolbar and the tab overview, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/).
+
+## 1. Incident list
+
+The `Incident type` quick filter at the top has three single-select options: `All`, `Failed Job`, and `Failed External Task`. The list is sorted by occurred time in descending order by default, and can be sorted by `Activity`, `Incident Type`, `Message`, and `Occurred At`.
+
+| Column or control | Meaning |
+| --- | --- |
+| `Activity` | The node where the incident occurred (name and node ID); selecting it highlights and expands that node on the canvas without filtering this table. |
+| `Incident Type` | `Failed Job`: a background job has used up its automatic retries; `Failed External Task`: an external task was reported as failed by an external worker and has used up its retries. Selecting the cell switches the type filter above to the same type. |
+| `Message` | The full incident message, truncated in the column; selecting it opens the `Incident Detail` dialog to read and copy the full text. For a failed job this is usually an exception stack trace. |
+| `Occurred At` | When the incident occurred (local time zone). |
+| `Annotation` | Notes kept while investigating or handling the incident. With no annotation, the cell shows `Add annotation`; with an annotation, selecting the text edits it. The dialog can save or `Clear annotation`, showing `Annotation saved` and `Annotation cleared` on success; on failure the dialog stays open and shows the error. |
+| Expand column | The expanded row lists all raw fields (incident ID, job definition ID, execution ID, process instance ID, cause and root cause incident IDs, and so on); each cell can be copied. The cause and root cause incident IDs can be selected to open the detail page of the instance they belong to; when it cannot be located, `Could not locate the process instance for this incident` is shown. |
+
+## 2. Related reading
+
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): toolbar actions and the tab overview.
+* [Process instance · History · Incidents tab](/en/reference/run/process-instance-history-incidents/): historic incident states and read-only annotations.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): locating an incident tab by tab when a process is stuck.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): troubleshooting failed jobs and thread pools.

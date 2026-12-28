@@ -1,0 +1,46 @@
+---
+title: How to edit or delete an existing authorization record
+description: "How to change a record's identity, resource scope, or permissions, or delete the record after typing the confirmation."
+sidebar:
+  order: 10
+---
+
+After this task, you have changed the identity, resource scope, or permissions of an authorization record, or permanently deleted a record you no longer need. For field meanings and special markers, see [Authorization interface reference](/en/reference/admin/authorization/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin` and can open `Organization › Authorization`.
+* You can find the target record in the list, using the resource type dropdown and `Filter` to narrow it down if needed.
+* You understand the consequences: changing the identity makes the previous user or group lose this authorization immediately; `Resource type` and `Type` cannot be changed after creation; deleting a record cannot be undone.
+
+## Steps
+
+### Edit an authorization record
+
+1. Select the target record's row in the list to open `Edit authorization`.
+2. Confirm the identity is correct; to change the subject, switch `User` or `Group` in `Identity` and enter the new ID. The identity of a `Global` record cannot be changed.
+3. To adjust the scope, change `Resource ID`; for `System` resources it is fixed to `*`.
+4. In `Permissions`, tick or clear permissions; you can also use `Select all` and `Unselect all`.
+5. Select `Save`.
+
+:::caution[Two exceptions when saving permissions]
+Ticking all permissions saves them as `All permissions`, and ticking none saves `No permissions`. When a record shows `Permissions not in this dictionary`, those permissions are kept as they are after saving and cannot be cleared here.
+:::
+
+### Delete an authorization record
+
+6. Select the delete button on the target record's row; the edit drawer has no delete option.
+7. In the confirmation dialog, check the record and type the confirmation content verbatim as prompted: usually the `Resource ID`; when the resource ID is `*`, enter the identity (`Everyone`, or the user or group ID).
+8. After the input matches, select `Delete`.
+
+## Expected result
+
+* Saved successfully: the top notification shows `Authorization updated` and the list refreshes; the previous subject immediately loses this authorization.
+* Deleted successfully: the top notification shows `Authorization deleted`, and the record is removed from the list and cannot be restored; recreating the same authorization gives you a new record.
+* If the save or delete is rejected, the dialog stays open and shows the reason; fix it and retry.
+
+## Related reading
+
+* [Authorization interface reference](/en/reference/admin/authorization/): fields, special markers, and hints.
+* [About the Organization module](/en/bestpractices/aboutorganization/): constraints on authorization records and "a record is not the same as effective permissions".
+* [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/): create a new authorization record.

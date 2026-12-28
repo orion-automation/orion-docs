@@ -1,0 +1,156 @@
+---
+title: Users interface reference
+description: Columns, filters, row actions, creation and handoff, unlock, password update, deletion, and detail tabs for users.
+sidebar:
+  order: 3
+---
+
+Organization › Users manages user accounts in the organization: finding and filtering, creating and importing, maintaining profiles, adjusting group and tenant membership, viewing direct authorizations, and unlocking, updating passwords, and deleting. Shared rules for the sidebar, pager, danger confirmation, and member picker are in [Organization module interface reference](/en/reference/admin/organization/); for the module's purpose and trade-offs, see [About the Organization module](/en/bestpractices/aboutorganization/).
+
+## 1. List and entry points
+
+The toolbar's `Import` opens the Excel bulk import wizard, see [Organization data import reference](/en/reference/admin/import/); `New user` opens the [New user dialog](#4-new-user-dialog).
+
+## 2. List
+
+### 2.1 Columns
+
+| Column | Meaning |
+| --- | --- |
+| `User id` | Sign-in identifier; cannot be changed after creation and must be unique. |
+| `First name`, `Last name`, `Email` | The user's name and contact email; an empty item shows `—`. |
+| `Actions` | Opens the row action menu; selecting this button does not open the detail drawer. |
+
+### 2.2 Filter
+
+All conditions in the `Filter` overlay combine; changing any condition immediately re-runs the query and returns to page 1. `Reset` clears all conditions and restores `Ignore case` to its default checked state. The number on the `Filter` button is the count of filled filter fields and does not include `Ignore case`.
+
+| Field | Meaning |
+| --- | --- |
+| `User ids` | Exact match for a set of user IDs; separate multiple IDs with commas, spaces, or line breaks. |
+| `First name contains`, `Last name contains`, `Email contains` | Match the corresponding field by containment; the full value is not required. |
+| `Ignore case` | Checked by default; affects only the three "contains" fields above, not `User ids`, `Member of group`, or `Member of tenant`. |
+| `Member of group` | Enter a group ID (not a group name) to keep only members of that group. |
+| `Member of tenant` | Enter a tenant ID (not a tenant name) to keep only members of that tenant. |
+
+## 3. Row actions
+
+| Menu item | Action |
+| --- | --- |
+| `Unlock user` | Opens the [Unlock user dialog](#6-unlock-user-dialog). |
+| `Update user password` | Opens the [Update user password dialog](#7-update-user-password-dialog). |
+| `Delete user` | Opens the [Delete user dialog](#8-delete-user-dialog) and permanently deletes the user. |
+
+The row action menu offers no profile editing: first name, last name, and email are edited in the [Profile](#51-profile) tab of the user detail drawer.
+
+## 4. New user dialog
+
+The `New user` dialog fills in the following fields; after successful creation, the same dialog switches to a one-time account handoff view.
+
+| Field | Rules |
+| --- | --- |
+| `User id` | Required. Leading and trailing spaces are trimmed on submit; cannot be changed after creation and must be unique. |
+| `First name`, `Last name`, `Email` | The three cannot all be empty, and any single one may be left empty; email format is not validated here. |
+| `Initial password` | Required and shown in plain text. At least 6 characters; only digits, English letters, and English special characters (no spaces, Chinese characters, or other full-width characters); digits, letters, and symbols do not all need to be present; leading and trailing spaces are not trimmed and count as disallowed characters. |
+
+### 4.1 ID availability hints
+
+After typing in `User id` pauses, availability is checked automatically. The check result is a hint only and does not block submission; the engine's creation result is decisive. When the ID is taken, the engine rejects creation and shows the reason at the bottom of the dialog; filled-in content is kept and can be changed and retried.
+
+| Hint | Meaning |
+| --- | --- |
+| `Checking whether this id is already taken…` | The check is running. |
+| `This id is free.` | No user currently uses this ID. |
+| `A user with this id already exists in the engine.` | The ID is taken. |
+
+### 4.2 Validation and submission
+
+`New user` is available when `User id` is non-empty, the initial password is valid, and first name, last name, and email are not all empty. The bottom of the dialog points out the first unfinished or invalid item:
+
+| Hint | Trigger |
+| --- | --- |
+| `Enter a user id.` | `User id` is empty. |
+| `Set an initial password for the new user.` | No initial password is filled in. |
+| `First name, last name and email cannot all be empty (any single one may be cleared).` | First name, last name, and email are all empty. |
+| `The password needs at least 6 characters.` | The initial password is shorter than 6 characters. |
+| `Only digits, English letters and special characters are allowed (no spaces or Chinese characters).` | The initial password contains spaces, Chinese characters, or other disallowed characters. |
+
+When the engine rejects creation, the dialog shows the reason at the bottom and stays open, so the entries can be corrected and retried; when the deployment's identity service is read-only, it shows `The engine identity service is read-only: this deployment does not allow changes to users, groups or memberships. Ask an operator to check the engine configuration.`
+
+### 4.3 Account handoff
+
+After successful creation, the dialog shows `User id`, `Initial password` (and the name and email if filled in) and offers `Copy account details`. The initial password is visible only now and cannot be viewed again after the dialog is closed; afterwards the user's password can only be reset through `Update user password`. `Done` closes the dialog; before closing, the list has already refreshed and returned to page 1.
+
+## 5. User detail drawer
+
+Selecting any row in the list opens it. The drawer header shows the user ID and, when a name is set, the name; it opens on the `Profile` tab, and the other three tabs load when switched to.
+
+### 5.1 Profile
+
+| Item | Description |
+| --- | --- |
+| Editable fields | `First name`, `Last name`, `Email`. The user ID appears in the drawer header, not in the form, and cannot be changed. |
+| Validation | The three cannot all be empty; any single one may be left empty or cleared. When all are empty it shows `First name, last name and email cannot all be empty (any single one may be cleared).` |
+| `Save` | Available only when something has changed and validation passes; when nothing has changed it shows `Nothing changed yet.` |
+| Save result | On success it shows `Profile of {name} updated.`, where `{name}` is the user ID; the drawer header and the list behind it refresh together. On failure it shows `Operation failed: {message}` and keeps the entries. |
+
+### 5.2 Groups and tenants
+
+The two tabs list only the relations the user joined directly; `Tenants` does not include tenants inherited through groups.
+
+| Item | `Groups` | `Tenants` |
+| --- | --- | --- |
+| List columns | `Group id`, `Name` | `Tenant id`, `Name` |
+| Add | `Add to group` opens the [member picker](/en/reference/admin/organization/#43-member-picker) to choose from existing user groups. | `Add to tenant` opens the member picker to choose from existing tenants. |
+| Remove | The remove action in a row opens a confirmation dialog; confirming removes the user from that group. | Same, for a tenant. |
+
+Removing only ends the user's relation with the group or tenant: the group or tenant itself is not deleted, other members are unaffected, and the user can be added again when needed. When adding or removing fails, the reason is shown at the action; a read-only identity service shows the read-only notice.
+
+### 5.3 Permissions
+
+Read-only tab listing the application-level authorizations granted directly to this user. It is not the user's complete set of effective permissions.
+
+| Column | Meaning |
+| --- | --- |
+| `Resource` | Resource type, here `Application`. |
+| `Resource id` | ID of the authorized resource; `*` is shown as `All` and means all instances of that type. |
+| `Authorization type` | `Grant` adds permissions on top of the baseline; `Revoke` subtracts permissions from the baseline; `Global` sets the baseline for all users. |
+| `Permissions` | Permission identifiers, shown as-is in English (for example `READ`); when the record lists no permissions it shows `(this entry lists no permissions)`. |
+
+Authorizations of other resource types, authorizations inherited through groups, and global authorizations (which apply to all users and belong to no specific user) are not listed here; whether a `Revoke` record actually takes effect depends on the engine configuration. An empty tab therefore does not mean the user has no permissions.
+
+## 6. Unlock user dialog
+
+Used to clear the lock placed on a user after repeated failed sign-ins. It only unlocks: the user's password and profile are unchanged; when the user was not locked, the operation changes nothing.
+
+| Item | Description |
+| --- | --- |
+| Success | Shows `{name} has been unlocked.`, where `{name}` is the user ID; the list refreshes. |
+| Failure | The dialog stays open and shows `Unlock failed: {message}`. An insufficient-permission message means the signed-in account is not an engine admin, regardless of whether the user is locked. |
+
+## 7. Update user password dialog
+
+| Field | Rules |
+| --- | --- |
+| `New password` | Required; at least 6 characters; only digits, English letters, and English special characters (no spaces, Chinese characters, or other full-width characters); digits, letters, and symbols do not all need to be present; leading and trailing spaces are not trimmed and count as disallowed characters. A non-compliant entry shows `The password needs at least 6 characters.` or `Only digits, English letters and special characters are allowed (no spaces or Chinese characters).` |
+| `Confirm new password` | Must match `New password`; a mismatch shows `The two new passwords do not match.` |
+| `Your own password` | Required; enter the password of the currently signed-in account (your own), not the old password of the user being changed. |
+
+`Update user password` is available when `New password` is valid, both entries match, and `Your own password` is filled in. On success it shows `Password of {name} updated.` and refreshes the list; on failure the dialog stays open and shows `Operation failed: {message}`.
+
+## 8. Delete user dialog
+
+Uses the [danger confirmation](/en/reference/admin/organization/#42-danger-confirmation-for-deletion) dialog; confirming requires typing the user's user ID exactly (case-sensitive).
+
+| Item | Description |
+| --- | --- |
+| Consequence | Permanently deletes the user, cannot be undone; the user's group memberships are removed as well. |
+| Success | Shows `{name} deleted.`, where `{name}` is the user ID; the list refreshes. |
+| Failure | The dialog stays open and shows the failure reason from the engine; entries can be corrected and retried, or the operation canceled. |
+
+## 9. Related operations
+
+* [How to create a single user and hand over the initial account](/en/howto/admin/user-create/)
+* [How to import users in bulk from Excel](/en/howto/admin/user-import/)
+* [How to unlock a user or reset their password](/en/howto/admin/user-recover/)
+* [How to create a group and add members](/en/howto/admin/group-create/)

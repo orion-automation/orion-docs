@@ -1,0 +1,222 @@
+---
+title: Decision editor reference
+description: Toolbar, DRD and decision table views, hit policies, columns, simulation, Excel rule import, deployment, and AI help.
+sidebar:
+  order: 11
+---
+
+The decision editor is used to write decision models (DMN): switch between the decision requirements diagram (DRD), decision tables, and literal expressions, configure input and output columns, rules, and hit policies, and check rules with simulation or the AI assistant. For how to create and open resources, see [How to manage business apps and resources](/en/howto/build/app/).
+
+## 1. Entry points and view differences
+
+Entry points sit in the business app's left `Design` section → `Decision` folder, and include `New Decision` and `Import`. After creation, a minimal decision table opens with 1 input column, 1 output column, and 1 rule; you can switch to the DRD or literal expression in the same model, or rename, add columns, and add rules directly.
+
+| View mode | Effect on this editor |
+| --- | --- |
+| Designer view | The left file tree does not show the `Decision` folder; neither the toolbar nor `More actions` shows `Deploy`; all other features remain. |
+| Developer view | Shows the `Decision` folder and `Deploy`; the decision editor has no XML code view. |
+
+## 2. Toolbar
+
+On narrow screens, low-frequency buttons collapse into `More actions`; this menu appears only when at least one button has been collapsed.
+
+| Control | Effect and result |
+| --- | --- |
+| `Save` | Writes the current content to the current resource version; unavailable when there are no changes or while saving. Shortcut ⌘/Ctrl+S. |
+| `Save as` | Saves the current content as a new decision resource. |
+| `Versions` | Shows the auto-saved history on this device and online versions, which can be restored to the canvas or preview. |
+| `Undo` / `Redo` | Covers ordinary edits and whole-model replacements caused by importing DMN or restoring a historical version. |
+| `Zoom out` / zoom percentage / `Zoom in` / `Fit to viewport` / `Fullscreen edit` | Adjusts canvas zoom, fits the whole model into the visible area, or switches to fullscreen editing; in fullscreen, the entry becomes `Exit fullscreen edit`. |
+| `Simulation` | Opens the simulation panel to evaluate the decision table on the current canvas. |
+| `Properties` | The entry in DRD view; expands or collapses the properties panel on the right. |
+| EN switch | The entry shown in decision tables and literal expressions; switches the language of the properties panel text. |
+| `Import` | Imports a `.dmn` or `.xml` file and replaces the current editing content; see Import and export below. |
+| `Import rules from Excel` | Shown only in the decision table view; converts spreadsheet data into rules in bulk. |
+| `Download` | Exports the current canvas as a `.dmn` file. |
+| `Export to Excel` | Available in every view; exports all decision tables of the whole model. |
+| `Deploy` | Shown only in Developer view; opens the deploy dialog. |
+| `Document` | Opens a Markdown document view that covers the editing area. |
+| `AI Assistant` | Opens the `Stella^ai` decision table design assistant on the right. |
+| `More actions` | Holds buttons that are not shown on narrow screens; has no category headings. |
+
+## 3. The three views
+
+| View | Content and editable items | Switch entry |
+| --- | --- | --- |
+| DRD (decision requirements diagram) | Create elements and connections from the left panel; elements can be dragged to arrange the layout; the properties panel can be opened | `View DRD` in a decision table or literal expression |
+| Decision table | Maintain input and output columns, rules, annotations, and the hit policy in a table; scrolls horizontally | Double-click a decision node in the DRD, or use `Open decision table` in the element context menu |
+| Literal expression | A single expression editor; the default expression language is FEEL, and FEEL, JUEL, Groovy, and JavaScript are available | `Open literal expression` in the DRD element context menu |
+
+The DRD left panel provides the following elements and actions:
+
+| Action | Effect |
+| --- | --- |
+| `Create decision`, `Create input data`, `Create knowledge model`, `Create knowledge source` | Places the corresponding element in the diagram |
+| `Append decision`, `Append input data`, `Append business knowledge model`, `Append knowledge source` | Appends a connected node to an existing element |
+| `Add text annotation`, `Connect to other element` | Adds an annotation element or creates a connection between two elements |
+| `Open properties panel` | The entry in the element context menu; opens the property settings for that element |
+
+Element types include decision, input data, knowledge source, business knowledge model, decision service, annotation, decision table, literal expression, function call, context, function definition, relation, and list. The common fields in the properties panel are as follows:
+
+| Field | Meaning |
+| --- | --- |
+| `Decision name` | Name of the current decision in the model. |
+| `Definition name`, `Definition ID` | Name and identifier of the decision definition; a validation message appears when the ID is empty, duplicated, contains spaces, or has an invalid format. |
+| `Version tag` | A custom tag used to distinguish versions. |
+| `Documentation` | Descriptive text for the decision. |
+| `History cleanup`, `Time to live` | The switch for history cleanup and the number of days to keep; once set, they take precedence over engine configuration. |
+| `Expression language` | The expression language used by this decision. |
+
+The literal expression view contains the expression text, a variable table (`Variable name`, `Variable type`), `Edit formal parameters`, `Function kind`, and `Documentation`.
+
+## 4. Decision table
+
+### 4.1 Columns, rules, and cells
+
+| Object | Available actions |
+| --- | --- |
+| Input column | `Add input`; add an input column to the left or right; `Remove input column`; `Move Input`; cut, copy, and paste input columns |
+| Output column | `Add output`; add an output column to the left or right; `Remove output column`; `Move Output`; cut, copy, and paste output columns |
+| Rule | `Add rule`, `Add rule above`, `Add rule below`, `Remove rule`, `Move rule`, copy, cut, and paste rules |
+| Annotation column | The `Annotation` column records rule notes; cells can carry a note |
+
+Deleting an input or output column also discards the rule cell contents for that column.
+
+| Column property | Applies to | Meaning |
+| --- | --- | --- |
+| `Input label`, `Input expression`, `Input type` | Input column | Display name, value expression, and data type of the input column |
+| `Input values` | Input column | List of allowed values. |
+| `Input variable` | Input column | Variable name the input corresponds to. |
+| `Predefined values` | Input column (available for string columns) | Preset dropdown candidates; can be added one at a time or cleared entirely; duplicates show `Value already exists`. |
+| `Output name`, `Output label`, `Output type` | Output column | Name, label, and data type of the output column |
+| `Output values` | Output column | Allowed output values. |
+| `Output order` | Output column | Order of multiple output values. |
+| `Priority` | Output column | Priority value among matching rules. |
+
+Data types include `string` (text), `number` (numeric), `boolean` (boolean), `date`, `dateTime` (date and time), `time`, `dayTimeDuration` (day-time duration), and `yearMonthDuration` (year-month duration). Rule cells can configure `Test type` and comparison operators (such as `Before`, `After`, `Between`, `Include`, `Exclude`, `Equals`, `Less`, and `Greater`); strings must use double quotes.
+
+### 4.2 Hit policy
+
+| Hit policy | Meaning | Restriction |
+| --- | --- | --- |
+| `Unique` | Rules do not overlap; at most one rule matches each time. | — |
+| `First` | Rules may overlap; the first matching rule is taken. | — |
+| `Priority` | Rules may overlap; the rule with the highest priority is taken. | Only 1 output column is allowed, and the output column can set `Output order`. |
+| `Any` | Rules may overlap, but outputs of matching rules must be the same. | — |
+| `Collect` | Returns the list of output values of all matching rules. | Can use the `Collect (Count)`, `Collect (Sum)`, `Collect (Min)`, and `Collect (Max)` aggregation variants; with aggregation, only 1 output column is allowed. |
+| `Rule order` | Outputs all matching values in rule order. | — |
+| `Output order` | Outputs all matching values in descending output priority. | Only 1 output column is allowed. |
+
+Changing the hit policy changes the matching result of the engine after deployment, so rules need to be checked accordingly.
+
+## 5. Simulation
+
+`Simulation` opens a floating panel that evaluates the decision table on the current canvas (including unsaved changes).
+
+| Control | Description |
+| --- | --- |
+| `Select decision` | Lists the decision tables in the current DMN that can be evaluated. |
+| `Input context (JSON)` | Keys are generated automatically from the inputs of the selected decision; complex expressions need keys added manually; when switching decisions, values of keys with the same name are kept. |
+| `Format` | Formats the input JSON. |
+| `Evaluate` | Runs one evaluation with the current canvas. |
+| `Result` | Read-only JSON result; when no rule matches it shows `(No rule matched)`. |
+
+Invalid input shows `Input context is not valid JSON` or `Input context must be a JSON object`; when the current model has no evaluable decision table it shows `No evaluable decision table found`, and when the canvas content cannot be used for evaluation it shows `Could not export DMN XML`. Simulation covers decision tables only and does not replace a test run on the engine after deployment.
+
+## 6. Import and export
+
+### 6.1 DMN file
+
+`Import` accepts `.dmn` and `.xml`, and supports DMN 1.2 and 1.3 (1.2 is imported as 1.3-compatible automatically, which the success message states); DMN 1.1 and earlier are not supported. Importing replaces the whole current canvas content and is not saved yet; this step is recorded in the undo history.
+
+| Message | Meaning |
+| --- | --- |
+| `Imported {name} and replaced the current content (not saved yet)` | Import succeeded; the content is waiting to be saved |
+| `The file is empty — nothing to import`, `This file is not valid XML and cannot be parsed` | The file is empty or its content cannot be parsed |
+| `This is not a BPMN / DMN file: the root element or namespace is not recognized` | The file type is not recognized |
+| `This is a BPMN file, not a DMN file` | A BPMN file was selected |
+| `This DMN file uses DMN 1.1 or older — only DMN 1.2 / 1.3 can be opened (1.2 is auto-migrated)` | The version is too old |
+| `This file has no decision — there is nothing to import` | The file contains no decision |
+| `Import failed: {message}`, `Import failed and the canvas content was cleared and cannot be restored automatically — reload the page to reopen this file` | Import did not complete; in the second case the canvas content is lost and the file has to be reopened after reloading |
+
+`Download` exports the current canvas as a `.dmn` file.
+
+### 6.2 Excel rules
+
+`Import rules from Excel` works only on the currently open decision table and cannot import across decision tables or decisions; opening it in a view other than the decision table shows `Open the decision table you want to import into first.`
+
+| Item | Rule |
+| --- | --- |
+| File format | `.xlsx`, `.xlsm`, `.csv`; legacy `.xls` is not supported and must be saved in a new format |
+| Row limit | Up to 500 rows; empty sheets or files with no worksheet are rejected |
+| Column headers | The first row is treated as the header row by default; clear `First row is headers` to recompute the suggested mapping |
+| `Download template` | Generates an empty `.xlsx` sheet from the current decision columns, with column headers in the first row; when an annotation column is selected, it is included |
+
+| Area | Effect and rules |
+| --- | --- |
+| `Column mapping` | Chooses the matching Excel column for each input and output decision column, and an unmapped column shows `Skip`; by default a suggested mapping is given by column name; `Rule note` is optional |
+| Appending new columns | Unused Excel columns can be marked `+Input` or `+Output` to append as new columns, and an appended column can be removed with `Remove`; new input columns need an `Expression`, new output columns need a `Variable`, and the type is inferred from the data and can be changed to `string`, `number`, `boolean`, `date`, or `date and time` |
+| Preview | Shows the first 6 rules to be imported |
+| Problem list | Lists rows and columns that were not imported and why, including unmapped columns, empty outputs, invalid unary tests, invalid expressions, and values that do not match the column declaration |
+| Write mode | `Append after the existing rules` or `Replace the existing {count} rules`; appends by default when the table already has rules, otherwise replaces by default |
+| Confirmation | `Import {count}`; invalid rows are skipped and listed in the problem list, while the remaining valid rows are written normally |
+
+On success it shows `Imported {count} rules`; if the whole batch fails it shows `Import failed`. Empty rows are skipped automatically.
+
+### 6.3 Exporting to Excel
+
+`Export to Excel` is available in any view and exports all decision tables of the whole model. Each decision table becomes one rules worksheet (the first row is column headers, one rule per row), plus a `Columns` worksheet listing decision, hit policy, kind, title, expression, data type, allowed values, and input variable; columns of decisions that are not decision tables go into `Other decisions`.
+
+When the model has no decision table it shows `This model has no decision table yet, so there is nothing to export.`; on success it shows `Exported {count} decision tables`.
+
+## 7. Deploying to an engine
+
+`Deploy` opens the `Deploy to engine` dialog and is available only in Developer view; when the current decision model has no deployable content it shows `This decision model has no content to deploy yet`.
+
+| Item | Description |
+| --- | --- |
+| `Deploy engine` | Chooses an engine from `My Engines` and shows the `Engine URL` and authentication method (`Basic auth` or `No auth`); when no engine is available it offers an `Open “My engines”` entry |
+| `Contents` | The current decision file (`.dmn`) and its size; cannot be removed, and no other files can be added |
+| `Deployment name` | Optional; defaults to the file name of the current resource |
+| `Cancel` / `Deploy` | Shows `Deploying…` after submitting; on success it shows `"{name}" was deployed` and refreshes the `Run` section on the left; on failure the dialog stays open and shows the reason |
+
+| Failure | Meaning |
+| --- | --- |
+| `Choose an engine to deploy to first.` | No target engine selected |
+| `The URL of “{engine}” is not a valid http(s) address. Fix the engine URL in “My engines”.` | The engine URL format is invalid |
+| Authentication failure | Username, password, or deploy permission does not match; check `My Engines` |
+| Engine API not found | The URL is incorrect; it should be the engine root URL, not an API path |
+| Cannot connect | The network is unreachable, cross-origin requests are blocked, or the request timed out |
+| Credentials cannot be read | There are no locally stored credentials for this engine; re-enter and save them in `My Engines` |
+
+The deploy dialog does not modify engine configuration; after a failure, fixes are made in `My Engines`.
+
+## 8. AI decision table design assistant
+
+`AI Assistant` opens the `Stella^ai` panel on the right; its width can be dragged to resize. The header provides `Expand to full screen`, `View current capabilities`, `Reset conversation`, and `Close assistant`.
+
+| Capability | Description |
+| --- | --- |
+| Hit policy | Sets `Unique`, `First`, `Priority`, `Any`, `Collect`, `Rule order`, or `Output order`; `Collect` can change the aggregation (`Sum`, `Max`, `Min`, `Count`) |
+| Input and output columns | Adds or adjusts column labels, FEEL expressions, types, allowed values, and input variables |
+| Rules | Generates, rewrites, or appends rules from a business description so that unary tests and output values match the column types and allowed values |
+
+The assistant reads a summary of the current decision table (hit policy, columns, rules) and changes only the decision table currently being edited.
+
+* Does not change the decision name, decision table name, DRD shapes, or literal expressions, does not change other decision tables, and does not generate DMN XML.
+* Unary tests do not use `and`, `or`, or `if`; intervals are written in forms such as `[30..40)`, and multiple conditions are split into multiple columns; strings use double quotes, and dates use `date("...")`.
+* The number of columns must match the number of cells in each rule, and values must match column types and allowed values; requests that do not meet these constraints are rejected with a reason.
+* Each change goes into the undo history and can be undone with `Undo` or ⌘Z; changes stay in the draft first and are written to the resource version only after `Save`.
+* Each reply shows `{count} applied` or `Failed`; when nothing changed it shows `The decision table was not changed.`
+* `Reset conversation` deletes the conversation history, while changes already written to the decision table are kept; conversations are stored separately by decision file and by the element in the current view, up to 100 conversations.
+* Images and document attachments are supported; the footer shows `Stella^ai is an AI application. Its output may be inaccurate.`
+
+`View current capabilities` opens the capabilities dialog, which lists the currently supported capabilities and test examples, and notes that the decision name, decision table name, and DRD shapes are not changed, that all changes can be undone, and that rule semantics still need to be reviewed before saving.
+
+## 9. Decision document
+
+`Document` opens a Markdown document view that covers the editing area, supporting rich text editing, Markdown source, export, and version selection; the document is attached to the decision resource and saved with the resource. The AI document assistant inside the document can read the full definition of decision elements, requirement relations, what depends on them, associated annotations, and the hit policy, to write and organize decision notes, without changing the decision table or the DRD. The document AI and the `AI Assistant` on the toolbar are two separate entry points.
+
+## 10. Related tasks
+
+* [How to manage business apps and resources](/en/howto/build/app/)

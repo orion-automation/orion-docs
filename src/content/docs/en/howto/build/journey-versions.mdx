@@ -1,35 +1,39 @@
 ---
 title: How to save and restore journey map versions
-description: Save snapshots in Version history, restore a version after mistakes, and use the pre-restore backup to undo a restore.
+description: Save named snapshots in Version history, restore a version after a mistake, and use the backup to undo a restore.
 sidebar:
   order: 88
 ---
 
-After this guide, you will keep a restorable journey map version before a review and know how to restore after a mistake while keeping the pre-restore backup. For how version entries look, the retention cap, and confirmation text, see [Customer journey map interface reference](/en/reference/lab/journey-map/).
+When you finish, you have a restorable journey map snapshot before a review, and you know how to restore after a mistake while keeping the pre-restore backup. For how version entries look, the retention cap, and confirmations, see [Customer Journey Map interface reference](/en/reference/lab/journey-map/).
 
 ## Prerequisites
 
-* A customer journey map is open and the current edits are auto-saved (the header shows **Saved**).
-* You are in edit mode; **Version history** is in the canvas **More actions** menu and is not available in Report mode.
+* A customer journey map exists; Version history is available only in edit mode, not in Report mode.
+* Current changes are auto-saved and the header shows `Saved`.
 
 ## Steps
 
-1. Finish this round of edits and confirm the header save status shows **Saved**.
-2. Select **More actions** (three dots) on the toolbar and choose **Version history** to open the Version history dialog.
-3. In **What changed**, enter a recognizable note (for example `the version reviewed on Friday`), then select **Save version** or press Enter in the field.
-4. Confirm a new entry at the top of the list showing the note, save time, and step count; you can save again before the next editing round. Each map keeps up to 20 versions, and older snapshots are cleared beyond that.
-5. To return to a version, select **Restore** on the right of that entry; the hint `Restoring overwrites current content (a backup is saved first).` expands below it. Select **Restore now**. The dialog closes and the canvas shows that version.
-6. If you restored the wrong version, reopen **Version history**, find the entry noted `Auto backup before restore`, and select **Restore** again to return to the content before the restore.
-7. Remove versions you no longer need with the delete icon that appears on hover (**Delete version**); deleting a version does not change the current map. Close the dialog and confirm the current content is auto-saved.
+1. Open this map, finish this round of edits, and confirm the header shows `Saved`.
+2. Select `More` on the toolbar and choose `Version history`.
+3. Enter a recognizable note in `What changed` and select `Save version`, or press Enter in the field. When the note is empty, the list uses the save time as the title.
+4. A new snapshot appears at the top of the list with its note, save time, and step count. Each journey map keeps up to 20 snapshots; beyond that, the oldest snapshots (including automatic backups) are cleared.
+5. To return to a version, select `Restore` on that entry, confirm the prompt, and select `Restore now`. Before restoring, the current content is saved automatically as a snapshot with the note `Auto backup before restore`, then the selected version is restored and the dialog closes.
+6. If you restored the wrong version, reopen `Version history`, find the `Auto backup before restore` entry, and select `Restore` again.
+7. For a snapshot you no longer need, select its delete icon to delete it immediately; it does not change the current journey map or affect other snapshots.
+
+:::caution[Restoring overwrites the current content]
+Restore overwrites the current content as a whole with the selected version; it does not merge item by item. Every restore first automatically saves the current content as an `Auto backup before restore` snapshot, so you can go back if you restored the wrong version. Deleting a single snapshot cannot be undone.
+:::
 
 ## Expected result
 
-* Version history keeps the snapshot noted `the version reviewed on Friday`; the canvas matches it, or keeps later edits that have been saved.
-* After a restore, a version noted `Auto backup before restore` appears at the top of the list so you can undo the restore.
-* After deleting a version, the entry disappears from the list while the current map and other versions are unaffected.
+* Version history keeps your named snapshot; reopening shows its note, save time, and step count.
+* After a restore, an `Auto backup before restore` entry appears at the top of the list and can undo the restore.
+* After deleting a snapshot, the entry disappears from the list while the current journey map and other snapshots are unaffected.
 
 ## Related reading
 
-* [Customer journey map interface reference](/en/reference/lab/journey-map/): controls in the Version history dialog and restore confirmation.
-* [About Customer Journey Maps](/en/bestpractices/aboutjourneymap/): auto-save vs manual version snapshots.
+* [Customer Journey Map interface reference](/en/reference/lab/journey-map/): controls in the Version history dialog and restore confirmation.
+* [About Customer Journey Maps](/en/bestpractices/aboutjourneymap/): auto-save vs. manual snapshots.
 * [How to review a journey with Overview and Report mode](/en/howto/build/journey-review/): take a version snapshot into a review.

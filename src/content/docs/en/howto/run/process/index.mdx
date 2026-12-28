@@ -1,0 +1,38 @@
+---
+title: How to find a process definition and open its details
+description: Find a process by name, key, or filter and open its detail page to view its diagram and version data.
+sidebar:
+  order: 1
+---
+
+The process definition detail page is the main entry point for viewing how each version of a process runs, starting instances, and doing maintenance. When you finish, you are on the detail page of the target process, seeing the diagram and data tabs of the current version. For complete controls see [Process definitions interface reference](/en/reference/run/process/); for background see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin`, and you can open the Run module.
+* The target process has been deployed and has at least one version.
+
+## Steps
+
+1. Enter `Run` from the top application menu and click `Process Definitions` in the left sidebar to open the process definition list.
+2. Use the `All`, `With Running`, `With Incidents`, and `Needs Attention` tabs at the top of the list to narrow the range; you can also type part of the process name or definition Key in the search box, and the list filters immediately.
+3. Click the target process row to open the detail page of that process definition; if the target is not on the current page, use `Previous page` and `Next page` at the bottom of the list.
+
+## Expected result
+
+* The upper half of the detail page shows the diagram of the currently selected version, with the toolbar in the upper-right corner; the lower half is the information panel, with the tab bar at its top.
+* The definition info strip shows `Process Name`, `Version`, suspension state (`Not Suspended` or `Suspended`), tenant, `Version Tag`, `History TTL`, `Definition ID`, `Deployment ID`, and so on; fields that do not fit are collected in `Process Definition Summary`, opened from `…` at the right end, where clicking a value copies it.
+* By default the latest version is selected and the `Runtime` view is open, with tabs `Process Instances`, `Incidents`, `Called Processes`, `Called Decisions`, `Job Definitions`, `User Tasks`, and `Collaboration`. For the tabs after switching to `History`, see [How to switch views and versions and refresh data](/en/howto/run/process/view/).
+* The toolbar provides, for the current version, `Start Process`, `Suspend Definition` / `Activate Definition`, `Migrate`, `Modify instances`, `Analyze`, `More actions`, `Refresh`, `Auto refresh`, `Current Version v{version}`, and `Runtime` / `History`; after switching to `History`, `Migrate` and `Modify instances` are replaced by `Restart instances`.
+
+:::caution[The row menu deletes more]
+In the process list, `Delete all process definitions` under `More actions` at the right end of each row deletes **all versions** of that definition Key and cannot be undone; `Delete Process Definition` in the detail toolbar deletes only the currently selected version. Before you act, check the scope stated in the confirmation dialog.
+:::
+
+## Related reading
+
+* [How to switch views and versions and refresh data](/en/howto/run/process/view/): switch between Runtime and History, select a version, and refresh.
+* [How to search process instances](/en/howto/run/process/find-instance/): search process instances by condition.
+* [How to start a process](/en/howto/run/process/start/): start a new instance from the current version.
+* [How to suspend or activate a process definition](/en/howto/run/process/suspend/): pause or resume the current version.
+* [Process definitions interface reference](/en/reference/run/process/): complete control reference for the list and detail page.

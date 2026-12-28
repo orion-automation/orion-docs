@@ -1,0 +1,68 @@
+---
+title: How to monitor a running process instance
+description: Check state, variables, incidents, jobs, and tasks in the Runtime view, and intervene when needed.
+sidebar:
+  order: 4
+---
+
+For a process instance that is still running, use the `Runtime` view to see where it is now and whether it has incidents, and to intervene directly when needed. For the page shell, see [Process instance interface reference](/en/reference/run/process-instance/); for the full fields of the tabs and dialogs, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin` and can open the Run module.
+* The target instance is still running. Finished instances are in the History view; see [How to review the history of a process instance](/en/howto/run/process/instance-history/).
+
+## Steps
+
+### 1. Open the instance details
+
+1. Open the detail page of the target instance through either entry point:
+   * `Process Definitions` on the left → open a process definition detail → in the `Process Instances` tab, click the row of the target instance;
+   * Click the instance ID in `Incident Process Instances` on the `Dashboard` or in its subviews.
+2. Confirm the segmented control in the upper-right corner is on `Runtime`. Check the summary below the tab bar: `Business Key`, `State` (`Running` or `Suspended`), `Start Time`, `End Time`, and `Started by`; for full information click `Show full instance information`, or open the `Overview` tab to see grouped fields, where `Root instance ID` and `Super instance ID` open the corresponding instances.
+
+### 2. Locate problems by symptom
+
+3. Switch to the tab that matches what you need to check (the number after a tab name is the current record count of that list; the `Agents` tab appears only when there are execution records):
+   * `Variables`: search current variables by name and click a value to see its details; Bytes and File types offer `Download file`; in the `Variable actions` menu at the end of a row you can `Update` or `Delete`. Deleting a variable cannot be undone, and binary values cannot be changed here.
+   * `Incidents`: filter by `Incident type` and click an incident message to open `Incident Detail` to see the error and context; click the failed activity to highlight it on the diagram. You can also add or edit an annotation for an incident. For debugging ideas, see [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/).
+   * `Jobs`: filter by state or type; on a row you can `Execute now`, `Set retries`, adjust the due date and priority, or `Suspend job` / `Activate job`. `Execute now` cannot be undone; full stack traces are in `Job Logs` in the History view.
+   * `User Tasks`: see task state, assignee, priority, and due date; on a row you can `Complete task`, claim or set the assignee, delegate, `Throw BPMN error`, or `Throw BPMN escalation`. While the instance is suspended these actions are unavailable, so activate the instance first; `Complete task` pushes the process past this step and cannot be undone.
+   * `External Tasks`: filter by lock, retry, and suspension state; on a row you can complete the task, report failure, throw a BPMN error, extend the lock, unlock, or adjust remaining retries and priority. While the instance is suspended, the engine rejects completing, reporting failure, throwing an error, and extending the lock; full error details are in `External Task Logs` in the History view.
+   * `Called Process Instances`: see subprocesses started by this instance; click a row to open the child instance, or click the process definition to open the definition details.
+   * `Agents`: see agent executions started by this instance; click a row to open the execution details; for finished executions switch to the History view.
+4. Common symptoms can be checked in this order:
+   * The process is stuck at a step: first check `Incidents`, then whether `Jobs` has jobs with retries exhausted or suspended jobs, and finally whether `User Tasks` has pending tasks.
+   * An external system never calls back: check the lock state, remaining retries, and error message in `External Tasks`.
+   * A variable value is wrong: check the current value in `Variables` and update it if needed.
+   * A subprocess failed or did not start: open the child instance in `Called Process Instances` to investigate.
+   * The main process is still running but seems idle: check `Agents` for running calls.
+
+### 3. Intervene when needed
+
+5. Use the toolbar actions to handle the instance itself, confirming in the dialog before submitting:
+   * `Suspend` / `Activate`: suspending also pauses jobs, external tasks, and timers; activating resumes running, and timers that are already due fire immediately.
+   * `Add variable`: fill in the variable name, type, and value in the `Variables to write` table; after saving, the variables are written to the root scope of the instance; if it fails partway, values already written cannot be rolled back automatically.
+   * `Send message`: fill in the required `Message name` and optional `Variables to inject`; after submitting, a batch delivers the message asynchronously, so refresh later to see the change.
+   * `Modify instances`: jumps to the process modification page; select the instances to change in the scope step as described in [How to edit a running process instance](/en/howto/run/process/modify/).
+   * `Terminate process instance`: after confirmation the instance stops immediately while its history is kept; in the dialog you can adjust whether to delete subprocesses, whether to trigger listeners, or whether to run input/output mappings as needed.
+6. If an operation fails, the dialog stays open and shows the reason; handle the prerequisite state as prompted (for example, activate the instance first, or let the assignee handle the task) before submitting again.
+7. To get the latest data, click `Refresh` or turn on `Auto refresh` (refreshes every 3 seconds; paused while the browser tab is in the background and catches up immediately when you switch back).
+
+## Expected result
+
+* From the overview and each tab, you can tell which kind of object the instance is stuck on: variables, incidents, subprocesses, jobs, user tasks, external tasks, or agents.
+* After an intervention succeeds, the corresponding message appears and the state, tab counts, and related tables refresh in place; on failure, the dialog stays open and shows the reason.
+* To push failed jobs forward, see [How to monitor and control the Job Executor](/en/howto/run/job/) and [How to create a batch](/en/howto/run/batch/); when the instance ends or you need to check the full trace, go to [How to review the history of a process instance](/en/howto/run/process/instance-history/).
+
+:::caution[Confirm irreversible actions first]
+`Terminate process instance` stops the instance immediately; `Add variable` and `Send message` change running business data; `Execute now`, `Complete task`, and deleting variables cannot be undone either. Check the instance ID and the action before executing; when the impact is large, you can `Suspend` the instance first to freeze it and handle it afterwards.
+:::
+
+## Related reading
+
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): tab overview and all dialog fields.
+* [Process instance interface reference](/en/reference/run/process-instance/): page shell, overview, and view switching.
+* [How to search process instances](/en/howto/run/process/find-instance/): find the target instance first.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): view the full history trace.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): troubleshoot and control jobs and the thread pool.

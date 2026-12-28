@@ -1,0 +1,28 @@
+---
+title: Process instance · History · Executed decision instances tab
+description: "Decision evaluations of this instance in the History view: evaluation time, collect results, and drill-down links."
+sidebar:
+  order: 32
+---
+
+The `Executed Decision Instances` tab appears only in the History view. It lists a record of every decision evaluation on this process instance, to check which decisions the process actually called and what results they produced. The Runtime view has no such tab. For the page shell, see [Process instance interface reference](/en/reference/run/process-instance/); for toolbar actions and the tab overview, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Decision instance list
+
+| Column | Meaning |
+| --- | --- |
+| `Decision definition` | Name and version of the decision table that was evaluated; selecting it opens the detail page of that decision definition. |
+| `Decision instance` | Identifier of this evaluation; selecting it also opens the decision definition detail page and goes directly to this record, to see the input and output values of the evaluation. |
+| `Evaluation time` | Local time when the evaluation took place; newest first by default. |
+| `Activity` | The process activity that started this evaluation; `—` when no activity was recorded. |
+| `Collect result` | The combined result when the decision table matched several rules and uses the collect (`COLLECT`) strategy; other hit policies have no collect value and show `—`, which differs from a result of `0`. |
+| Expand column | Expands the remaining raw fields (process instance ID, activity instance ID, removal time, tenant ID, and so on); each cell can be copied. Input and output values are not in the list; they are reached through `Decision instance` or `Decision definition`. |
+
+An empty list does not necessarily mean the process executed no decisions: when the engine does not have full (FULL) history enabled, evaluations are not recorded and no error is raised; a business rule task drawn on the diagram without a DMN decision reference also produces no decision instance. The empty state on the page gives both of these explanations.
+
+## 2. Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and the tab overview.
+* [Decisions interface reference](/en/reference/run/decision/): decision definition details, decision instance details, and decision history.
+* [How to view decision definitions and decision instances](/en/howto/run/decision/): opening a decision instance to check inputs and outputs.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): checking decision evaluations together with audit and variables.

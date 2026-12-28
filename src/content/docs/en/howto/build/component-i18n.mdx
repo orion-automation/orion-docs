@@ -1,34 +1,35 @@
 ---
 title: How to maintain component languages
-description: Maintain Chinese, English, and Japanese names, descriptions, and tags, using AI translation for empty entries.
+description: Fill names, descriptions, and tags in three languages, use AI translation, and know what shows when one is left empty.
 sidebar:
   order: 11
 ---
 
-Every component's name, description, and tags can be provided in Chinese, English, and Japanese; an empty language falls back to the default text. **Languages** in the detail header and **Edit name and description** in the list open the same dialog.
+When you finish, each component shows the name, description, and tags that match the reader's interface language, and a language without a translation still shows the default content. `Edit name & description` in the list's `Actions` menu and `Languages` in the component detail header open the same `Name, description and tags languages` dialog. For controls and fields, see [Capability Center list reference](/en/reference/build/capability-center/).
 
 ## Prerequisites
 
-* A component exists in the Capability Center and you can edit it.
-* At least one language has a name, description, or tags to translate from.
+* A component already exists in the Capability Center.
+* To use `AI translate`, fill in at least one entry in any language first as the translation source.
 
 ## Steps
 
-1. Open **Edit name and description** from the list's **Actions** menu, or select **Languages** next to the name in the detail header, to open **Name, description and tags languages**.
-2. Switch between **中文**, **English**, and **日本語** tabs and fill in **Name**, **Description**, and **Tags**; press Enter or comma to add a tag, and select the close button on a tag to remove it.
-3. Leave an entry empty to fall back to the record's default name, description, and tags; you do not have to fill all three languages.
-4. With empty entries in the current language, select **AI translate**: empty name, description, and tags are translated from the other filled languages; filled entries are never overwritten, and tags are translated only when the current language has no tag at all.
-5. Select **Clear this language** to empty the current tab.
-6. Select **Save** in the dialog; when editing directly on the detail page, also select **Save** in the header.
+1. In the Capability Center list, select `Edit name & description` from the `Actions` menu, or select `Languages` in the component detail header, to open `Name, description and tags languages`.
+2. Switch to `中文`, `English`, or `日本語`, and fill in `Name`, `Description`, and `Tags` for the current language. Press Enter or a comma after typing a tag to add it, and select the close button on a tag to remove it.
+3. Leave a language empty when it has no content yet; the interface shows the record's default name, description, and tags for that language.
+4. When the current language has empty entries, select `AI translate` to fill its empty name, description, and tags from other filled languages; filled entries are not overwritten, and tags are translated only when the current language has no tags at all.
+5. To clear everything in the current tab, select `Clear this language`.
+6. Select `Save`.
 
 ## Expected result
 
-* Each language tab shows how many of the three entries are filled; the count turns green when all three are complete.
-* AI translation shows "Translated N entries"; with nothing to translate it shows "Nothing to translate — fill at least one language first"; on failure it shows "AI translation failed: reason".
-* Saving from the list closes the dialog and refreshes the name, description, and tags in the list; failure keeps the entries and shows a reason.
-* Unsaved edits on the detail page show the unsaved marker; leaving asks for confirmation.
+* When you edit from the list, saving refreshes the name, description, and tags in the list immediately.
+* When you open the dialog from the detail page and save, the dialog closes and saves the current record at the same time, the same as selecting `Save` in the header once. If the detail page still has unresolved configuration problems, the current record is not saved; fix them on the detail page and then select `Save` in the header again.
+* After `AI translate` finishes, it reports how many entries were translated; when there is nothing to translate, it asks you to fill in at least one language first; filled entries are not changed.
+* When a language is left empty, the interface for that language shows the record's default name, description, and tags; you do not have to fill all three languages.
 
 ## Related reading
 
-* [Capability Center list reference](/en/reference/build/capability-center/)
-* [About the Capability Center](/en/bestpractices/aboutcapabilitycenter/)
+* [Capability Center list reference](/en/reference/build/capability-center/): the action menu and how the list displays components.
+* [About the Capability Center](/en/bestpractices/aboutcapabilitycenter/): the trade-offs behind multilingual display and component metadata.
+* [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/): creating and publishing components.

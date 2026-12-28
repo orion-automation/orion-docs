@@ -1,0 +1,36 @@
+---
+title: Process instance · History · Incidents tab
+description: "History view Incidents tab: incident type and state filters, state meanings, and differences from the Runtime tab."
+sidebar:
+  order: 31
+---
+
+The `Incidents` tab of the History view lists every incident that occurred on this instance (including resolved and deleted ones), so you can review where it got stuck and how it was later handled. The same-named Runtime tab shows only unresolved incidents and allows writing annotations; see [Process instance · Runtime · Incidents tab](/en/reference/run/process-instance-runtime-incidents/). For the page shell, see [Process instance interface reference](/en/reference/run/process-instance/); for the toolbar actions and tab overview, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Differences from the Runtime Incidents tab
+
+The `Activity`, `Incident Type`, and `Message` columns, the `Incident Detail` dialog, expanded raw fields, selecting an activity node to highlight it on the canvas, and selecting an incident type to filter by it are all the same as in the [Runtime · Incidents tab](/en/reference/run/process-instance-runtime-incidents/). The History view differs as follows:
+
+| Control or column | Behavior in the History view |
+| --- | --- |
+| Quick filter `Incident state` | A single-select set of filters not present in the Runtime view: `All`, `Open`, `Resolved`, `Deleted`. It combines with the `Incident type` filter (`All` / `Failed Job` / `Failed External Task`). |
+| `State` column | Replaces the `Annotation` column of the Runtime table and sits in the last column; the value is `Open`, `Resolved`, or `Deleted`. |
+| Annotation | Historic records are read-only, with no edit or clear action; an existing annotation can be seen in the expanded raw fields. |
+| `Occurred At` | Takes the creation time of the incident. |
+
+### 1.1 What the states mean
+
+| State | Meaning |
+| --- | --- |
+| `Open` | The incident is still open and awaiting handling. |
+| `Resolved` | The incident was resolved by a successful job retry or by a business action. |
+| `Deleted` | The incident record was deleted along with its process instance or batch. |
+
+Querying historic incidents requires the engine to run with FULL history; at a lower level the page reports that the query is unavailable, and the engine's history level has to be raised before viewing them.
+
+## 2. Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and the tab overview.
+* [Process instance · Runtime · Incidents tab](/en/reference/run/process-instance-runtime-incidents/): runtime incidents and reading or writing annotations.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): checking how incidents were handled or closed.
+* [Process definition · History · Incidents tab](/en/reference/run/process-history-incidents/): viewing historic incidents by process definition.

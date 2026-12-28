@@ -1,0 +1,58 @@
+---
+title: Process definition runtime view reference
+description: "The Runtime view of a process definition: seven tabs, counts and mini trend, definition info, and tab references."
+sidebar:
+  order: 4
+---
+
+Opening a process definition under Run › Process Definitions shows the `Runtime` view at the bottom. It summarizes what is happening right now for the **selected version**: which instances are still running, where incidents are, which jobs and user tasks are waiting, and which processes and decisions this version calls. All data is limited to the selected version; switching versions re-queries the lists and counts.
+
+For the page shell — view switching, version selection, refresh, and auto-refresh — see [Process definitions interface reference](/en/reference/run/process/). For what has already happened, see [Process definition history view reference](/en/reference/run/process-history/). For an overview of the Run module, see [About the Run module](/en/bestpractices/aboutrun/).
+
+## 1. Runtime tab bar
+
+### 1.1 Tabs and counts
+
+From left to right, the tabs are `Process Instances`, `Incidents`, `Called Processes`, `Called Decisions`, `Job Definitions`, `User Tasks`, and `Collaboration`. A count on a tab is the total under the current filters and is hidden when it is 0. The two views each remember their last active tab, so switching back from the other view returns to the same tab.
+
+| Tab | What it answers | Meaning of the count |
+| --- | --- | --- |
+| `Process Instances` | Which instances of this version are still running and what state each is in | Total unfinished instances under the current filters. |
+| `Incidents` | Which instances of this version have unresolved incidents | Total open incidents under the current incident type and selected diagram activity filters. |
+| `Called Processes` | Which process definitions this version statically calls through call activities | One row per resolved process definition, not the number of call activities. |
+| `Called Decisions` | Which decision definitions this version references through business rule tasks | One row per resolved decision definition; undeployed and dynamic references appear only in the notes below the table. |
+| `Job Definitions` | Which background job definitions this version has scheduled | Total under the current job type and selected diagram activity filters. |
+| `User Tasks` | Which user tasks are running on this version and can be handled directly | Total running user tasks for this process definition version. |
+| `Collaboration` | Which deployed process definitions are pointed at by other pools in the collaboration diagram | One row per referenced process definition. |
+
+`Called Processes`, `Called Decisions`, and `Collaboration` read the deployed process model of the current version and do not depend on whether anything is running.
+
+### 1.2 Mini trend and definition info
+
+To the right of the `Process Instances` tab title is a mini trend (gray while the tab is not selected). It counts the instances loaded on the current page by start time from oldest to newest in 10 coarse segments, only to show which part of the timeline most instances on this page fall into; it does not represent all instances or how they ended.
+
+Above all seven tabs is the definition info for the selected version: `Process Name`, `Version`, `Suspended` (`Suspended` or `Not Suspended`), `Tenant` (shown when the process definition has a tenant), `Version Tag`, `History TTL` (days), `Definition ID`, and `Deployment ID`. Selecting the definition ID or deployment ID copies it, and next to the deployment ID is a control that opens that deployment's details. When the width is not enough, a trailing `…` opens the `Process Definition Summary` overlay with all fields. After the info panel is collapsed, selecting any tab expands it again and restores its previous height.
+
+## 2. Tab references
+
+Filters, columns, row actions, dialogs, and status messages for each tab are documented on its reference page:
+
+| Tab | Reference page |
+| --- | --- |
+| `Process Instances` | [Process definition · Runtime · Process instances tab](/en/reference/run/process-runtime-instances/) |
+| `Incidents` | [Process definition · Runtime · Incidents tab](/en/reference/run/process-runtime-incidents/) |
+| `Called Processes` | [Process definition · Called processes tab](/en/reference/run/process-called-processes/) |
+| `Called Decisions` | [Process definition · Called decisions tab](/en/reference/run/process-called-decisions/) |
+| `Job Definitions` | [Process definition · Runtime · Job definitions tab](/en/reference/run/process-runtime-job-definitions/) |
+| `User Tasks` | [Process definition · Runtime · User tasks tab](/en/reference/run/process-runtime-user-tasks/) |
+| `Collaboration` | [Process definition · Collaboration tab](/en/reference/run/process-collaboration/) |
+
+For the tabs in the History view, see [Process definition history view reference](/en/reference/run/process-history/).
+
+## 3. Related reading
+
+* [How to switch views and versions and refresh data](/en/howto/run/process/view/): navigating the page shell.
+* [Process definitions interface reference](/en/reference/run/process/): page shell, view switching, version selection, and refresh.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): investigating a single instance from the definition view.
+* [How to analyze process run data](/en/howto/run/process/analysis/): entry point for analyzing run data.
+* [About the Run module](/en/bestpractices/aboutrun/): what the Run module's data means and its trade-offs.

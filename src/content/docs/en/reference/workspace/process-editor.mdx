@@ -1,0 +1,235 @@
+---
+title: Process editor reference
+description: Every toolbar control, canvas panel, simulation tool, and publish or deploy entry in the process editor.
+sidebar:
+  order: 10
+---
+
+The process editor opens after you select a resource row in a business app: process resources sit in the `Orchestration` folder (shown as `Blueprint` in the `Designer` view), and decision resources sit in the `Decision` folder (visible only in the `Developer` view). This page describes each entry, panel, and consequence area by area. For day-to-day editing, see [How to edit and save a process](/en/howto/build/editor/); for review and deployment, see [How to publish for review and deploy to an engine](/en/howto/build/publish/); for the app layout, see [Business app reference](/en/reference/workspace/business-app/); for decisions, see [Decision editor reference](/en/reference/workspace/decision-editor/).
+
+## 1. Open, tabs, and views
+
+* Several resources can be open at the same time. The top tab bar shows the resource name, an unsaved dot (`Unsaved changes`), and a close button; switching tabs does not lose unsaved content. The tab's hover menu includes `Rename` and `Delete`; the virtual resource `Constellation` and source materials do not have this menu. `Open Resources` in the left sidebar is the same tab list.
+* When the resource content cannot be read, the editor area shows `The content of this version cannot be read (the diagram and its settings are both empty)` and offers a recovery entry; for how to handle it, see the empty-resource recovery in [How to link a local source materials folder](/en/howto/build/app-materials/).
+* A new process is an empty canvas; `My First Process`, created automatically by the quickstart tour, comes with one pool, one lane, and one named start event.
+
+The view mode decides which entries are visible; both modes share the same process, and switching does not change content or close tabs:
+
+| Area | Designer view | Developer view |
+| --- | --- | --- |
+| Left file tree | Hides the `Run` section and the `Decision`, `Connectors`, and `Business Objects` folders; `Orchestration` is shown as `Blueprint` | Everything is shown |
+| Modeling palette and Add element | The palette narrows to hand tool, start event, task, Add element, Create agent task, pool/participant, exclusive gateway, and end event; Add element has only 7 business elements | Full palette; Add element has three tabs: `Standard`, `Connectors`, and `Enhancements` |
+| Properties panel | Hides the `Compensation`, `Asynchronous continuations`, `Job execution`, `History cleanup`, `External task`, `Field injection`, `In mappings`, `Out mappings`, mapping propagation, `Execution listeners`, `Task listeners`, `Extension properties`, `Connector inputs`, and `Connector outputs` groups, and hides `Executable` and `Version tag` on the process root; selecting an element does not expand the properties panel automatically | All groups; selecting a single element expands the properties panel automatically (after you close it manually, it no longer expands automatically) |
+| Toolbar | Hides `Deploy` and `XML code view` (an XML view already opened in the Developer view can still be exited) | Everything is shown |
+
+Publish review and deployment need to be completed in the Developer view.
+
+## 2. Toolbar and More actions
+
+The toolbar floats at the top of the canvas; when the window is narrow, some buttons fold into `More actions` in order, while `Save`, `Versions`, `Document`, and `AI Assistant` always stay on the toolbar.
+
+| Group | Control | Effect |
+| --- | --- | --- |
+| Online version | Current online version badge | Read-only display of the version name being edited, matching the online version in `Versions`. |
+| Save | `Save` | Writes changes to the version being edited, shortcut `⌘/Ctrl+S`; disabled when nothing has changed or while saving, and while saving it only spins while the text still reads `Save`. If saving fails, the reason is shown and changes stay on the canvas. |
+| | `Save as` | Creates a new version record for the current resource; the original version is kept and later saves go to the new version. When `Version name` is empty, `Create` is disabled. Available only for resources saved online; drafts that exist only on this device and source materials have no versions. |
+| | `Versions` | Opens the `History` panel, see [Version history](#version-history). |
+| Edit | `Undo` / `Redo` | Steps back or forward through edits. |
+| View | `Zoom out` / percentage / `Zoom in` | Adjusts canvas zoom. |
+| Simulation | `Simulation` | Enters local simulation, see [Local simulation](#8-local-simulation); after entering, the same row adds `Play Simulation` / `Pause Simulation`, `Reset Simulation`, `Simulation Log`, and `Simulation form panel`. |
+| Panels | `Business architecture` / `Properties` | Opens the `Maintain business architecture` dialog (with a status dot when configured) / toggles the properties panel. |
+| Delivery | `Export` / `Deploy` | Opens the export popover / opens `Deploy to engine` (Developer view only), see [Publish review and deploy entries](#9-publish-review-and-deploy-entries). |
+| Reverse tracing | `{n} blueprint(s)` | Appears only when this process is referenced by service blueprints; lists the service blueprints and items that reference it, and selecting one opens the matching blueprint and locates it. |
+| Shell | `Share` / `Document` / `AI Assistant` | Creates a read-only share link / opens the process document / opens the Stella drawer, see later sections. |
+
+Permanent items in `More actions`: `Fit to viewport`, `Fullscreen edit` / `Exit fullscreen edit`, `Show minimap` / `Hide minimap`, `Ownership`, `XML code view` / `Exit code view` (entry hidden in the Designer view), `Element matrix`, `Tag inventory`, `Design check` (with a status dot when there are problems), and `Import`. When the window is narrow, `Save as`, `Undo`, `Redo`, zoom, `Simulation`, `Properties`, `Business architecture`, `Export` (flattened into PNG / SVG / BPMN with no color switch), and `Deploy` (last item in the menu in the Developer view) also fold in, in that order.
+
+About 8 seconds after you stop editing, the editor automatically stores a local snapshot and, for remote resources, saves once more automatically; if this step fails, no dialog appears and the tab keeps its unsaved dot. Manual `Save` records are marked `Submitted` in the local history.
+
+### Import and export
+
+* The top of the toolbar `Export` popover has `Colors` (`Light` / `Dark`), which follows the interface theme by default and remembers a manual choice; colors affect only PNG and SVG, not `BPMN`.
+* `PNG`: a high-resolution image rendered at 2x, with a process tag corner badge, ORION watermark, and the selected background color.
+* `SVG`: the full canvas content, with a process tag corner badge, ORION logo and `Powered by ORION` in the bottom-left corner, using the selected colors.
+* `BPMN`: formatted XML of the current canvas, including the business architecture process code and other information.
+* `Import` is available only from `More actions` and accepts `.bpmn` and `.xml`. Import replaces the whole canvas and marks it unsaved, showing `Imported {name} and replaced the current content (not saved yet)`; one `Undo` returns to the content before import. A file that is not valid XML, is empty, is a DMN file, is not BPMN 2.0, or lacks diagram or drawing information is rejected with a reason; if the canvas has been cleared and cannot recover automatically, an error page appears and you need to reload the page to reopen the file.
+
+## 3. Canvas and Add element
+
+The modeling palette provides basic shapes such as start events, tasks, sub-processes, pools/participants, data object and data store references, and gateways, plus two more: `Create agent task` drops an agent task directly, and `Add element` opens the element panel.
+
+With a node selected, the context pad beside it offers basic actions such as `Connect`, `Change element`, and `Delete`; `Set color` (see [Node comments and colors](#node-comments-and-colors)); `Add comment`; `Open element doc` (see [Element document](#element-document)); `Open properties panel`; `Set tag` (for process nodes, collected into the tag inventory); `AI assisted configuration` (script tasks only, see [AI assistant and node AI](#5-ai-assistant-and-node-ai)); and quick-setting buttons that depend on the element type:
+
+* `Set form`: user tasks, top-level start events, and other elements that support forms.
+* `Set called process`: regular call activities.
+* `Set agent`: agent tasks.
+* `Set connector`: service tasks.
+* `Set decision`: business rule tasks.
+* `Set script` / `Open script editor`: script tasks; if the language or type is missing, the properties panel opens first for you to complete it.
+* `Set business object`: data object references and data store references.
+
+The status dot at the top-right of a quick-setting button means it is configured; connectors and external workers use a separate color hint when the template or configuration does not match. After an agent task is selected or associated, a skill card appears below the task, listing the skills that agent wraps; missing entries are labelled `Skill record missing`, and skill details can be opened in a new tab. The card is not shown when no agent is bound or no skills are configured.
+
+### Add element panel
+
+In the Developer view it has three tabs and supports search by name:
+
+| Tab | Content |
+| --- | --- |
+| `Standard` | The four BPMN 2.0 groups `Tasks`, `Gateways`, `Sub-processes`, and `Events`, each row with a name and a one-line description. `Events` is split into start, intermediate catch, intermediate throw, boundary, and end events; boundary events must attach to an activity such as a task or sub-process and do not work in empty space. |
+| `Connectors` | Lists the connectors of this app; selecting one creates a service task bound to that connector. Unavailable connectors stay in the list but are grayed out with a reason (such as a missing URL). |
+| `Enhancements` | Currently only `Agent task`, which creates a call activity that calls `ORION_AgentCall_Basic` by default. |
+
+The Designer view has only the `Business elements` tab, listing user tasks, service tasks, exclusive gateways, parallel gateways, plain start events, timer start events, and plain end events. External tasks are not a type in Add element but an implementation of service tasks, chosen in the `Quick set` or `Implementation` group of the properties panel.
+
+## 4. Properties panel and Quick set
+
+* The properties panel can be widened by dragging, docked to the left or right of the canvas, collapsed, and closed; its side and collapsed state are remembered. The language switch at the top switches panel content (including element names) to English or the interface language, without changing the language of the whole interface.
+* Standard groups vary by element type; common ones include `General`, `Documentation`, `Forms`, `Implementation`, `Inputs`, `In mappings`, `Execution listeners`, `Task listeners`, `Extension properties`, `Field injection`, `Asynchronous continuations`, `Job execution`, `History cleanup`, `Compensation`, `Additional icon`, `Connector inputs`, and `Connector outputs`. Groups hidden in the Designer view are listed in [Open, tabs, and views](#1-open-tabs-and-views).
+
+Beyond standard groups, the product provides these business groups:
+
+| Group | Applies to | Effect |
+| --- | --- | --- |
+| `Quick set` | Service tasks, agent tasks | A service task picks an implementation from connectors in `This app` or resources in the `Capability Center` (connector, external worker, Document AI); an agent task first selects `Agent resource`, with `Agent skills` listed read-only below. When configured, shows template drift or missing risks. |
+| `Form resource` | User tasks, start events | Binds a form resource of this app, see [Form designer reference](/en/reference/workspace/form-designer/). Sequence flows after a gateway also offer `Quick condition`, which builds conditions directly from the outcomes configured on the upstream form. |
+| `Process resource` / `Decision resource` | Call activities / business rule tasks | Selects the called process / decision table. |
+| `AI agent` | User tasks | Binds a Capability Center agent with chat access, with its agent skills shown read-only below. |
+| `Business object` | Data object references, data store references | Associates a business object of this app; for fields, see [Business objects reference](/en/reference/workspace/business-object/). |
+| `User assignment` | User tasks | Fills assignee, candidate users, and candidate groups: search engine users or groups, or enter them directly, comma-separated, supporting `${variable}` expressions. |
+| `RACI` | User tasks | R comes from the assignee, candidate users, and candidate groups; fill in `Participant (P)`, `Accountable (A)`, `Decision Maker (D)`, `Consulted (C)`, and `Informed (I)` separately. |
+| `Process tags` / `Process category` | Processes, process nodes | Tags are split into `Internal Control & GRC`, `BPR & Transformation`, `Lean & Six Sigma`, and `Custom`, can carry a note, and are collected into the tag inventory; separate process categories with commas. |
+| `Additional icon` | General | Sets the icon and icon color. |
+
+The top of the properties panel may also show an independent quick-edit area for the bound capability (only one is shown at a time, and changes write back to the same properties):
+
+* `Template parameters` for an external worker template: shows template parameters and status such as `In sync with the template`, `Template updated`, `{n} template parameter(s) missing`, `Topic differs from the template` (when the topic does not match, the engine never dispatches this node), and `This template was not found`; offers `Add missing`, `Use template topic`, and `Open in capability center`. Templates are maintained in the Capability Center (see [External worker template interface reference](/en/reference/build/worker/)); for in-app JS Workers, see [JS Worker reference](/en/reference/workspace/js-worker/).
+* `Document AI`: shows the record name and lets you change `File variable`, `System prompt`, `Extraction prompt`, and `Output JSON Schema` (which can be formatted); changes here override the record defaults as task input parameters, and when the record has been deleted a message says the configuration cannot be found. For records themselves, see [Document AI configuration reference](/en/reference/build/idp/).
+* `Connector`: renders the connector's method, URL, headers, body, and response writes into an editable area; it states whether the configuration matches the connector or has been manually changed. `Reset to defaults` overwrites request parameters with the connector defaults (keeping response write variable names), and `Open resource` jumps to the in-app connector. Response writes can select the status code, the whole response body, or a response body field. For connector resources, see [In-app connectors reference](/en/reference/workspace/app-connector/).
+
+## 5. AI assistant and node AI
+
+### AI Assistant: Stella
+
+* Toolbar `AI Assistant` opens the right drawer; only one of the AI Assistant, process document, node AI, and script editor is open at a time. Stella reads the current canvas and selection and can create and connect elements on the canvas, configure event definitions, and set assignees and due dates of user tasks, among other things; changes go into the same undo history and can be undone in one step.
+* `View current capabilities` lists the currently supported actions and limits: it does not automatically delete elements or rearrange the whole diagram; canvas changes still need to be checked before saving. Each turn ends with `{count} applied` or `Failed`, and when the canvas was not changed it says that the turn did not change the canvas.
+* In settings, `Edit mode` offers `XML editing` or `Canvas operations` (shown when the corresponding executor is available), and `Thinking effort` offers `None`, `Low`, or `High`; `Reset conversation` clears the conversation and context for this process while keeping changes already applied to the canvas. Conversations are stored separately per process resource.
+* `L3 overview` is a sticky toggle: while on, every message is handled as an L3 end-to-end process overview, generating a whole diagram with pools, lanes, and cross-department collaboration in one pass without referring to the current selection. When the canvas already has content, it first confirms `Replace the current canvas?`; after replacement, one undo restores the previous content.
+* Attachments support Word, Excel, PPT, PDF, text, and images, each up to 10 MB and up to 6 files; images require the current model to support vision.
+
+### Node AI
+
+* Currently only script tasks have node AI, opened from `AI assisted configuration` on the context pad; opening it also expands the properties panel, which is the source of truth for configuration while AI only handles conversation and writing scripts.
+* Node AI reads the node's current script, upstream and downstream nodes, and existing process variables on the canvas, then generates a complete script in the node's current script language (JavaScript or Groovy) and writes it to the node properties; one undo reverses it. It touches only this node: it does not add or remove nodes, change connections, or adjust other properties, and it offers no suggestions or L3 overview. `Reset conversation` clears only the conversation; scripts already written to the node stay.
+
+## 6. Document panels
+
+### Process document
+
+* Toolbar `Document` opens a document view that covers the canvas; the button is disabled when there is no document context. On first open for a remote resource, the process document for this process is created automatically and does not appear in the file tree. Saving the process also saves the process document, and `Save as` in the document saves the current process together with the document as a new version.
+* The document editor supports visual editing and Markdown source, live preview, a formatting toolbar, typing `/` to insert headings, lists, or tables, `Templates`, contents, attachments, and KPI bindings; `Export` exports Markdown, Word, or PDF; the document and the process share one version history.
+* The right side can open `AI document assistant`: it reads the current process summary and elements and proposes and applies document edits. It is dedicated to documents and separate from canvas AI and node AI; its output may be inaccurate.
+* The process document is saved with the process resource; app-level `Key Findings` is a different resource, see [Key findings and source materials reference](/en/reference/workspace/discovery-materials/).
+
+### Element document
+
+* Opened from `Open element doc` on the context pad, it is a side drawer whose title shows the node name (`No name` when unnamed) and `Element ID`. The content is Markdown, can switch between visual editing and source, and attachments are attached separately per element.
+* The element document is saved together with the process, written back automatically after you stop typing, and remaining changes are saved when the drawer closes; changes can be undone. It has no separate version timeline; to view history, use the process version history.
+
+## 7. Governance panels
+
+### Business architecture
+
+* Toolbar `Business architecture` opens the `Maintain business architecture` dialog: for each process, select a `Business domain`, `Business capability` (shown only when that domain has a capability layer, and `Not in a capability` can be selected), and `Process group` (not selectable before a business domain is selected). Options come only from enabled process groups in My Engines › My Business Architecture; when none is enabled, the dialog shows an enable hint; existing assignments are kept as options marked `Existing`. The dialog assigns a process to a business domain, business capability, and process group and generates a process code; it is not a view for browsing processes by stage.
+* `Process code` is read-only and shows `Not generated` when empty; `Generate` / `Regenerate` takes a code from the business domain code + process group code + serial number, saves immediately after generation, and canceling does not consume a number. After `Apply`, the configuration is written with the process on save, export, and deployment.
+* For enable scope and code rules, see [How to maintain the architecture scope and codes](/en/howto/build/business-architecture-maintain/); for engine-side configuration, see [My Business Architecture reference](/en/reference/engines/business-architecture/).
+
+### Ownership
+
+* `More actions` → `Ownership` opens the `Process ownership` dialog: each row is one assignment; select the process or lane in turn (when a pool exists, the process item shows the pool name, and the selectable hierarchy is process → lane), `Role`, and people (search engine users and select multiple). Roles are `Business owner`, `Process COE`, `Data steward`, `Change initiator`, and `Countersigner`; the first three are treated as required, and a missing one only warns without blocking saving.
+* The footer summarizes the number of registrations, the number of covered processes, and the number of processes missing required owners; `Apply` commits. Reviewers for `Changed parts only` in publish review come from here (the process owner and people registered on affected lanes).
+
+### Design check
+
+* `More actions` → `Design check` opens the panel at the bottom-left of the canvas, and it can show at the same time as the properties panel; the check is off by default and runs only after opening, and closing it clears the canvas badges and results together.
+* Issues have two levels: **errors** mean the diagram cannot run or the engine cannot execute it, such as missing start or end events, elements without connections, implicit start/end or implicit splits, a gateway that both forks and joins, duplicate sequence flows, branch flows missing conditions, multiple blank start events at the same level, conflicting event definitions, unpaired link events, or use of complex gateways; **warnings** mean it can run but may contain a typo, such as elements without names, fake joins, superfluous gateways or terminate events, superfluous sequence flow labels, inclusive gateways, or overlapping elements or elements outside their container.
+* The panel lists the number of errors and warnings, the conclusion, and the problematic elements; `Run again` refreshes immediately, and when there are no problems it shows `No problems found`. Selecting an item locates and highlights the element on the canvas; problematic elements carry a corner badge at the top-right (with a number when there are several), while whole-diagram problems (such as a missing end event) are listed only in the panel. The check runs again automatically after the canvas changes.
+
+### Diff and impact list
+
+* The entry is `Compare` on each row of the `Versions` panel: the left side is the current canvas and the right side is that online version or local history snapshot; when the baseline has no model content, it shows `This version has no model content and cannot be used as a baseline`. Both sides have a version dropdown that can switch between the current canvas, online versions, local history, or an uploaded BPMN file.
+* Two read-only canvases sit side by side and use colors to mark differences: left-only in green, right-only in red, property changes in amber, and layout changes in blue. The top offers `Fit`, `Differences`, `Impact`, and `Export` (CSV).
+* `Differences` groups items into Left only / Right only / Property changes / Layout changes; each row gives the element and changed fields as “baseline value → current value”, and selecting it locates the element; when the two versions match, it shows `No semantic differences found`. The exported CSV contains difference type, element, pool, lane, field, left and right values, and left and right versions, and the impact list is written into it as well.
+* `Impact` opens the impact list overlay, answering who this change affects, grouped by `Systems` (service task connectors, external task topics, and so on), `Roles` (user task assignees, candidate users, candidate groups), `Rules` (decision table references of business rule tasks), and `Up/downstream processes` (called processes of call activities). Each row is marked Added, Changed, or Removed, can expand change details, and locates the element when selected; it is mutually exclusive with `Differences`.
+
+### Element matrix
+
+* `More actions` → `Element matrix` opens a card on the right, sharing the same position as the properties panel and tag inventory and showing only one at a time; it can be widened by dragging and maximized.
+* One row per element, grouped by type by default, with columns `Name`, `Belongs to`, and `Key attributes`. The top searches name, ID, or field; tabs are `All`, `User tasks`, and the categories `Events`, `Tasks`, `Gateways`, `Subprocesses`, `Pools & lanes`, and `Other`.
+* The `User tasks` tab makes `Assignee`, `Candidate users`, `Candidate groups`, `Due date`, `Follow-up date`, and `Priority` directly editable columns that can search engine users or groups; the RACI P, A, D, C, and I each take a read-only column and must be changed under `RACI` in the properties panel. Selecting a row locates and highlights the element on the canvas.
+* `Export (CSV)` exports the current tab scope with a UTF-8 BOM, ready to open in Excel.
+
+### Tag inventory
+
+* `More actions` → `Tag inventory` opens a card on the right, mutually exclusive with the properties panel and element matrix. Items are grouped by tag framework (`All`, `Internal Control & GRC`, `BPR & Transformation`, `Lean & Six Sigma`, and `Custom` can filter), and each group lists the nodes carrying that tag; a node with several tags appears once in each group. The top shows the total number of tags and can search name, ID, or tag.
+* When the process has no tags yet, an empty-state note is shown. `Export (CSV)` exports the current filter and search scope; selecting a row locates the element on the canvas.
+
+### XML code view
+
+* `More actions` → `XML code view` (only available in the Developer view) covers the canvas with editable XML source and collapses the properties panel when opened. There is no separate Apply button: `Exit code view` re-imports the text into the canvas—on success the view closes and the canvas updates, undoable in one step; when the content is empty it stays in the view with `XML content is empty`; when the format is invalid, the error message is kept and the view stays open.
+
+### Version history
+
+`Versions` opens the `History` panel, in two sections:
+
+* **On this device**: stored only in the current browser; a snapshot is recorded automatically about 8 seconds after you stop editing and is marked `Autosaved` or `Submitted`. Each record can be loaded with `Load into editor (no server change; saved only when you save)`, renamed, or deleted, and the history can also be cleared.
+* **Online versions**: version records saved online, showing name, updater, and an `Editing now` marker. Each row can `Load this version for editing`, be renamed, deleted, or `Compare`. Deleting an online version requires a second confirmation: deleting the version being edited switches to the newest version and discards unsaved changes; after deleting the last version, the resource has no versions online at all. Drafts that exist only on this device have no online versions.
+
+After loading from either place, the next save writes to the version currently being edited. Loading old content is a whole replacement that resets per-element undo, but `Undo restore` returns to the content before the restore.
+
+### Script editor and test bench
+
+* Entered from `Open script editor` on a script task and its script slots (execution listeners, input/output scripts, sequence flow conditions, and so on), the script editor covers the editor area and its title shows the slot and language; a dot appears when there are unapplied changes. Tools include undo/redo, `Format code` (JavaScript only), `Apply`, AI assistant, `Test`, and close; closing does not write back. The AI assistant writes code only into the draft, and it takes effect after you confirm with `Apply`; when no script language is set, it shows `Script language not set`.
+* The test bench opened by `Test` is collapsed by default and is an in-browser logic test rather than a real engine: it simulates variable reads and writes and common Java types on modern JavaScript at roughly ECMAScript 2021, and does not cover engine services, full Java semantics, or Groovy. Fill in input variables (JSON; variables known on the canvas can be prefilled) and run; results show success, failure, business error, return value, output variables, logs, and duration. Variables are produced only when the script writes them with `execution.setVariable("x", v)`. Only JavaScript can run; with Groovy, Run is unavailable and says a real engine is needed; the `Nashorn / ES5` self-check is off by default.
+
+### Node comments and colors
+
+* `Add comment` on the context pad opens the `Node comments` panel; `Enter` sends, `Shift+Enter` inserts a new line, and comments can be deleted; nodes with comments show a comment badge and count at the bottom-left.
+* `Set color` offers several preset colors and `Reset color`, and a selection is written to the process and can be undone.
+
+### Quickstart tips
+
+The five steps and completion checklist of the quickstart tour are in [How to follow the quickstart tour to build your first process](/en/howto/build/workspace-guide/). On the canvas step, the guide card on the left lists 7 checks: place a pool, a pool has a lane, there is a start node, there is an end node, there is a task, there is a gateway, and every node is connected; selecting a check circles the corresponding palette button or node shortcut. When all are complete, `Your first process is ready` pops up.
+
+## 8. Local simulation
+
+* Toolbar `Simulation` enters simulation: the canvas is locked read-only, the modeling palette is hidden, and the toolbar keeps only simulation controls, zoom, and minimap; the `Form Simulation` panel expands automatically on the left (a left–right split, resizable or collapsible), with the canvas on the right. Select `Simulation` again to exit.
+* `Play Simulation` / `Pause Simulation` advances or pauses tokens, `Reset Simulation` returns to the start, `Simulation Log` expands the log, and `Simulation form panel` toggles the left form area. Simulation also has animation speed (`Slow`, `Normal`, `Fast`), `Trigger Event`, `Add pause point` / `Remove pause point`, and `Set Sequence Flow`; every user task has a pause point by default.
+* `Form Simulation` lists pending steps by the node currently waiting: a waiting start event shows `Start process`, and an activity stopped at a pause point shows `Submit and continue`; with several parallel waits, switch node tabs. A node with a bound form renders the form for filling in, for this simulation only and without writing back to any resource; a node without a form can be submitted directly; when a form is bound but its content cannot be read, you can select `Retry` or submit directly; when the form is outside this app it cannot be previewed but can be submitted directly. Non-empty fields submitted in the previous step are prefilled into the next step by the same field name, and submitted records accumulate by step. When no node is waiting, it shows `Nothing is waiting for input.` or `The process is running…`; to start over, use `Reset Simulation`.
+* `Simulation Log` records token entry, exit, and trigger events; you can toggle sequence flow logs and view node coverage (visited / total), and `Export Log` exports as JSON.
+* Simulation only advances tokens on the browser canvas and **does not start process instances on the engine, call external systems, execute real scripts or services, or change the process model**. During simulation you cannot edit, undo/redo, save, export, deploy, or open the document or version selector; exit simulation first for those actions. Real instances on the engine are viewed in the `Run` module and on the `Play` tab of workspace detail, see [How to view workspace test runs](/en/howto/build/workspace-runs/).
+
+## 9. Publish review and deploy entries
+
+Publish review and deployment are two different actions: publish review sends a saved version into approval, while deployment pushes the current canvas content to an engine. For complete steps, see [How to publish for review and deploy to an engine](/en/howto/build/publish/).
+
+| Dimension | Publish review | Deploy to engine |
+| --- | --- | --- |
+| Entry | `More actions` → `Publish` on a resource row in the business app file tree; appears only for processes in `Orchestration` (shown as `Blueprint` in the Designer view) and decisions in `Decision`, and only for remote resources | Editor toolbar `Deploy`; shown only in the Developer view, and last in `More actions` when the window is narrow |
+| Object | Saved version; if the resource is open in the editor, the current content is saved first before the dialog opens | Current canvas content (including unsaved changes) |
+| Version | No new version; choose `Version to publish` and `Baseline version` in the dialog | No new version, and the local save state does not change |
+| Prerequisites | ORION's approval process is deployed on the engine | At least one engine configured in My Engines, and content on the canvas |
+| Result | Starts the approval process; the resource row shows the `In publish review` hourglass and the row menu gains `View review`; nothing goes online to the engine | Calls the selected engine to create a deployment, shows `"{name}" was deployed`, and refreshes the `Run` section on the left; no approval |
+
+* The publish review dialog's `Review scope` defaults to `Changed parts only`, finding lanes and reviewers from ownership; processes show counts for `added`, `removed`, `changed`, and `layout`, while decisions submit only the version identity without element-level differences. When there is only one version, `Baseline version` shows `No version to compare` and no difference is calculated; when the selected baseline exists but has no diagram, it shows `The baseline version has no diagram, so the whole process is treated as newly added`. Submission is blocked when this version has no diagram; when the approval process is not deployed on the engine, it shows `Approval process {key} is not deployed`; when the resource has no versions, it shows `This resource has no versions yet`.
+* The deploy dialog is divided into `Deploy engine and auth`, `Contents`, and `Deployment name`: the `Deploy engine` list comes from My Engines, defaulting to the engine marked default or otherwise the first, with each row showing the engine name and “role · engine URL”; below, `Engine URL` and `Basic auth` are read-only (when no auth is configured, it shows `No auth`). The first row of `Contents` is fixed as `Current process`, appended files with the same name are skipped, and `Deployment name` is optional. When the canvas is empty, it shows `This diagram has no content to deploy yet` without opening the dialog; when no engine is selected or contents are empty, `Deploy` cannot be clicked.
+* Deployment failure messages all point to the item to fix in My Engines: unreadable local credentials (re-enter and save username and password), URL not a valid http(s) address, authentication failure 401/403 (check username, password, and deployment permission), 404 (enter the engine root URL without `/engine-rest`), network error, blocked cross-origin request, or timeout, other HTTP statuses, and unrecognized responses. The deploy dialog does not offer the four options found under `New Deployment` in the Run module: tenant ID, effective time, deploy only changed resources, and do not redeploy the same name with the same content.
+
+## Related actions
+
+* [How to edit and save a process](/en/howto/build/editor/)
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/)
+* [How to view workspace test runs](/en/howto/build/workspace-runs/)
+* [How to follow the quickstart tour to build your first process](/en/howto/build/workspace-guide/)
+* [How to manage business apps and resources](/en/howto/build/app/)
+* [Business app reference](/en/reference/workspace/business-app/)

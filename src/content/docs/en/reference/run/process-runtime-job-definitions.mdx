@@ -1,0 +1,38 @@
+---
+title: Process definition · Runtime · Job definitions tab
+description: "Background jobs scheduled when this version is deployed: timers, async continuations, filters, columns, and state."
+sidebar:
+  order: 9
+---
+
+This tab lists the background job definitions created when this version is deployed (timers or asynchronous continuations), answering which background jobs the engine has scheduled. For how executions went, see [Process definition · History · Job logs tab](/en/reference/run/process-history-job-logs/). This tab appears only in the Runtime view. For the tab bar, see [Process definition runtime view reference](/en/reference/run/process-runtime/); for the page shell, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. Filter and list
+
+The `Job type` filter offers `All`, seven built-in types, and other types returned by the engine; selecting a node on the process diagram keeps only job definitions on that node, and selecting the activity tag clears the filter.
+
+| Job type | Corresponding process construct |
+| --- | --- |
+| `async-continuation` | Asynchronous continuation of a node (executed before it starts or after it completes) |
+| `timer-transition` / `timer-intermediate-transition` | Boundary timer event / intermediate catch timer event |
+| `timer-start-event` / `timer-start-event-subprocess` | Timer start event of the process / timer start event inside an event subprocess |
+| `timer-task-listener` | Timeout timer of a user task listener |
+| `event` | Asynchronous event handling |
+
+| Column | Meaning |
+| --- | --- |
+| `Job type` | The engine's own type name, listed in the table above; selecting filters by it. |
+| `Activity` | Name and ID of the owning activity; selecting highlights and locates it on the diagram without changing the filter. |
+| `Job configuration` | The timer schedule (such as `DURATION: PT5M`, a cron expression, or a specific time) or the asynchronous continuation setting `ASYNC_BEFORE` / `ASYNC_AFTER`. |
+| `Job definition ID` | Job definition identifier; selecting copies it. |
+| `State` | `Suspended` means paused and the job does not execute; `Not Suspended` is normal. Read-only on this page; there is no suspend or activate entry here. |
+| Expand row | Expands all raw fields (including overriding priority, tenant, deployment ID, and others); values can be copied. When not overridden, the overriding priority shows `—`. |
+
+With no results, it shows `This process definition has no job definitions`; when the filter has no results, it shows `No job definitions match the current filter`; when loading fails, it shows `Failed to load job definitions`.
+
+## 2. Related reading
+
+* [Process definition runtime view reference](/en/reference/run/process-runtime/): tab bar and counts.
+* [Process definition · History · Job logs tab](/en/reference/run/process-history-job-logs/): job events and stack traces.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): the Job Executor, thread pools, and cancelling execution.
+* [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/): locating failed jobs from the dashboard.

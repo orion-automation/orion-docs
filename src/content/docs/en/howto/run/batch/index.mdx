@@ -1,0 +1,44 @@
+---
+title: How to create a batch
+description: Choose an operation, set the scope, and confirm parameters in the Batch wizard to queue work in the background.
+sidebar:
+  order: 1
+---
+
+On the `Batch` page, a three-step wizard queues a bulk operation to run in the background: first define the scope, then decide whether to run on the whole scope or on a manually selected subset, and finally review the parameters before creating it. For each operation's fields and all types, see [Batch interface reference](/en/reference/run/batch/); for where batches fit in the Run module, see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account is in the organization administrator group `orionadmin` and can open `Batch` in the Run module.
+* You know which objects to act on (process instances, decision instances, or batches themselves), which operation to use, and at least one condition that narrows the scope.
+* Delete, overwrite variables, change suspension state, and similar operations change real data. On first use, confirm the effect on a small set of objects with a narrower condition or `Select instances manually`.
+
+## Steps
+
+1. In the left sidebar, open `Batch` and click `New batch operation` at the upper right of the page.
+2. Choose an operation by group in the menu, such as `Finished instances`, `Running instances`, `Decision instances`, or `Batches themselves`. If you do not recognize all operations, check [Batch interface reference](/en/reference/run/batch/).
+3. In `Query scope`, enter at least one condition (such as process definition, business key, time range, or tenant) until the count below shows how many objects match. If `Data source of the query scope` is shown, first choose whether to query running instances or historic data.
+4. Click `Next` and choose `Run on the whole query scope` (submit the conditions so the engine re-matches while executing) or `Select instances manually` (check specific instances from the query results), then click `Next`.
+5. On `Confirm`, check the operation name and the number of objects affected, and fill in any parameters for the operation (such as `Delete reason`, `How to determine the removal time`, `Number of retries`, or variables to write).
+6. Expand `Request to be sent` to review the request, then click `Create batch`.
+
+:::caution[Incomplete conditions are blocked]
+The scope needs at least one valid condition. Limiting it to "finished" alone is the same as setting no limit and is blocked. When nothing matches, `Create batch` is unavailable; return to `Query scope` to broaden the conditions or switch to `Select instances manually`.
+:::
+
+:::danger[Creation cannot be undone]
+A batch starts running in the background as soon as it is created and cannot be rolled back: delete operations cannot be recovered, and variables are overwritten by name. Check the scope and affected count before submitting.
+:::
+
+## Expected result
+
+* When creation succeeds, the top of the page shows `Batch created — it is now running in the background`, and the page returns to the `In progress` tab of the batch list with the new batch shown.
+* The engine executes the batch in chunks in the background. Track progress on the `In progress` and `Completed` tabs.
+* If creation fails, you stay on the confirmation step with your entries kept; the reason appears at the bottom. Adjust as indicated and try again.
+
+## Related reading
+
+* [How to track batch progress](/en/howto/run/batch/track/): check progress and job counts.
+* [How to delete a batch](/en/howto/run/batch/delete/): delete batches you no longer need and their history.
+* [How to view batches eligible for cleanup](/en/howto/run/batch/cleanable/): check retention periods and cleanable counts by batch type.
+* [Batch interface reference](/en/reference/run/batch/): all operations, fields, and the 14 types.

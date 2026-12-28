@@ -1,40 +1,42 @@
 ---
 title: How to change an existing engine
-description: Open an engine from its row, update its URL, credentials, stage, note, or default flag, retest, and save.
+description: "Edit an existing engine's URL, credentials, stage, note, or default flag, pass the connection test again, and save."
 sidebar:
   order: 81
 ---
 
-After this task, the engine uses the updated address, credentials, or default state, and later deployments and run queries call it with the new configuration. For fields and messages see [My Engines interface reference](/en/reference/engines/engines/). Changing an engine affects everyone who uses this list, so confirm the target engine and impact first.
+After this task, the engine uses the updated address, credentials, or default setting, and later deployments and runs access it with the new configuration. For fields and messages see [My Engines interface reference](/en/reference/engines/engines/).
 
 ## Prerequisites
 
-* You are signed in to ORION and have opened **Build › My Engines**.
-* You know which engine to change. If the URL or credentials change, you already have the new address, a valid Basic user name and password, and this browser can reach the new address.
-* No deployment using this engine is in progress. After changing its URL or password, deployments that still use the old address or credentials fail until the new configuration takes effect.
+* If you are changing the address or credentials, the new root address, Basic user name, and password are ready, and the current browser can reach the new address.
 
 ## Steps
 
-1. Find the target engine in the list and select **anywhere on its row** (not the delete icon at the end) to open the **Edit engine** dialog.
-2. Change the fields you need:
-   * **Name**, **Stage**, or **Note**: enter the new value. Stage still only affects grouping and ordering.
-   * **Engine URL**: enter the new root address without `/engine-rest`; for HTTPS enter host and path only, for plain HTTP enter the full `http://` address.
-   * **User name / Password**: update both to the new Basic credentials. To remove authentication, clear both User name and Password; clearing only one is rejected.
-3. To adjust the default, check or clear **Default engine**. When this is the only engine in the list it stays checked and cannot be cleared. Checking a new default clears the previous default on save; with several engines you may clear all defaults, and deployment then falls back to the first engine in the list.
-4. Select **Test connection** and wait for the green `Connected — the address and credentials are valid.` on the right. Every time the edit dialog opens it requires a new test, even if you only change the name, note, or default flag. Changing the address, user name, or password clears any earlier test result, so test again.
-5. After the test passes, select **Save**.
+1. In **Build › My Engines**, select the target row in the engine list (not the `Delete` button at the end of the row) to open the `Edit engine` dialog.
+2. Change what you need:
+   * `Name`, `Stage`, or `Note`: enter the new value; stage still affects only classification and sorting.
+   * `Engine URL`: enter the new root address without `/engine-rest`; for plain HTTP, enter the full `http://` address.
+   * `User name` and `Password`: to change authentication, update both together; to turn authentication off, clear both, since clearing only one is rejected.
+   * `Default engine`: check or clear it. When this is the only engine in the list it is fixed as checked; setting another engine as default clears the previous default when you save. With several engines you can clear all defaults, and selectors then fall back to the first engine in the list.
+3. Select `Test connection` and confirm it shows connected. Every time the dialog opens you must test again, even if you only changed the name, stage, note, or default flag; changing the address, user name, or password immediately clears the existing test result.
+4. Select `Save`.
+
+:::caution[Changes affect later deployments and runs]
+After saving, later deployments and runs use the new address and credentials, and the old configuration no longer applies. Clearing the user name and password deletes the authentication saved in this browser, and later access to the engine no longer sends authentication.
+:::
 
 ## Expected result
 
-* The dialog closes and the list immediately shows the new name, stage, URL, authentication user name, or note. The engine moves to the front of its stage group (or into the new stage group when Stage also changed).
-* Later deployments and run queries use the new address and credentials. If user name and password were cleared, Auth shows `—`, the credentials stored in this browser for this engine are deleted, and calls no longer send authentication.
-* If you only cleared the default without marking another engine as default, the deploy dialog falls back to the first engine in the list. Check the target engine as default when you need an explicit preference.
-* If an amber line appears after saving, `The engine was saved, but the user name / password could not be stored in this browser, so you will need to re-enter them next time.`, the list was updated but the new credentials were not stored in this browser; re-enter and save them next time you edit the engine.
-* Closing the dialog without saving discards every change; the list and local credentials stay as they were.
+* After a successful save the dialog closes and the list shows the new values; the engine moves to the front of its stage by last change time, or into a new stage if the stage changed.
+* Later deployments and runs use the new address and credentials; after clearing authentication, the `Auth` column shows `—` and the authentication saved in this browser is cleared at the same time.
+* If you clear the default and set no new one, reopening a selector selects the first engine in the list; set the target engine as default when you need a clear preference.
+* If after saving the page shows `The engine was saved, but the user name / password could not be stored in this browser, so you will need to re-enter them next time.`, the list is updated, only the new authentication was not kept in this browser; the next time you edit the engine, enter and save the authentication again.
+* Closing the dialog without saving discards every change, and the list and the authentication saved in this browser stay as they were.
 
 ## Related reading
 
-* [My Engines interface reference](/en/reference/engines/engines/): every connection failure message and save validation rule.
-* [About My Engines](/en/bestpractices/aboutengines/): why saving requires a passed test and why credentials stay local.
-* [How to connect a cloud engine](/en/howto/build/engine-add/): add another engine.
-* [How to publish for review and deploy to an engine](/en/howto/build/publish/): engine selection and failure diagnosis during deployment.
+* [My Engines interface reference](/en/reference/engines/engines/): test results, save validation, and all messages.
+* [About My Engines](/en/bestpractices/aboutengines/): why a test is required before saving and why credentials stay on this device.
+* [How to connect a cloud engine](/en/howto/build/engine-add/): connect another engine.
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/): choosing an engine during deployment and diagnosing failures.

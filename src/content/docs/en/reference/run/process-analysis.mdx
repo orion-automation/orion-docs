@@ -1,0 +1,144 @@
+---
+title: Process analysis interface reference
+description: Analysis states, heatmap metrics, dashboard, variants, human tasks, and Stella conclusions explained.
+sidebar:
+  order: 10
+---
+
+Process analysis overlays a process definition's historical run data on its diagram to find slow steps, anomalous activities, main paths, and human task backlogs; Stella can also interpret the results and generate an analysis report. It is opened from `Analyze` in the process definition details, and its scope is the whole process definition key, not a single version: the version selector only decides which version of the diagram is drawn, and switching versions does not rerun an existing analysis. For the entry point see the [Process definitions interface reference](/en/reference/run/process/); for the module shell see the [Run module interface reference](/en/reference/run/run/); for background see [About the Run module](/en/bestpractices/aboutrun/).
+
+## 1. Page structure and analysis scope
+
+The main body of the page is the process diagram, with canvas tools such as back and version selection at the upper left and a tabbed statistics card floating on the right; the left edge of the card can be dragged to adjust its width. What each tab answers and where its data comes from:
+
+| Tab | What it shows | Data prerequisite |
+| --- | --- | --- |
+| `Process heatmap` | Duration, execution count, and outlier index of each activity; use it to find bottlenecks and anomalous activities | Requires a completed analysis |
+| `Process dashboard` | Case duration of the whole process, time breakdown by activity, arrival and dispersion | Depends on the same analysis instance; empty until the analysis completes |
+| `Process variants` | The actual paths historical instances took, counted by the current diagram version; paths can be compared | Reads history records directly; does not depend on an analysis |
+| `Human tasks` | Count, duration, assignees, and overdue of human tasks, counted by the current diagram version | Reads history records directly; does not depend on an analysis |
+| `Stella` | Read-only diagnosis, answers, and reports based on heatmap, dashboard, variants, and human tasks data | Can only discuss process structure when there is no analysis result |
+
+Switching tabs neither restarts the analysis nor rereads cached data; leaving `Process variants` clears the path highlights on the canvas, and leaving `Human tasks` clears the selected nodes and task heat zones. The version selector on the toolbar lists the versions (suspended versions carry a mark); selecting one redraws the canvas and rereads the data of `Process variants` and `Human tasks` for that version. `Back` returns to the process definition details with the current version.
+
+### 1.1 Analysis records and actions
+
+Each analysis launch creates an analysis instance. At most the 8 most recent analysis records are kept per process definition in the current browser; re-entering the page first reads the last result, and records still running keep being checked. The bottom of the page shows the ID of the current analysis instance; when several records exist it becomes a `Records` dropdown, selected by `{time} · {status}`.
+
+| Action | Purpose |
+| --- | --- |
+| `Reload data` | Rereads only the statistics of the current completed analysis instance without starting a new analysis; also used to retry when loading statistics fails after completion. |
+| `Analyze again` | Starts a new analysis instance; old records remain in `Records` and can be switched back to. |
+
+### 1.2 Launch conditions and states
+
+An analysis needs at least **2 completed instances** (to compute arrival and dispersion intervals between adjacent instances). Below that, `Start analysis` is unavailable and the page shows how many are still missing. When the completed instance count cannot be queried, the count is treated as unknown and the analysis service decides. Leaving the page after launch pauses status checks; they resume on re-entry.
+
+| State | Meaning and what can be done |
+| --- | --- |
+| `Starting` / `Running` | The analysis service is computing activity statistics, usually within tens of seconds; the page shows the elapsed wait time and the instance ID. |
+| `Done` | Results can be drawn on the diagram; if no drawable activity data was returned (for example, this version has no run records or activities did not match), `Reload data` can be used. |
+| `Failed` | The analysis failed to start and no instance ID was obtained; retry with `Start analysis`; existing valid results are not overwritten by a failed result. |
+| `Timed out` | The wait exceeded 10 minutes without confirmed completion; the instance may still be running or may have failed. `Check again` queries again and resets the wait; `Analyze again` starts a new analysis. |
+| `Unknown` | This analysis instance cannot be found, or status queries failed consecutively; this does not mean the analysis failed. `Check again` retries the query; if there is still no result, `Analyze again`. |
+
+When the analysis completes but statistics fail to load, the page shows `Could not load the statistics` with `Reload`; when a status query fails, the latest raw error can be expanded.
+
+## 2. Process heatmap
+
+After the analysis completes, the heatmap colors activities with statistics by the selected metric and shows the value in each node's upper-right corner.
+
+| Metric | Meaning |
+| --- | --- |
+| `Mean duration` | Default metric; average throughput duration of an activity from entry to exit, including queueing time inside the node. |
+| `Median duration` / `P90 duration` | Median and P90 of the same throughput duration; P90 identifies activities with a slow tail. |
+| `Execution time` | Lifecycle measure: time actually spent executing, averaged per record. |
+| `Waiting / waste` | Lifecycle measure: waiting or wasted time introduced at this step. |
+| `Outlier index` | How anomalous a node is, from 0 (normal) to 1 (most anomalous); it is an absolute index, not a rank within this analysis. |
+| `Executions` | How many times the node was executed; color only shows relative count, unrelated to duration. |
+
+- Heat zones are drawn only on activities with statistics (tasks, call activities, subprocesses, and so on); gateways, events, and sequence flows are not shaded, and nodes without statistics keep their normal look.
+- Duration and execution count are colored by relative level among nodes with data in this analysis; color does not indicate whether an SLA is exceeded. `Outlier index` is colored directly by its 0–1 value. Both ends and the midpoint of the legend band give real values, and the number of nodes with data and of anomalous nodes appears above.
+- When the current metric has no data, the page states the reason: lifecycle metrics usually lack complete records, and `Outlier index` exists only for activities where anomalous instances were detected. Switching metric or running the analysis again resolves this.
+- Hovering over a node with data shows a detail card: `Executions`, `Mean duration`, `Longest run`, `Lifecycle records`, `Execution time`, `Waiting / waste`, `Outlier index`, and `Outliers detected`; anomalous nodes are additionally marked `Outlier`.
+
+### 2.1 Node details
+
+Selecting a node with statistics on the diagram opens a card showing the node name, `Activity ID`, and `Executions`, split into two sub-tabs:
+
+| Sub-tab | Content and how to read it |
+| --- | --- |
+| `Performance` | `Mean duration`, `Median duration`, `P25`, `P75`, `P90`, `Minimum`, `Maximum`, `Variance` (seconds²); `Outlier` (Yes/No) and `Outlier index` (shows `—` when absent). `Load samples` shows duration samples: listed one by one when few, drawn as an equal-width bucketed histogram when many. Nodes without statistics state that there is no data. |
+| `Time breakdown` | `Execution time`, `Elapsed time`, `Waiting / waste at this step`, `Cumulative waiting / waste` (maximum taken, not summed across nodes), plus the number of lifecycle records and `Element type`. With only start records and no complete records, execution time cannot be computed; when there is no time data at all, the card states so. Missing values show `N/A`. |
+
+### 2.2 Anomalous node analysis
+
+Shown only when the selected node is detected as anomalous (`Outlier` is `Yes`) and an analysis instance exists. The main button changes with state among `Analyse node`, `Analysing`, `Refresh`, and `Run again`; when a record or result already exists, `Run again` also appears, overwriting the local record and recomputing. While waiting, the card explains how long it usually takes; failure, timeout, or a lost record gives the reason.
+
+| Conclusion | Meaning |
+| --- | --- |
+| `Outlier cases` / `Normal cases` / `Baseline outlier rate` | How many cases of this node fall in the anomalous range and the normal range, and the baseline outlier rate. |
+| `Breakdown by assignee` | By resource, lists `Outliers`, `Normal`, `Outlier exp.`, `Outlier resid.`, and `Normal resid.`. Residual = actual − expected and may be negative; a positive outlier residual means this resource received more outliers than expected. Automated nodes have no assignee dimension; only variable drivers are given then. |
+| `Variable drivers` | Numeric variables list `Outlier mean`, `Normal mean`, `Effect size`, and `p-value`; categorical variables list by value `Outlier rate`, `Normal rate`, `Lift`, `Outlier / normal`, plus χ² and p-value (at most 8 values shown). A p-value below 0.05 is treated as a real difference between the two groups; `Lift` = outlier rate ÷ normal rate, above 1 meaning that value is more likely to be anomalous; the means are in the variable's own units, not durations. |
+
+The bottom shows the node analysis instance ID and its generated and refreshed times; when there is no result but a local record exists, it is marked as well.
+
+### 2.3 Skill drill-down
+
+When the selected node is an agent call activity, the card also shows the `Skills inside this agent task` table: `Skill process`, `Calls / Done`, `Median`, and `Longest`. Each skill can open its process monitoring page, or `Mine` shows the skill's aggregate statistics by definition key (`{count} finished`, median, P90, number of activities with statistics; includes calls to the same skill from other processes). Unfinished calls are marked with counts for `running`, `canceled`, and `unknown`; when the read exceeds the limit, only the most recent batch of runs is counted.
+
+## 3. Process dashboard
+
+Shares the same analysis result with the heatmap; before the analysis completes it shows `Run an analysis first`. Once complete it has three blocks; a failure in any block affects only that block and gives the reason.
+
+| Block | Content and meaning |
+| --- | --- |
+| `Case duration` | `Median cycle time`, `P90 cycle time`, `Average cycle time`, and the duration distribution (`Bucketed histogram` / `Cumulative curve` switch). Reading: 90% of cases finish within the P90 time, and the slowest 10% take up to the maximum. |
+| `Time breakdown by activity` | Activity table sorted by execution time descending: `Execution time`, `Waiting / waste`, `Records`, and the top-share reading (Pareto). Values come from lifecycle records, a different measure from the heatmap `Mean duration` and never summed. Selecting a row locates and selects that node on the diagram. |
+| `Arrival & dispersion` | `Arrival interval` is the gap between consecutive case arrivals (the demand rhythm), `Dispersion interval` the gap between consecutive dispersions; each gives the interval count, `Median`, `Mean`, `Maximum`, and a distribution chart. |
+
+When case duration data, raw distribution samples, or the corresponding records are missing, the block explains the reason instead of showing an empty chart.
+
+## 4. Process variants
+
+Analyzes historical activity records by the current diagram version; it does not depend on an analysis instance, so it can be viewed without an analysis. Four readings at the top: `Cases`, `Variants`, `Completion`, and `Cancellation`. A scope note states the version, case count, and how many cases have a complete trace; unfinished cases are excluded, and when activity records exceed the read limit only the first batch is counted.
+
+- `Variants` lists the main paths: an activity sequence preview, `{count} cases`, median duration, step count, and canceled cases. It can be sorted by `By cases`, `By length`, `By duration`, and `By cancellation`; sorting only reorders the paths already fetched. `Read again` refetches history data. The end of the list summarizes how many rarer tail variants exist.
+- Path badges: `Path confirmed` means all flows can be confirmed from history records; `Partly inferred` means some flows are inferred from the diagram; `has canceled` means the path contains canceled cases; `parallel ambiguity` means the order of parallel activities cannot be determined from history; `not on diagram` means the path contains activities not found on the current diagram (mostly from older versions).
+- Expanding a path row shows `Variant detail`: `Median duration`, `P90 duration`, `Average duration`, `Fastest – slowest`; it can be compared with another path in three columns `This`, `Other`, and `Δ` for steps, case share, median/P90/average duration, plus the number of activities shared and unique to each path. The activity sequence is ordered by history time and can locate the matching node on the diagram.
+- Selecting a path highlights only that path on the canvas: confirmed flows are solid, inferred flows dashed, and all other elements are faded. When the path has canceled nodes, parallel ambiguity, nodes missing from the diagram, or steps between adjacent activities that cannot be uniquely resolved, the notes below the path explain each one.
+
+When there are no usable historical activity records (the version has never run or history has been cleaned up), the block shows an empty-state hint and `Read again`.
+
+## 5. Human tasks
+
+Counts human tasks by the current diagram version; it also does not depend on an analysis instance. Four sections at the top: `Overview`, `Tasks`, `People`, and `SLA`; the task heat zones on the canvas can switch among `Task count`, `Median`, `P90`, and `Overdue rate`, with colors showing relative levels within the current data like the heatmap. The scope note shows the total task count and how many have a due date; tasks without a usable duration (active, or not recorded by the engine) are excluded from duration statistics; when historic tasks exceed the read limit only the first batch is counted.
+
+| Section | Content and how to read it |
+| --- | --- |
+| `Overview` | `Total`, `Completed`, `Active`, `Median`, `Overdue`, and `Task lifecycle distribution`. Lifecycle is the time from task creation to completion, including waiting to be claimed, waiting to be handled, and reassignment; it is not anyone's actual work time. Also gives `Completion`, `Canceled`, `Unassigned`, and `Average`. |
+| `Tasks` | Ranked by activity (`By volume`, `By median`, `By overdue`, `By completion`); expanding an activity shows `Tasks`, `Median`, `P90`, `Completion`, `{value} completed`, `Unassigned`, `Active`, `Overdue`, `Overdue {value}`, and `Assignees`. |
+| `People` | Counted by assignee; the task owner is not merged in. Sorted by median, but because the lifecycle includes waiting time it is not an efficiency ranking. Empty when there are no tasks with an assignee in the period. |
+| `SLA` | `With due date`, `Overdue tasks`, `Overdue rate` (overdue ÷ tasks with a due date), `Avg overdue`, and `Max overdue`; tasks without a due date do not enter the overdue rate, and active tasks are judged overdue against the current time. Below are the most overdue tasks and the cancel / delete reasons. |
+
+Selecting a human task node on the canvas selects the matching activity in `Tasks`; selecting a non-human-task node leaves the selection unchanged, and selecting the same node again clears it. Selecting a task in the list only locates and expands it without switching sections. When there are no records or reading fails, a hint and `Read again` are shown.
+
+## 6. Stella assistant
+
+Stella is the read-only diagnosis assistant in the analysis card; it shares the same analysis result, current-version diagram, and variants and human tasks data with the heatmap and dashboard. It cannot modify the process definition, edit the canvas, run business processes, or switch tabs on its own; its only page actions are marking nodes, locating nodes, opening node details, switching the heatmap metric, and clearing marks. Without a usable analysis result it only answers process structure questions and suggests running an analysis from `Process heatmap` first; before generating a report it also states explicitly any missing performance data or structural scope.
+
+- Top actions: `New chat` (old chats stay in history), `Common questions`, `History` (saved per process definition and current analysis instance), `Delete chat`, and `Generate report`; on a narrow panel these collapse into `More tools`. The `{count} data gaps` pill lists the missing datasets with their `Impact`, `Why it is missing`, and ways to fill them (`Run analysis`, `Open variants`, `Open human tasks`), covering activity duration, execution/waiting time, case duration, arrival and dispersion, path variants, and human task performance.
+- Answers consist of Markdown text and conclusion cards: a card has a title, diagnosis, key evidence (at most two by default), and `Fix`; expanding `More detail` shows the remaining evidence, `Impact`, `Confidence`, and `Source`. Low-confidence cards are marked `Needs verification`; severities are `Note`, `Attention`, `Important`, and `Critical`; at most 3 conclusion cards are shown by default and the rest are collapsed. Activity pills in answers can be selected to locate the node on the diagram; page actions that were performed give a receipt (for example, marked activities, located, opened detail, switched metric, cleared marks).
+- The input box sends with `Enter` and wraps with `Shift + Enter`; when a node is selected it shows `Looking at activity:` followed by the node name. Request failures, empty answers, and manual stops are all noted in the conversation.
+
+### 6.1 Overall analysis report
+
+`Generate report` places an overall report based on the current analysis result as a card in the current chat and shows its generation time. The report does not collect data again, and sections with missing data say so. It can be exported as Markdown or Word (Word includes a table of contents); exporting does not call the model again, and the body and generation time stay unchanged. Chats and reports are saved in the current browser and restored by process definition key and analysis instance.
+
+## 7. Related reading
+
+* [How to analyze process run data](/en/howto/run/process/analysis/)
+* [How to switch views and versions and refresh data](/en/howto/run/process/view/)
+* [Process definitions interface reference](/en/reference/run/process/)
+* [Process definition runtime view reference](/en/reference/run/process-runtime/)
+* [Process definition history view reference](/en/reference/run/process-history/)

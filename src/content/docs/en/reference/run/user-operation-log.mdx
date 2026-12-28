@@ -1,0 +1,104 @@
+---
+title: User operation log interface reference
+description: What the User Operation Log page is for, its two filter tabs, record columns, details drawer, and note rules
+sidebar:
+  order: 15
+---
+
+The user operation log answers "who changed what, on which target, and when". Each record is an audit trail left by one operation: use it to trace how a task's assignee changed, who changed a variable's value, when an instance was suspended or terminated, and to leave the reason as a note for the next reviewer.
+
+This page is **site-wide**: it is not limited to a process definition version, process instance, or task; it shows every operation record in the engine that matches the filters. To see records for only one version or one instance, use the local tabs:
+
+| Where | Scope |
+| --- | --- |
+| This page | All records, combinable across 21 filter conditions |
+| `User Operations Logs` tab in the History view of process definition details | Limited to the currently selected process definition version; see [Process definition · History · User operation logs tab](/en/reference/run/process-history-user-operations/) |
+| `User Operations` tab in the History view of process instance details | Limited to this one process instance; see [Process instance · History · User operations tab](/en/reference/run/process-instance-history-user-operations/) |
+
+## 1. Filters
+
+`Filter` opens the filter overlay, which has two peer tabs: `General` filters by who did what and when, and `Affected entity` filters by an ID you already have. Any change to a field value immediately re-queries and returns to page 1; there is no separate query button, and the overlay does not need to be closed to see the result. `Reset` appears in the title row of the overlay and clears all conditions in both tabs at once. The number on the `Filter` button is the total applied fields across both tabs, and the number on each tab label is the number of applied fields in that tab, showing how many conditions are currently narrowing the list.
+
+Each field takes one value only; a field left empty does not filter. There is no condition for note content: to find a note, check the `Note` column of the list or open the details of a record.
+
+### 1.1 `General` tab
+
+| Field | Meaning and values |
+| --- | --- |
+| `User` | Account ID of the person who initiated the operation; the full ID is required and matching is exact. |
+| `Operation type` | What this operation did, shown in its original English value. Common types: on tasks, `Claim`, `Assign` (change the assignee), `Delegate`, `Complete`, `Unlock`; on variables, `SetVariable` / `SetVariables` / `ModifyVariable` / `RemoveVariable` (add, modify, or remove a variable); on instances and definitions, `Suspend` / `Activate` (suspend and resume), `Migrate`, `RestartProcessInstance` / `ModifyProcessInstance` (restart or modify an instance), `Delete`; and `SetAnnotation` / `ClearAnnotation` for note changes. The dropdown holds these built-in types plus any other types that have appeared in the current list. |
+| `Entity type` | Kind of object that was changed: `Task` (user task), `Attachment`, `IdentityLink` (candidate or participant link on a task). |
+| `Category` | What kind of user issued the operation: `TaskWorker` for an ordinary user working on a task, `Admin` for an administrator in the admin console, `Operator` for operations or system-level actions. |
+| `Property` | Name of the changed field, written as the original English name, such as `assignee` or `owner`. |
+| `Time after` / `Time before` | Keep only records whose time falls between these two moments. Either end can be set alone, or both together as a range. |
+
+In the three dropdowns `Operation type`, `Entity type`, and `Category`, `All` means that item is not restricted.
+
+### 1.2 `Affected entity` tab
+
+Use this tab when you already have an object's ID, copied from a process instance, task, job, or batch page. All 14 fields match the full value exactly:
+
+| Group | Fields |
+| --- | --- |
+| Process | `Process instance id`, `Process definition id`, `Process definition key` (shared by all versions of the same process definition), `Execution id` |
+| User task | `Task id` |
+| Job | `Job id`, `Job definition id` |
+| Batch | `Batch id` |
+| External task | `External task id` |
+| Deployment | `Deployment id` |
+| Case | `Case definition id`, `Case instance id`, `Case execution id` |
+| Operation | `Operation id`: the multiple records produced by one composite operation (such as changing several variables at once) share the same operation ID; use it to find those records together. |
+
+`Batch id`, `External task id`, and the three case fields are for filtering only: they find records, but these IDs do not appear in record details. The `Operation id` is also what notes are attached to; see [4. Notes](#4-notes).
+
+## 2. Record list
+
+Each operation produces one row; when one operation changes several pieces of data, it is split into several rows that share the same `Operation id`.
+
+| Column | Meaning |
+| --- | --- |
+| `Time` | Local time the operation occurred. Newest is on top by default; selecting the column header switches between descending and ascending order and returns to page 1. This is the only sortable column. |
+| `User` | Account ID that initiated the operation; operations triggered by the system or the engine itself have no user and show `—`. |
+| `Operation` | The operation type as originally recorded, matching the values of the `Operation type` filter. |
+| `Target` | "entity type · changed field", such as `Task · assignee`; when only one of the two parts exists, only that part is shown, and when neither exists the cell shows `—`. |
+| `Change` | The before and after values, written as "before → after". A before of `—` means there was no value; an after of `—` means the value was cleared; a new after value is shown darker. |
+| `Note` | The note attached to the operation this record belongs to. Shows `—` when there is no note; a long note is truncated, with the full text on hover and also in the details drawer. |
+
+Records are read-only: there is no way to edit or delete a trail entry, and the only thing that can be written is a note. Selecting anywhere on a row opens the operation details drawer on the right; focusing a row with the keyboard and pressing `Enter` or Space opens it as well.
+
+An empty result shows `No operations logged yet` when no filter is active; when a filter is active but nothing matches, it shows `No operations match the current filters` with `Reset` below. A load failure shows `Failed to load the operation log` and `Retry`.
+
+## 3. Operation details drawer
+
+The drawer title is the operation type of the record; the content is split into three sections:
+
+| Section | Content and purpose |
+| --- | --- |
+| `Note` | The note already on this operation; it can be added, edited, or cleared. See [4. Notes](#4-notes). |
+| `This operation` | Time, user, operation type, category, entity type, changed field, and the before → after change. A new after value is bold and highlighted; it is the first cell to check in an audit. |
+| `Identifiers & relations` | Entry ID, operation ID, process definition key and ID, process instance ID, root process instance ID (the topmost instance in the call chain; operations not started by a process have none and show `—`), execution ID, task ID, job ID, job definition ID, deployment ID, and cleanup time. |
+
+A field shown as `—` in `This operation` means the record really has no value for that field (for example, an operation that only changed a task assignee has no job ID); it does not mean data is missing. When the record itself was produced by editing or clearing a note, a line below in `This operation` notes that this entry records a change of the note itself, not a business data change; such records are not hidden.
+
+Every ID in `Identifiers & relations` except `Cleanup time` can be copied in one selection: hovering shows a copy icon next to the value, and selecting it copies the whole text to the clipboard. `Cleanup time` is the scheduled moment when history cleanup erases this record; `—` means the record will not be cleaned up automatically. It is shown in local time and is not copyable. The drawer has no links to jump to the process instance, task, or batch; the corresponding ID can be copied to continue investigating.
+
+## 4. Notes
+
+A note is a short explanation for the next person who looks at the audit trail (for example, the reason for this reassignment). It is only an audit annotation and does not change the audited business data.
+
+| Action | Description |
+| --- | --- |
+| Where a note is saved | Notes are saved against the `Operation id`, not against a single record. The several records produced by one composite operation share one operation ID, so a note written on any of them also appears on the other records of the same operation once the list is read again. |
+| Adding and editing | The button is `Add note` when there is no note and `Edit note` when a note exists. The editor starts with the current note; `Save note` submits it. On success the drawer returns to read-only, the list reloads, and `Note saved` appears at the top. `Cancel` discards this input. When saving fails, the entered text is kept, the drawer stays in edit mode, and `Saving failed, please try again.` appears next to the button. |
+| Clearing | `Clear` appears only when a note exists, and takes effect after confirming and selecting `Clear` once more. Clearing also reloads the list and shows `Note saved`. |
+| Note trail | Adding, editing, or clearing a note is itself recorded as an operation (entity type `UserOperationLog` or changed field `annotation`) and can be found in the list. |
+| Records without an operation ID | Older data that lacks the `Operation id` cannot store a note; the `Add note` / `Edit note` button is disabled and an explanation is shown. |
+| Switching and reopening | Each time the drawer opens or switches to another record, the `Note` section returns to read-only, and unsaved input and error messages are cleared. |
+
+## 5. Related reading
+
+* [How to audit the user operation log](/en/howto/run/audit/): the complete steps for querying records by condition, viewing details, and writing a note.
+* [Process definition · History · User operation logs tab](/en/reference/run/process-history-user-operations/): operation records limited to the current version.
+* [History cleanup interface reference](/en/reference/run/history-cleanup/): how records past the retention period are deleted by cleanup jobs.
+* [Run module interface reference](/en/reference/run/run/): the entry, permission check, and shell of the Run module.
+* [About the Run module](/en/bestpractices/aboutrun/): division of work and boundaries among the Run submodules.

@@ -1,0 +1,60 @@
+---
+title: How to delete a process definition or process instances and send a signal
+description: Delete the current version or a batch of instances from More actions, or broadcast a signal to the engine.
+sidebar:
+  order: 12
+---
+
+In the `More actions` menu on a process definition detail page, you can delete the currently selected version, delete a batch of process instances by condition, or broadcast a signal to the engine. Deletions cannot be undone; if you only want to pause a version from accepting new instances, suspend it instead. For all fields and hints in the dialogs, see [Process definitions interface reference](/en/reference/run/process/); for batch tracking, see [Batch interface reference](/en/reference/run/batch/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin` and can open the Run module.
+* You have opened the detail page of the target process definition and confirmed that the currently selected version is the one you want to work on.
+
+## Steps
+
+### Delete the current version of the definition
+
+1. On the toolbar, click `More actions` and choose `Delete Process Definition`.
+2. In the confirmation dialog, check that you are deleting the current version; to remove the process instances and history of this version as well, select `Also delete the process instances and history of this version`, then decide whether to skip custom execution listeners or input/output mappings as needed (these two are unavailable while the previous option is not selected).
+3. Type the process name followed by v and the version number as prompted to confirm, then click `Delete`.
+
+### Send a signal in the Runtime view
+
+4. In the `Runtime` view, click `More actions` and choose `Send Signal`.
+5. Enter the signal name in `Signal name`. To attach data, fill in `Name`, `Type`, and `Value` on each row under `Variables (optional)`.
+6. Click `Send`. A signal is a global broadcast to the engine and does not target a particular instance; a success message only means the signal was sent, not that any process caught it.
+
+### Delete running instances in the Runtime view
+
+7. In the `Runtime` view, click `More actions` and choose `Delete Running Instances`. This deletes only running instances of the current version.
+8. Choose how to select instances:
+   * `Pick instances`: find instances by business key or instance ID and select them; selected instances that are not in the current filter results are deleted too.
+   * `Query scope`: filter by business key, suspended or incident state, variable conditions, and so on. The engine re-matches at execution time, so the number actually deleted may differ from what you see now.
+9. Fill in `Delete reason (optional)` as needed, decide whether to skip custom execution listeners, related subprocesses, or input/output mappings, then click `Submit deletion`.
+
+### Delete finished instances in the History view
+
+10. In the `History` view, click `More actions` and choose `Delete Finished Instances`. This deletes the finished instances of the current version together with their history data.
+11. Select the scope with `Pick instances` or `Query scope` as above; the query can also filter by end time.
+12. Fill in `Delete reason (optional)` as needed, then click `Submit deletion`.
+
+## Expected result
+
+* After the definition is deleted, that version disappears from the version list; if it was the last version of the process, the page returns to the process list automatically. On failure, the dialog stays open and shows the reason in place (for example, running instances still exist and you did not select deleting them together).
+* After a signal is sent, the dialog closes and the page refreshes; on failure, the dialog stays open and shows the reason.
+* Submitting an instance deletion does not remove data immediately: it creates a batch that runs in the background. See [How to track batch progress](/en/howto/run/batch/track/) for the result.
+* When you delete by query, the number actually deleted is determined by the engine at execution time and may differ from the number shown when you submit.
+
+:::danger[Deletion cannot be undone]
+Deleting process definitions, running instances, or finished instances and their history data cannot be undone, and it applies only to the currently selected version. If you only want to stop this version from accepting new instances, use [How to suspend or activate a process definition](/en/howto/run/process/suspend/) instead.
+:::
+
+## Related reading
+
+* [How to find a process definition and open its details](/en/howto/run/process/): find the process definition to work on.
+* [How to suspend or activate a process definition](/en/howto/run/process/suspend/): pause instead of deleting.
+* [How to track batch progress](/en/howto/run/batch/track/): track the deletion batch jobs.
+* [Process definitions interface reference](/en/reference/run/process/): dialogs, fields, and all hints.
+* [How to search process instances](/en/howto/run/process/find-instance/): check which instances you are about to delete first.

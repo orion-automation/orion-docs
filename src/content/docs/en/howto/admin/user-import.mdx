@@ -1,0 +1,40 @@
+---
+title: How to import users in bulk from Excel
+description: "How to create up to 100 accounts from Excel and save the one-time initial password sheet before closing."
+sidebar:
+  order: 2
+---
+
+When you are done, an Excel file of up to 100 rows becomes that many accounts that can sign in, and you have a one-time initial password handoff sheet. For header rules, row problems, and failure reasons, see [Organization data import reference](/en/reference/admin/import/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin`.
+* You have prepared a `.xlsx` or `.xlsm` file with no more than 100 rows; save `.xls` files as `.xlsx` in Excel first.
+* The header contains `User id`, `Initial password`, `Last name`, `First name`, and `Email`; only `Email` may be left blank, and the column order does not matter. Using the template is recommended.
+* The initial password column follows the rules: at least 6 characters, using English letters, digits, and special symbols only, with no spaces or Chinese characters.
+
+## Steps
+
+1. Open `Organization` › `Users` and select `Import`.
+2. If you do not have a sheet yet, select `Download template`, fill in the data, and save.
+3. Select `Choose an Excel file` to upload; when parsing succeeds, the preview opens.
+4. Check each row in the `Validation` column: rows with problems are skipped and do not block the rest. To change the file, select `Choose another file` and upload again. More than 100 rows or missing required columns cannot be imported; split or complete the sheet first.
+5. Confirm that the `Ready` row count is greater than 0 and select `Import {count} users`.
+6. Wait for creation to finish and do not close the window: accounts are created one by one, and closing mid-way leaves already-created accounts behind with no way to undo them.
+7. When finished, review the created, failed, and skipped counts; if there is a failed list, fix the rows by the Excel row numbers shown and upload those rows again.
+8. In the handoff section, select `Copy all` or `Download account sheet` to save the initial passwords and other details of the successful accounts; closing before exporting is blocked with a reminder.
+9. Select `Done` to close the dialog; to continue with a corrected file, select `Import another batch`.
+
+## Expected result
+
+* The user list refreshes and the successfully created accounts appear in it.
+* Problem rows and duplicate rows are skipped, leaving no half-created accounts; failed rows are listed with row numbers and reasons, and accounts that were created are not rolled back.
+* The handoff sheet lists only successfully created accounts. After the dialog closes, these initial passwords cannot be viewed again; lost ones can only be reset one by one through [How to unlock a user or reset their password](/en/howto/admin/user-recover/).
+
+## Related reading
+
+* [Organization data import reference](/en/reference/admin/import/): header detection, validation messages, and failure reasons.
+* [Users interface reference](/en/reference/admin/user/): the import result page and user details drawer.
+* [How to create a single user and hand over the initial account](/en/howto/admin/user-create/): create one user first to confirm the rules.
+* [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/): add the created users to groups or tenants in bulk.

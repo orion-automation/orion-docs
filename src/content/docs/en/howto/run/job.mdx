@@ -1,0 +1,52 @@
+---
+title: How to monitor and control the Job Executor
+description: See running jobs and the thread pool state, adjust refresh and threads, pause or resume the pool, or cancel a job.
+sidebar:
+  order: 1
+---
+
+The `Job Executor` page in Run shows which jobs the engine is executing right now and what state the thread pool is in; from here you can adjust auto refresh and thread counts, pause or resume the thread pool, or cancel one execution. Queued, suspended, or retries-exhausted jobs are not on this page; see [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/). For all controls and fields, see [Job Executor interface reference](/en/reference/run/job-executor/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrator group `orionadmin` and can open `Job Executor` in the Run module.
+* The enhanced Job Executor is deployed on the engine; when it is not deployed, the page says it was not found and keeps retrying automatically.
+* The process has jobs that are executing asynchronously; they appear in the list only while running.
+
+## Steps
+
+### View the jobs being executed
+
+1. Open `Run` from the top application menu, then select `Job Executor` in the left sidebar.
+2. Check the page header: next to the title, the thread pool is shown as `Running` or `Paused`, and the status cards below give the numbers for active threads, current and maximum threads, queue, total tasks, and so on.
+3. In the list, review the jobs being executed (`Job ID`, `Handler`, `Activity`, `Thread`, and `Runtime`). To filter, enter a keyword such as a job ID, handler, or activity in the search box; select `Refresh list` when you need the latest data right away.
+4. Select the target row to open `Execution Details` on the right, and check the start time, elapsed time, handler, process and instance, executing thread, and so on. To copy an ID, select the copy button next to the value. Select the close button or select outside the drawer to dismiss it.
+
+### Adjust refresh and the thread pool
+
+5. Select `Settings` in the page header to open `Job Executor Settings`: turn off `Auto refresh` when you want to pause automatic refreshing; to change the refresh frequency, set the seconds in `Auto-refresh interval (seconds)` (editable only while auto refresh is on).
+6. To make the engine hold off new asynchronous jobs, turn off the switch in `Thread pool running` and select `Pause` in the confirmation dialog; to resume, turn the switch on again, with no confirmation needed.
+7. To adjust thread counts, in `Thread Pool Settings` select `Separate` (enter core and maximum thread counts separately) or `Unified` (enter one value), then select `Apply changes`.
+
+:::caution[Pausing the thread pool is not the same as canceling jobs]
+Pausing only stops the thread pool from starting new jobs: jobs already in the queue keep waiting, and jobs that are already executing are not affected and run to completion; you can resume at any time. To really terminate one execution, use the cancel button on that row of the list; canceling interrupts the thread executing the job and rolls back the current transaction, and the canceled job may run again under the retry policy.
+:::
+
+### Cancel one execution
+
+8. First collapse `Execution Details`, then select the cancel button in the `Action` column of the target row, check the job ID in the `Cancel this job?` confirmation dialog, and select `Cancel job`.
+
+## Expected result
+
+* The header state and status cards update with each refresh; when no jobs are executing, the list shows a note. When some data fails to load, the top of the page shows a note and retries automatically.
+* After you adjust auto refresh, the list updates at the new pace; when auto refresh is off, the view does not change and updates only when you select `Refresh list`.
+* After a successful pause the header shows `Paused`, and after resuming it shows `Running`; after a successful thread count change the settings drawer closes.
+* Once a cancel request is accepted, the list refreshes; if it is not accepted, for example because the job no longer exists, the page explains why.
+* Not seeing queued, suspended, or retries-exhausted jobs in the list is normal; go to the jobs view of the `Dashboard` to check by state and remaining retries.
+
+## Related reading
+
+* [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/): handling queued, suspended, and failed jobs.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): investigating running jobs from the process instance side.
+* [How to create a batch](/en/howto/run/batch/): handling a set of jobs together.
+* [Job Executor interface reference](/en/reference/run/job-executor/): controls, fields, and all hints.

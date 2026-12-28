@@ -1,0 +1,43 @@
+---
+title: How to create a group and add members
+description: "How to create a group with a fixed group ID and add existing users from the Users tab in group details."
+sidebar:
+  order: 4
+---
+
+When you are done, the organization has a new group containing the members you picked, and you can grant permissions to the group as a whole later. For fields and hints in the create dialog and details tabs, see [Groups interface reference](/en/reference/admin/group/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin`.
+* You have decided the group ID: it cannot be changed after creation, may contain only letters, digits, and `_ @ . -`, must not start with `-`, and must not duplicate an existing group.
+* The users to add already exist; if not, create them first with [How to create a single user and hand over the initial account](/en/howto/admin/user-create/) or [How to import users in bulk from Excel](/en/howto/admin/user-import/).
+
+## Steps
+
+1. Open `Organization` › `Groups` and select `New group`.
+2. Enter a unique identifier in `Group id`. If the field says the ID is already taken, choose another one and continue.
+3. Fill in `Name` and `Type`. Both may be left blank at creation, but a name is required when saving the group profile later, so fill it in now.
+4. Select `New group`. If creation fails, fix the reason shown in the dialog and retry.
+5. Select the new group in the list to open its details; if you left the name blank, add it on the `Details` tab and select `Save`.
+6. Switch to the `Users` tab and select `Add user`.
+7. Search for and select the users to add: `User id` accepts multiple IDs separated by half-width commas, and `First name contains` and `Last name contains` match fragments without regard to case. Users already in the group are marked `Joined` and cannot be selected again.
+8. Select `Add ({count})`. If some users were not added, the dialog lists the unsuccessful ones; check them and select the button again to retry only those.
+9. To put the whole group in a tenant, switch to the `Tenants` tab, select `Add tenant`, and select and add a tenant the same way.
+
+## Expected result
+
+* After creation, the top notification says the group was created and the list shows a new row.
+* After members are added, the `Users` tab list and count refresh and show the newly added users.
+* The `Authorizations` tab shows authorization records granted directly to the group.
+
+:::tip
+For many members, use Excel import instead; see [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/).
+:::
+
+## Related reading
+
+* [Groups interface reference](/en/reference/admin/group/): create, delete, the four details tabs, and hints.
+* [How to import groups in bulk from Excel](/en/howto/admin/group-import/): create multiple groups at once.
+* [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/): add members in bulk.
+* [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/): configure an authorization record for this group.

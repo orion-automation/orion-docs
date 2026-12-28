@@ -1,0 +1,98 @@
+---
+title: Decisions interface reference
+description: "Browse deployed decisions, simulate a version locally, and trace each evaluation's inputs, matched rules, and outputs."
+sidebar:
+  order: 11
+---
+
+The `Decisions` area of the Run module shows deployed decision definitions and decision requirements definitions. After opening a decision, the current version can be simulated in the browser with a set of inputs to see what it outputs, and `Decision History` traces which inputs each real evaluation used, which rule it matched, and what it output. The page is read-only: it has no entry for modifying the model or publishing a version. For the module surroundings and permissions, see [Run module interface reference](/en/reference/run/run/); for where decisions fit in the Run system, see [About the Run module](/en/bestpractices/aboutrun/).
+
+## 1. The Decisions panel
+
+The panel uses two tabs to separate the two kinds of deployed resources: the `Decision Definitions` tab holds decision tables and their dependencies, which can be evaluated directly, and the `Decision Requirements` tab holds a catalog of models that contain a decision requirements diagram (DRD). Each tab keeps its own search term, sorting, and page number.
+
+- By default the list shows one row per Key, for the latest version; typing part of a name or Key in the search box matches both name and Key across all versions of the Key, and shows only the newest matching version per Key; the number of matching versions is shown next to the pager.
+- `Refresh list` reads the data of the current tab again. Column headers sort by `Name`, `Key`, `Version`, and `Decision Requirements`; the default is Key ascending, with empty values last.
+- Selecting a data row opens its detail page; when loading fails, the list area offers `Retry`.
+
+| Column | Meaning |
+| --- | --- |
+| `Name` | Display name of the decision or decision requirements; the Key when unnamed. |
+| `Key` | Definition identifier, used for searching and for pointing to this definition in logs or when asking for help. |
+| `Version` | Version number listed in the row (`v{N}`); `—` when there is no version. |
+| `Decision Requirements` | Key of the decision requirements definition this decision belongs to; shown only in the `Decision Definitions` tab, and `—` when the decision belongs to none. |
+
+## 2. Decision definition detail page
+
+The detail page has a read-only canvas of the current version above, with a toolbar floating at its top right; the bottom panel contains `Decision History` and the definition info of the current version.
+
+### 2.1 Canvas and toolbar
+
+The canvas shows the DMN model of the current version in read-only form, providing decision tables, decision requirements diagrams (DRD), and literal expressions according to what the model contains; a decision table and the DRD can be opened from one another. Switching versions reloads the canvas and keeps the current view.
+
+| Toolbar control | Purpose |
+| --- | --- |
+| Version selector | Lists all versions of the decision (suspended versions are marked); selecting one switches the canvas, the definition info, and `Decision History` to that version together. |
+| `Simulation` | Expands or collapses the simulation panel; unavailable when the current version has no evaluable DMN content. |
+| `Export` | Downloads the DMN file of the current version with the file name `{key}_v{version}.dmn`; when the version has no DMN content, it reports that the file cannot be exported. |
+| `Delete Decision History` | Opens the delete confirmation for the currently selected version; see [2.4 Delete decision history instances](#24-delete-decision-history-instances). |
+
+### 2.2 Simulation panel
+
+`Simulation` evaluates the deployed decision of the current version once, locally in the browser, to check in advance which rules a set of inputs matches and what values it outputs. The evaluation does not change the deployed decision, does not call the engine, and does not produce decision history records. The panel takes a snapshot of the version at the time it opens; switching versions afterwards does not change what the already open panel evaluates.
+
+| Item | Meaning |
+| --- | --- |
+| `Select decision` | Selects the decision in the current DMN to evaluate; by default the decision matching this page's Key is selected, or the first one when there is none. Changing the decision rebuilds the input skeleton from its input entries. |
+| `Input context (JSON)` | Holds the inputs for this evaluation; the top level must be a JSON object. It is prefilled with a skeleton from the decision table's inputs when the panel opens, and `Format` lays out valid JSON with indentation. |
+| `Evaluate` | Evaluates the selected decision with the input JSON. |
+| `Result` | Read-only JSON output; shows `(No rule matched)` when no rule matched. |
+
+When the input is not valid JSON or its top level is not an object, the panel reports an error and produces no result; when the current DMN has no evaluable decision element, the decision cannot be selected and evaluation is unavailable; when parsing or evaluation fails, the raw error is shown. The decision editor in the Design module has the same simulation panel, where it evaluates unsaved changes on the canvas, whereas here it evaluates the currently deployed version.
+
+### 2.3 Decision history and definition info
+
+A decision has only evaluation records and no runtime instances, so the bottom panel has only the `Decision History` tab and no Runtime / History switch. The top edge of the panel can be dragged to adjust its height, or double-clicked to collapse or expand it; adjusting the height does not close an open decision instance details popup.
+
+`Decision History` lists evaluation records of the current version by default, sorted by `Evaluation Time` in descending order (which can be changed to ascending):
+
+| Column | Meaning |
+| --- | --- |
+| `Evaluation Time` | When this evaluation happened. |
+| `Decision Instance ID` | Unique identifier of this evaluation, usable for an exact lookup or when asking for help. |
+| `Process Instance` | Process instance that started this evaluation; it opens that instance's History view; shows `—` for a standalone evaluation (not from a process). |
+| `Activity ID` | Activity in the process that triggered this evaluation; `—` when none. |
+| `User` | User who started the evaluation; `—` when none. |
+
+- Pasting a full ID into the `Decision Instance ID` search box finds records of any version of this decision, regardless of the current version; `Reset` then appears and returns to querying by the current version.
+- These records are produced only when the engine runs at the history level that records decision evaluations (the full level); at a lower level no error is reported, but `Decision History` stays empty.
+- When a record does not exist or has been cleaned up, the list is empty; decision records associated with a process can also be viewed in [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+Selecting any row opens the `Decision Instance` popup at the bottom, and the decision table on the canvas highlights the rules matched by this evaluation and scrolls them into view:
+
+| Area | Content |
+| --- | --- |
+| Match | `{count} rules matched` or `No rule matched`; the number of matched rules counts each rule once. |
+| `Inputs` | Names, types, and values of the inputs this evaluation received; a note is shown when there are no inputs. |
+| `Outputs` | Grouped by the rule that produced them; each group header shows the rule's row number in the decision table, and the group lists output names, types, and values; a note is shown when there are no outputs. |
+| Previous / next | Moves through the current history order and automatically fetches the adjacent page's records at the start or end of a page; the canvas highlight follows. |
+
+The details popup closes with the close button, `Esc`, or by selecting an area outside the popup; changing page, sorting, or version closes the popup and returns to the list.
+
+The read-only definition info at the bottom of the panel gives the basic fields of the current version: `Name`, `Decision Definition Key`, `Version`, `Version Tag`, `Tenant`, `History TTL` (shown when it has a value), `Decision Requirements Key`, `Decision Requirements ID`, `Decision Definition ID`, and `Deployment ID`; fields without a value show `—` or are hidden. The arrow button next to `Decision Definition ID` and `Deployment ID` copies the full value and opens a card; the card for `Deployment ID` also offers `Open this deployment`, which goes to the Deployments panel filtered to that deployment.
+
+### 2.4 Delete decision history instances
+
+`Delete Decision History` on the toolbar deletes all decision history instances of the **currently selected version** only, regardless of the `Decision Instance ID` search; the decision definition itself is not affected, the deletion cannot be undone, and records of other versions are not affected. The confirmation dialog shows the deletion scope (the version) and the number to delete; `Delete Reason` is optional and is written to the engine's deletion record. When the current version has no records, the deletion cannot be confirmed. On success the list refreshes; when the records no longer exist at submission, it reports that there is no decision history to delete; on failure the reason is shown in the dialog and the dialog stays open.
+
+## 3. Decision requirements definition detail page
+
+Opened from the `Decision Requirements` tab, this page shows the decision requirements diagram (DRD) of the current version in read-only form, with drag-to-pan and zoom. The version selector at the top right switches versions and reloads the canvas; the bottom info bar shows `Name` and `Key`, plus `Deployment ID` and `Tenant` when they have values. When loading fails, `Retry` is offered. Unlike the decision definition detail page, this page has no decision table, simulation panel, DMN export, or decision history; they are available on the detail pages of the `Decision Definitions` tab.
+
+## 4. Related reading
+
+* [How to view decision definitions and decision instances](/en/howto/run/decision/)
+* [How to simulate a decision](/en/howto/run/decision/simulation/)
+* [Deployments interface reference](/en/reference/run/deployment/)
+* [Process instance history view reference](/en/reference/run/process-instance-history/)
+* [Run module interface reference](/en/reference/run/run/)

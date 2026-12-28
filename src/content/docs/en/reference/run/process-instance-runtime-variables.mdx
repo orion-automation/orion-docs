@@ -1,0 +1,50 @@
+---
+title: Process instance · Runtime · Variables tab
+description: "Runtime variables of an instance: search, columns, scopes, updating or deleting values, and the variable value dialog."
+sidebar:
+  order: 22
+---
+
+The `Variables` tab lists the runtime variables the current instance holds at this moment, used to check the data the process has so far and to update or delete variables. In the Runtime view variables can be updated and deleted; the tab of the same name in the History view is read-only and adds the change history and `Delete history variables`. See [Process instance · History · Variables tab](/en/reference/run/process-instance-history-variables/). For the page shell, see [Process instance interface reference](/en/reference/run/process-instance/); for the toolbar and the tab overview, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/).
+
+## 1. Variable table
+
+Search matches on `Name` by substring and runs automatically shortly after typing pauses; a `%` in the search term matches at the position written, and `Reset` clears the search and immediately restores all variables. The table can be sorted by `Name` and `Type`.
+
+| Column | Meaning |
+| --- | --- |
+| `Name` | Variable name; also the basis for search and sorting. |
+| `Type` | Data type of the variable, which determines how the value is displayed and which control is used to edit it. |
+| `Value` | Plain text is shown as is, and selecting the value copies it. Serialized values such as objects, JSON, and XML show a truncated preview; selecting the preview opens the full value (see [4. Variable value dialog](#4-variable-value-dialog)). `Bytes` and `File` values are not loaded in the list and show `Binary value not loaded`; for a `File` with a file name, selecting the file name downloads it, and a failure shows `Download failed: {message}`. A null value shows `Empty value`; a read error shows its reason in red. |
+| `Scope` | `Global` means the variable belongs to the whole process instance; `Local` means it belongs to an activity instance (such as a user task), shown on the first line as the activity name and on the second line as `Local` followed by the activity type. A local variable disappears when its activity ends, so the node it lives on tells whether the variable will still exist. Selecting the scope of a local variable highlights and expands that node on the canvas without changing the selected activity; `Global` is not selectable, and `—` appears when no activity information is available. |
+| Expand column | The expanded row lists the remaining raw fields (variable instance ID, process instance ID, execution ID, task ID, activity instance ID, tenant ID, and so on); each cell can be copied. |
+| `Actions` | A `…` menu at the end of the row with `Update` and `Delete`. |
+
+When there are no variables, the list shows `This instance has no variables`; when a search matches nothing, it shows `No variable name matches "{term}"`.
+
+## 2. Update variable
+
+`Update` in the row's `…` menu opens the `Edit variable` dialog. Changes take effect in the list only after `Save` is selected; `Cancel` discards the draft. Variables of type `Bytes` and `File` cannot be updated: the page cannot read their content, so overwriting would be blind. A variable without scope information cannot be addressed for an update either. In both cases `Update` is unavailable and states the reason.
+
+| Control | Description |
+| --- | --- |
+| `Type` | Presets to the current type and can be changed to another. Changing the type does not convert the old value: the entered value is interpreted under the new type, with the notice `The type will change from {from} to {to}, the old value is not converted`. |
+| `Value` | The control follows the type: text uses a multi-line box, and an empty string is a valid value; integers and decimals use a number input, and integer types validate the range; Boolean offers `true` or `false`; date uses a date and time picker, submitted in local time with the time zone offset added automatically; `Null` has no input control, and the value is set to null on save; serialized types such as object, JSON, and XML use a multi-line box for serialized text, which is written as is without parsing or formatting. Serialized types also show `Object type` and `Serialization format` read-only, and both are sent back with the value on save; otherwise the object could no longer be recognized later. |
+| Validation and save | When local validation fails (number format, integer range, date format, non-empty serialized text, and so on), the reason is shown and `Save` is unavailable; JSON that is not valid JSON also blocks saving, so a variable cannot become unreadable after it is written. A successful save shows `Updated variable "{name}"` and refreshes the list and the tab count; when the engine rejects the update (for example, the type cannot be converted), the dialog stays open and shows the reason returned by the engine. |
+
+## 3. Delete variable
+
+`Delete` in the row's `…` menu opens a confirmation dialog that requires typing the variable name to confirm. Deletion removes only this one variable from its execution or user task scope; a running process may then be unable to read it, and the deletion cannot be undone. Success shows `Deleted variable "{name}"` and refreshes the list and the tab count; on failure the dialog stays open and shows the reason. A variable with neither an execution ID nor a task ID cannot be deleted, and `Delete` is unavailable.
+
+## 4. Variable value dialog
+
+Selecting a serialized preview in the `Value` column opens the `Variable value` dialog, which shows the full content read-only, together with `Object type` and `Serialization format` when present. The footer's `Copy` copies the text currently shown, and `Close` exits the dialog.
+
+The `Deserialize` switch is off by default and shows the serialized text stored in the list. When it is on, the engine converts the value into a readable form; this requires the engine to recognize the object's type, and when it cannot, the dialog shows `The engine could not deserialize this value` with the reason. Each time the dialog is reopened, the switch resets to off. When the record no longer exists, the dialog states that the engine no longer has this record; turning the switch off shows the copy from the list. An empty converted value shows `Empty value`.
+
+## 5. Related reading
+
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): toolbar actions and the tab overview.
+* [Process instance · History · Variables tab](/en/reference/run/process-instance-history-variables/): read-only historic variables and variable history.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): troubleshooting and intervention in instance details.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): historic records of variable changes.

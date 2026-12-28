@@ -1,0 +1,113 @@
+---
+title: Groups interface reference
+description: Groups list and filters, create and delete dialogs, and the four tabs of the group detail drawer.
+sidebar:
+  order: 4
+---
+
+The Organization › Groups page maintains the user groups on the current engine: members are grouped by responsibility, permissions can be assigned to them together, and a group can belong to multiple tenants. For shared rules, see the [Organization module interface reference](/en/reference/admin/organization/); for bulk import, see the [Organization data import reference](/en/reference/admin/import/); for concepts and trade-offs, see [About the Organization module](/en/bestpractices/aboutorganization/).
+
+## 1. List and filters
+
+### 1.1 Columns
+
+| Column | Meaning |
+| --- | --- |
+| `Group id` | Unique identifier; it cannot be changed after creation. Filters, memberships, and authorizations all use it to identify a group. |
+| `Name` | Display name; shows `—` when empty. |
+| `Type` | Free-text category that may be empty. Common conventions are `Organizational Unit` (by department or institution) and `Functional` (by function), but any text is accepted. |
+| `Actions` | Row action menu; contains only `Delete group`. |
+
+The list can be sorted by group ID, name, or type; the default order is group ID ascending.
+
+### 1.2 Filters
+
+`Filter` on the toolbar opens the filter overlay. Multiple conditions apply together; changing any condition queries again and returns to page 1, while `Reset` clears all conditions.
+
+| Field | Meaning |
+| --- | --- |
+| `Group id list` | Exact match for a set of group IDs; separate multiple IDs with commas or whitespace. |
+| `Name` | Exact match on the full name. |
+| `Name contains` | Matches a fragment of the name; case-sensitive. |
+| `Type` | Exact match on the full type. |
+| `Member (user id)` | Enter a user ID to list only the groups that user joined directly. |
+| `Member of tenant` | Enter a tenant ID to list only groups that belong directly to that tenant. |
+
+## 2. New group
+
+`New group` opens the create dialog.
+
+| Field | Rules and consequences |
+| --- | --- |
+| `Group id` | Required (`New group` is unavailable when this field is empty or contains only spaces); leading and trailing spaces are trimmed; only letters, digits, and `_ @ . -` are allowed, and the ID cannot start with `-`; it cannot be changed after creation and must be unique. After input, the dialog shows `This id is free.` or `A group with this id already exists in the engine.`; this is for reference only and does not block submission; the engine result is final. |
+| `Name` | May be left empty when creating; a group without a name needs its name filled in on the details tab before it can be saved. |
+| `Type` | May be left empty; free text, with the meaning described above. |
+
+On success, the dialog closes, shows `Group {name} created.` (`{name}` is the group ID), and refreshes the list; on failure, the dialog stays open and shows `The engine rejected this request: {message}`. When the identity service is read-only, all write operations on this page are rejected and the read-only notice is shown.
+
+## 3. Delete group
+
+`Delete group` in the row action menu opens the confirmation dialog; for how to enter the confirmation string, see the [Organization module interface reference](/en/reference/admin/organization/). The group ID must be typed exactly to confirm.
+
+| Item | Description |
+| --- | --- |
+| Consequence | Permanently deleted and cannot be undone; memberships and tenant relations are removed, users and tenants are unaffected, and former members no longer inherit permissions through this group. |
+| Success | A notice confirms the deletion and the group is removed from the list. |
+| No longer exists | Shows `This group no longer exists (someone else may have deleted it). Refresh to update.` |
+| Other failures | Shows `Operation failed: {message}`; the dialog stays open. |
+
+## 4. Group details
+
+Selecting any row opens the details drawer. The title is the name (or the group ID when no name is set), with the group ID shown as well. When list loading fails, the tab shows `Failed to load the group list.` and `Retry` reloads it.
+
+| Tab | Content and use |
+| --- | --- |
+| `Details` | View and edit the name and type; the group ID cannot be changed. |
+| `Users` | View, add, and remove users added directly. |
+| `Tenants` | View, add, and remove tenants directly associated. |
+| `Authorizations` | Read-only view of application-level authorization records granted directly to the group. |
+
+### 4.1 Details
+
+| Item | Description |
+| --- | --- |
+| `Name`, `Type` | `Name` is required; when empty or only spaces, `A name is required.` appears and `Save` is unavailable. An existing group without a name also needs its name filled in before it can be saved. `Type` can be changed and may be empty; see above for its meaning. |
+| `Save` | Available only when the name is not empty and something changed; when unchanged it shows `No changes yet`. On success, shows `Group {name} updated.` and updates the drawer and list; on failure, shows `Operation failed: {message}`. |
+
+### 4.2 Users
+
+| Item | Description |
+| --- | --- |
+| Columns | `User id`, `Name`, `Email`. |
+| `Add user` | Opens the [member picker](/en/reference/admin/organization/#43-member-picker) to choose existing users (users already added show `Joined` and cannot be ticked again); only the membership is created, no user is created. |
+| `Import users` | Adds existing users in bulk from Excel; only memberships are created, no user is created. See [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/). |
+| `Remove user` | After confirmation, only the membership is removed; the user is not deleted, other memberships are unaffected, and the user can be added again. |
+| Feedback | The list and counts refresh after the action; on partial failure, unfinished items stay ticked and completed changes are not rolled back, so they can be retried. |
+
+### 4.3 Tenants
+
+| Item | Description |
+| --- | --- |
+| Columns | `Tenant id`, `Name`. |
+| `Add tenant` | Opens the [member picker](/en/reference/admin/organization/#43-member-picker) to choose existing tenants; tenants already added cannot be ticked again. |
+| `Remove tenant` | After confirmation, only the link between the group and the tenant is removed; the tenant is not deleted and group members are unaffected, and the tenant can be added again. |
+| Effect on membership | Adding a tenant only creates the link between the tenant and the group; it does not make group members direct members of that tenant. Members belong indirectly through the group and can be found with `Also tenants of that user’s groups` in the [Tenants interface reference](/en/reference/admin/tenant/) filter. |
+| Feedback | Same as the `Users` tab, with tenants as the target. |
+
+### 4.4 Authorizations
+
+Read-only list of application-level authorizations granted directly to the group; for adding or editing authorizations, see the [Authorization interface reference](/en/reference/admin/authorization/) and [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/). Group members inherit these permissions by priority, but what a member can ultimately do also depends on that member's own authorizations and global authorizations.
+
+| Column | Meaning |
+| --- | --- |
+| `Resource` | Resource type name. |
+| `Resource id` | Scope; `All` means all instances of that resource type (`*`). |
+| `Authorization type` | `Grant` adds permissions, `Revoke` takes them away, and `Global` is a baseline authorization for everyone. |
+| `Permissions` | English permission identifiers; when there are no permissions, shows `(this entry lists no permissions)`. |
+
+## 5. Related operations
+
+* [How to create a group and add members](/en/howto/admin/group-create/)
+* [How to import groups in bulk from Excel](/en/howto/admin/group-import/)
+* [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/)
+* [How to grant a user or group access to a resource](/en/howto/admin/authorization-grant/)

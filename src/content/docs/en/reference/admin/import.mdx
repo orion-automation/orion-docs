@@ -1,0 +1,164 @@
+---
+title: Organization data import reference
+description: "Excel bulk import: file and header rules, column requirements, validation messages, failures and password handoff."
+sidebar:
+  order: 8
+---
+
+Users, groups, tenants and membership relations share one Excel import wizard: file selection, preview, creating and results, in that order, and preview cannot be skipped. They differ in column requirements, validation rules, and only user import generates one-time initial passwords. For the shared shell, see [Organization module interface reference](/en/reference/admin/organization/).
+
+## 1. Scope and entries
+
+| Entry | Import object | Dialog title | Initial password |
+| --- | --- | --- | --- |
+| `Import` on the Users list | New users | `Import users` | Yes, handed over to each user |
+| `Import` on the Groups list | New groups | `Import groups` | None |
+| `Import` on the Tenants list | New tenants | `Import tenants` | None |
+| Group details › `Users` tab › `Import users` | Add to this group | `Import users into "{target}"` | None |
+| Tenant details › `Users` tab › `Import users` | Add to this tenant | `Import users into "{target}"` | None |
+
+`{target}` is the target group or tenant name. Each import takes at most 100 rows, submitted one by one.
+
+## 2. File and header rules
+
+| Rule | Description |
+| --- | --- |
+| File format | Only `.xlsx` and `.xlsm` are accepted; `.xls` must be saved as `.xlsx` first. |
+| Worksheet | Only the first worksheet with content is read. |
+| Row count | At most 100 data rows; a worksheet that is too large fails parsing. |
+| Header position | The row within the first 10 that matches the most column names is the header; title rows and blank rows before it are skipped. |
+| Column order and names | Order is arbitrary and extra columns are ignored; column names are case-insensitive and ignore spaces, `_`, `-`, `.`, `/` and notes in parentheses (such as `Email (required)`). Common Chinese and English spellings both work; `Download template` is recommended. |
+| Blank rows and values | Blank rows are skipped without error, and `Excel row` is the original sheet row number; the cell text or cached value is read, so uncalculated formulas and dates may not read as expected. Use plain text for import columns. |
+
+Missing required columns or no non-empty row below the header is rejected and does not enter preview.
+
+## 3. File selection stage
+
+`Download template` generates an `.xlsx` with only the required headers and no sample data; a selected file is parsed immediately. On success the wizard enters preview; on failure it stays in this stage and shows the reason.
+
+## 4. Column requirements by import object
+
+| Import object | Headers that must be present | Values that may be blank | Additional rules |
+| --- | --- | --- | --- |
+| Users | `User id`, `Initial password`, `Last name`, `First name`, `Email` | `Email` | `Last name` and `First name` are each required; email format is validated only when provided; duplicate user IDs (case-sensitive) and duplicate emails (case-insensitive) within the sheet are flagged. Password is at least 6 characters, may contain only digits, English letters and special symbols, with no spaces or Chinese characters; all three kinds are not required. |
+| Groups | `Group id`, `Name`, `Type` | `Name`, `Type` | Name and type may be blank; `Type` is free text and is not checked against a list of values. |
+| Tenants | `Tenant ID`, `Name` | None | Both columns are required; whitespace only counts as missing. |
+| Members (added to a group or tenant) | `User ID` | None | Only creates membership and never creates users; only a user ID is accepted, not an email; the user must already exist. |
+
+ID fields (`User id`, `Group id`, `Tenant ID`) may contain only letters, digits and `_`, `@`, `.`, `-`, cannot start with `-`, and are case-sensitive.
+
+## 5. Preview stage
+
+The top of the preview shows `{count} rows in total` (data rows, excluding the header and blank rows), `{count} ready` and `{count} with problems`; over 100 rows it shows `{over} rows over the limit (max {max}) — split the file` and import cannot start. The preview checks with the engine whether IDs already exist, and member import also checks whether the user exists and is already a member; rows with a conclusion are marked as problem rows and skipped, and when a check cannot complete the wizard only informs and does not block import.
+
+In the preview table the first column `Excel row` is the original sheet row number, and the last column `Validation` shows `Ready` or a problem message (only the earliest one); after fixing, select the file again to parse it. `Initial password` is masked in the preview; plain text appears only on the result page and in the exported account sheet. Problem rows do not affect the import of other rows. The bottom `Import {count} users` / `Import {count}` counts only importable rows and is unavailable when there are no importable rows, the 100-row limit is exceeded, the check has not finished, or a submission is in progress; `Choose another file` clears the preview and returns to file selection.
+
+## 6. Validation messages
+
+### 6.1 File and header errors
+
+All of the following stay at the file selection stage and the file is not imported; fix as prompted and select the file again (`{cols}` is the missing column names):
+
+| Message |
+| --- |
+| `This is the older .xls format, which cannot be read. Use "Save as" in Excel to write .xlsx, then try again.` |
+| `This file is not a valid Excel file. Check that it is not damaged, and prefer the template offered on this page.` |
+| `No worksheet was found inside the file.` |
+| `The worksheet has no data. Fill it in and try again.` |
+| `The sheet has too many rows to parse. Split it into several files and import them one by one.` |
+| `These columns are missing from the header row: {cols}. Check the header wording (or download the template and follow it), then upload again.` |
+| `This worksheet has no data rows — there is nothing below the header.` |
+
+### 6.2 Row problems for user import
+
+Each row reports only the earliest problem (missing and format → duplicate → already exists); duplicates flag only the later row.
+
+| Message | Fix |
+| --- | --- |
+| `User id is required` | Fill it in |
+| `User id may only contain letters, digits and _ @ . - and must not start with -` | Fix the format |
+| `Initial password is required` | Fill it in |
+| `Password must be at least 6 characters` | Make it at least 6 characters |
+| `Password may only contain digits, latin letters and symbols (no spaces, no non-latin characters)` | Remove spaces and non-Latin characters |
+| `Last name is required` | Fill it in |
+| `First name is required` | Fill it in |
+| `Email address is not valid` | Fix the email or leave it blank |
+| `This user id appears more than once in this file` | Keep one row |
+| `This email appears more than once in this file` | Keep one row or leave it blank |
+| `This user id already exists` | Use another ID or delete the row |
+
+### 6.3 Row problems for group import
+
+| Message | Fix |
+| --- | --- |
+| `Group id is required` | Fill it in |
+| `Group id may only contain letters, digits and _ @ . - and must not start with -` | Fix the format |
+| `This group id appears more than once in this file` | Keep one row |
+| `This group id already exists` | Use another ID or delete the row |
+
+### 6.4 Row problems for tenant import
+
+| Message | Fix |
+| --- | --- |
+| `Tenant id is required` | Fill it in |
+| `Tenant id may only contain letters, digits and _ @ . - and must not start with -` | Fix the format |
+| `Tenant name is required` | Provide a name |
+| `This tenant id appears more than once in this file` | Keep one row |
+| `This tenant id already exists` | Use another ID or delete the row |
+
+### 6.5 Row problems for member import into a group or tenant
+
+| Message | Fix |
+| --- | --- |
+| `User ID is required` | Fill it in |
+| `A user ID may contain only letters, digits and _ @ . -, and cannot start with -` | Fix the format |
+| `This user appears more than once in this sheet` | Keep one row |
+| `This user is already a member` | Ignore |
+| `No user with this ID — create the user first, then import again` | Create the user first |
+
+When a check cannot return a result, problems that need an online check (ID already exists, user does not exist, already a member) do not appear in preview: an already existing record fails at creation and enters the failure list, and an existing member is added directly.
+
+## 7. Creating and results
+
+### 7.1 Creating
+
+Creation proceeds one record at a time in sheet order and shows `Creating {done} of {total}…` (for member import, `Adding {done} of {total}…`); the close button is unavailable during this time, and clicking the mask does not close the dialog either. When finished, the list refreshes and the result page appears.
+
+### 7.2 Result summary
+
+`{count} created`, `{count} failed` (rejected by the engine) and `{count} skipped` (already marked as problematic in preview) add up to the total number of data rows. `Import another batch` returns to file selection; `Done` closes the dialog, and for user import with unsaved passwords it intercepts once first (see [7.4 Initial password handoff for user import](#74-initial-password-handoff-for-user-import)). When there are created records, it notes that created records cannot be undone and that failed rows need fixing in Excel and re-uploading; member import does not show this sentence.
+
+### 7.3 Failure list
+
+The result page lists records that failed to create by `Excel row`, identifier and reason:
+
+| Failure reason | Message |
+| --- | --- |
+| Engine rejects the request | `The engine rejected this request: {message}` |
+| Identity service read-only | `The engine's identity service is read-only right now. Ask an administrator to enable writes and try again.` |
+| Internal engine error | `Internal engine error: {message}` |
+| Record no longer exists | `This record no longer exists (someone else may have deleted it). Refresh the page.` |
+| Other | `Could not create: {message}` |
+
+On re-upload, only failed rows and previously skipped rows remain; rows that already succeeded are skipped as already existing or already a member. A read-only identity service requires operations to enable writes; other errors can be fixed and re-uploaded.
+
+### 7.4 Initial password handoff for user import
+
+Initial passwords exist only in the current dialog and cannot be viewed again after closing; if lost, reset them one by one (see [How to unlock a user or reset their password](/en/howto/admin/user-recover/)). The result page lists only users created successfully, with columns `Excel row`, `User id`, `Initial password` and `Name / Email`; passwords are shown in plain text. `Copy all` copies the whole batch to the clipboard, and `Download account sheet` exports it to Excel.
+
+Before a successful copy or download, the first close attempt is intercepted and shows `These passwords have not been exported yet! Copy or download them first, otherwise they are unrecoverable after closing.`; a second attempt closes the dialog.
+
+:::caution
+`Import another batch` clears the results immediately and returns to file selection, bypassing close protection; copy or download unsaved passwords first.
+:::
+
+### 7.5 Not-found list for member import
+
+The result page lists separately the user IDs that preview judged as not existing in the engine and offers `Copy list` and `Download list`; after creating them, import the same file again. The list can be regenerated, closing does not intercept, and users already members are not added again.
+
+## 8. Related operations
+
+* [How to import users in bulk from Excel](/en/howto/admin/user-import/)
+* [How to import groups in bulk from Excel](/en/howto/admin/group-import/)
+* [How to import tenants in bulk from Excel](/en/howto/admin/tenant-import/)
+* [How to import users into a group or tenant in bulk from Excel](/en/howto/admin/member-import/)

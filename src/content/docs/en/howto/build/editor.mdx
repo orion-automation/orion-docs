@@ -1,0 +1,66 @@
+---
+title: How to edit and save a process
+description: Save, save as a new version, undo, adjust the view, import and export, simulate locally, share, and open helper panels.
+sidebar:
+  order: 11
+---
+
+Select a process resource in a business app to open the editor. Daily editing centers on saving, versions, import and export, local simulation, sharing, and helper panels; for every control and panel, see [Process editor reference](/en/reference/workspace/process-editor/).
+
+## 1. Save and switch versions
+
+1. After editing, select `Save` in the toolbar, or press `⌘/Ctrl + S`. While saving, the button only spins and the text still reads `Save`; when it finishes, the unsaved dot on the tab disappears.
+2. About 8 seconds after you stop editing, the editor automatically stores a local snapshot and, for remote resources, saves once more automatically; in `Versions` you can see records marked `Autosaved`, while manual save records are marked `Submitted`.
+3. To keep the current snapshot and start a new version: select `Save as`, enter a `Version name`, and select `Create`. The original version is kept, and later saves go to the new version (available only for resources saved online).
+4. To return to old content: select `Versions`, then in `On this device` select `Load into editor (no server change; saved only when you save)`, or in `Online versions` select `Load this version for editing`.
+
+**Expected result**: if saving fails, the reason is shown and changes stay on the canvas; after loading from history, the canvas returns to the selected content, and the next save writes to the version you are currently editing.
+
+## 2. Undo, redo, and adjust the view
+
+1. Use `Undo` / `Redo` to step back or restore step by step.
+2. Use `Zoom out` / `Zoom in` to adjust zoom; `More actions` also has `Fit to viewport`, `Fullscreen edit` / `Exit fullscreen edit`, and `Show minimap` / `Hide minimap`.
+3. Whole-replacement actions such as importing BPMN, exiting XML code view, loading a history version, or generating an L3 overview reset per-element undo, but you can use `Undo` once (or `Undo restore` in the history panel) to return to the content before the replacement.
+
+## 3. Import and export
+
+1. Import: open `More actions` → `Import`, and select a `.bpmn` or `.xml` file. Import replaces the whole canvas and marks it unsaved, showing `Imported {name} and replaced the current content (not saved yet)`; check before saving, and if you imported by mistake, use `Undo` immediately to restore.
+2. Export: select `Export` in the toolbar, first choose `Colors` (`Light` / `Dark`, affecting only PNG and SVG), then choose `PNG`, `SVG`, or `BPMN`. On a narrow window, export folds into `More actions` with only the three items PNG / SVG / BPMN and no color switch.
+
+**Note**: the Designer view toolbar does not show `Deploy` or the XML code view entry; to deploy or see XML, switch to `Developer` at the bottom of the left sidebar. Other editing actions work as usual in the Designer view.
+
+## 4. Local simulation walkthrough
+
+1. Select `Simulation` in the toolbar to enter simulation: the canvas is locked, and the `Form Simulation` panel expands on the left.
+2. Use `Play Simulation` / `Pause Simulation` to advance, and `Reset Simulation` to return to the start; in `Form Simulation`, select `Start process` or `Submit and continue` to handle pending steps.
+3. Use `Simulation Log` to view the token trail and node coverage, and `Export Log` to JSON when needed.
+4. Select `Simulation` again to exit.
+
+**Expected result**: simulation only advances tokens on the canvas, does not start process instances on the engine, does not call external systems, and does not change the process; exit simulation before saving or deploying. For real instances on the engine, see the workspace `Play` tab or the `Run` module; see [How to view workspace test runs](/en/howto/build/workspace-runs/).
+
+## 5. Generate a read-only share link
+
+**Prerequisites**: the target resource is saved online (if no content has been saved yet, a message asks you to save the process before sharing).
+
+1. Select `Share` in the toolbar, optionally enter a `Share password (optional)` (4-32 letters, digits, or symbols), and select `Create share link`.
+2. After it is generated, copy the link; if you set a password, copy the `Access password` as well. Later you can select `Remove password (link stays valid)` to allow access by link only.
+
+**Expected result**: it shows `Share link created (anyone with the link can view)` or `Share link created (password required)`; if copying fails, copy manually as prompted.
+
+## 6. Open helper panels on demand
+
+These panels are all opened from the toolbar or `More actions`, and only one is shown at the same position on the right; for usage and limits, see [Process editor reference](/en/reference/workspace/process-editor/):
+
+* Check canvas problems: `More actions` → [Design check](/en/reference/workspace/process-editor/#design-check).
+* Compare versions and assess impact: [Diff and impact list](/en/reference/workspace/process-editor/#diff-and-impact-list) on any row of `Versions`.
+* Inventory elements, user task assignments, or tags: `More actions` → [Element matrix](/en/reference/workspace/process-editor/#element-matrix) / [Tag inventory](/en/reference/workspace/process-editor/#tag-inventory).
+* View or edit source: `More actions` → [XML code view](/en/reference/workspace/process-editor/#xml-code-view) (Developer view).
+* Write process notes or element notes: [Process document](/en/reference/workspace/process-editor/#process-document) / context pad → `Open element doc`.
+* Ask AI for help: toolbar [AI assistant and node AI](/en/reference/workspace/process-editor/#5-ai-assistant-and-node-ai) (Stella), node AI for script tasks, and the [test bench](/en/reference/workspace/process-editor/#script-editor-and-test-bench) in the script editor.
+* Maintain process ownership and accountability: [Business architecture](/en/reference/workspace/process-editor/#business-architecture), [Ownership](/en/reference/workspace/process-editor/#ownership) (publish review determines reviewers from ownership).
+
+## Related reading
+
+* [Process editor reference](/en/reference/workspace/process-editor/)
+* [How to publish for review and deploy to an engine](/en/howto/build/publish/)
+* [How to manage business apps and resources](/en/howto/build/app/)

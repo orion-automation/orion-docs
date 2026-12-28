@@ -1,0 +1,33 @@
+---
+title: How to manage workspace details
+description: Use the overview cards to decide the next step, then continue from the matching tab or drawer.
+sidebar:
+  order: 2
+---
+
+The workspace detail page brings together the business apps, resources, test runs, and documentation of a workspace. When you finish, you can use the numbers on the page to decide what to handle next and continue from the matching tab or drawer. For definitions of controls and numbers, see [Workspace detail reference](/en/reference/workspace/workspace-detail/).
+
+## Steps
+
+1. Open the `Build` module, select `Workspace` in the left navigation, and select the target workspace in the list to open its detail page. Look at the four overview cards at the top first, and decide the next step according to the current state:
+   * The `Business Apps` card's `Deployed` and `Draft` show how many apps can run and how many are still drafts. When there are `Draft` apps that need to go live, the next step is to go to the `Business Apps` tab and handle those apps.
+   * The `Resources` card gives the total of the five resource types, BPMN, decisions, forms, business objects, and connectors, to show the scale of the workspace. The card cannot be opened; to see details, switch to the `Resources` tab.
+   * The `Running` and `Finished` numbers on the `Play` card come from real instances in the engine. When the card is clickable, selecting it opens Run Center in a new tab listing only instances of these processes; when the whole card is not clickable, there is no BPMN process that maps to a process definition key yet.
+   * The `README` card is the entry point to the documentation; `Read Full` on the card means the content is in a drawer, and selecting the whole card opens it.
+2. Switch to the `Business Apps` tab to handle apps: select an app row to open the app and continue designing; select `Create Business App` to create an app; when you already have an `.orion-app.zip` app package, select `Import App` to create a new app in the current workspace and restore it. For steps, see [How to manage business apps in a workspace](/en/howto/build/workspace-apps/) and [How to export and import business apps](/en/howto/build/app-transfer/).
+3. Switch to the `Resources` tab to find resources across apps: search by resource name or app name, and turn on `Full-text` in the List view when you need to search process content; selecting a resource row opens the app it belongs to and locates that resource. For choosing among the three views, see [How to browse workspace resources](/en/howto/build/workspace-resources/).
+4. Switch to the `Play` tab to check instance counts for each process: view `Running` and `Finished` grouped by business app; to inspect specific instances, select a row with a process definition key to open the instance list of Run Center in a new tab. For details, see [How to view workspace test runs](/en/howto/build/workspace-runs/).
+5. When you need to add documentation or invite collaborators: select the `README` card to write or update the workspace documentation; select `Edit` in the header to adjust the name, tags, and description; select `Manage collaborators` in the header (or `Add collaborators` when there are no other collaborators yet) to maintain members. For steps, see [How to maintain the README and collaborators](/en/howto/build/workspace-readme/).
+6. When an owner needs to retire the whole workspace, select `Archive Workspace` from `More actions` in the header, and type the workspace name exactly as prompted to confirm. After archiving, the workspace disappears from the list and cannot be restored; for details, see [How to create a workspace](/en/howto/build/workspace/).
+
+## Expected result
+
+* You can use the overview cards to confirm how many apps can run and how many are drafts, the scale of resources, whether process instances are running or finished, and whether a README exists.
+* After you create, import, or delete an app, the app counts, resource list, and test run numbers on the page refresh accordingly.
+* When you need to see instances, the browser opens Run Center in a new tab, already filtered to the corresponding processes.
+
+## Related reading
+
+* [About workspaces](/en/bestpractices/aboutworkspace/): how workspaces, business apps, and resources relate.
+* [Workspace detail reference](/en/reference/workspace/workspace-detail/): header, overview cards, tabs, and dialogs.
+* [How to create a workspace](/en/howto/build/workspace/), [How to publish for review and deploy to an engine](/en/howto/build/publish/).

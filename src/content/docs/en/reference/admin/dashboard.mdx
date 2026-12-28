@@ -1,0 +1,54 @@
+---
+title: Dashboard interface reference
+description: "Platform status and organization scale cards: what each shows, what its states mean, and where it leads."
+sidebar:
+  order: 2
+---
+
+Organization › Dashboard answers two questions on one screen: whether the current platform configuration is healthy, and how large the organization is. The page is read-only and no configuration can be changed here; when something needs attention, follow the card to the matching place. For the module's purpose, see [About the Organization module](/en/bestpractices/aboutorganization/).
+
+## 1. Platform status
+
+The six cards in the Platform status area each stand for one thing an administrator should watch. The first five cards open the `Engine parameters` tab of the System page, and the Product license card opens the `License` tab; both tabs are described in [System interface reference](/en/reference/admin/system/).
+
+| Card | What it shows | What each state means |
+| --- | --- | --- |
+| `Process engine` | One of `Online`, `Offline`, or `Read failed`, plus the engine version | `Online` means engine information can be read normally. `Offline` means the engine service cannot be reached, so the engine or the network needs checking; `Read failed` means the engine responds but the current account has no permission to read engine parameters, so the account permissions need checking. The two causes differ, and so does the remedy |
+| `Database` | Database type and version | Confirms the type and version of the database the engine connects to, as the basis for backup or upgrade planning. When not reported it shows `—`, which does not mean a configuration error |
+| `Runtime` | JDK version and vendor | Which Java version the engine runs on, used to judge whether an upgrade or security patch needs to be scheduled. When not reported it shows `—`, and when the vendor is not reported it shows `Vendor not reported` |
+| `Job executor` | `Enabled` or `Disabled`, plus the core and maximum thread counts of the thread pool | `Disabled` means no asynchronous task or timer runs at all, and needs to be handled first. The thread counts reflect how many jobs can run at the same time; the job queue capacity is shown in the hover note on the value |
+| `History level` | One of `Off`, `Activity`, `Audit`, or `Full`, plus a one-line note on the consequence | Decides how much history and audit data the engine keeps; see [1.1 What the history levels mean](#11-what-the-history-levels-mean) |
+| `Product license` | `Valid`, `Expiring soon`, `Expired`, `Perpetual`, or `Read failed`, plus the days left | `Expiring soon` means 30 days or fewer remain, and `Perpetual` has no expiry date; the expiry time is shown in the hover note. `Read failed` means the license information could not be read; see `System › License` for the reason |
+
+### 1.1 What the history levels mean
+
+| Level | What is kept | What it means for administrators |
+| --- | --- | --- |
+| `Off` | No history or audit records are kept | Auditing is off entirely; a problem cannot be traced back afterwards |
+| `Activity` | Activity records of process instances passing through nodes | Shows which nodes a process went through, without task or decision details |
+| `Audit` | Activity records plus task and decision records | Traces who handled a task and which decision a process matched |
+| `Full` | Audit content plus every change of a variable | The most complete trace, and the fastest growth of history data |
+
+The history level is a startup setting of the engine and is read-only here; to change it, operations staff change it on the engine side and restart the engine.
+
+## 2. Organization scale
+
+| Card | What it shows | Where the card leads |
+| --- | --- | --- |
+| `Users` | Total number of users in the engine | Organization › Users |
+| `Groups` | Total number of groups in the engine | Organization › Groups |
+| `Tenants` | Total number of tenants in the engine | Organization › Tenants |
+| `Authorizations` | Total number of authorization records in the engine | Organization › Authorization |
+
+The counts are read directly from the currently connected engine. When a count cannot be read, the card shows `0` without an error; when a number looks wrong or the actual count needs confirming, open the matching list and check there.
+
+## 3. Loading and refresh
+
+* Opening the Dashboard reads platform status and organization scale, and the two blocks are independent: a failure in one appears only as `Offline`, `Read failed`, or `0` on the affected card, and never turns the whole page into an error page.
+* `Refresh` in the title row reads both blocks again; while it runs, the previous readings stay visible until the new results return. Leaving the Dashboard and coming back also reads again, so after changing something in the Users or Groups list, the organization scale is up to date on return.
+
+## 4. Related reading
+
+* [How to update the product license](/en/howto/admin/license-update/)
+* [How to create a single user and hand over the initial account](/en/howto/admin/user-create/)
+* [System interface reference](/en/reference/admin/system/): license and engine parameter details shown after entering through the platform status cards.

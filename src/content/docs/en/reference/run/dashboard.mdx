@@ -1,0 +1,202 @@
+---
+title: Dashboard interface reference
+description: "Dashboard reference: nine count cards, runtime trends, unfinished incident instances, and six drill-down views."
+sidebar:
+  order: 2
+---
+
+The Run dashboard shows at a glance how much is running in the engine, where incidents have occurred, and how recent activity is trending. The page has three sections from top to bottom: the nine count cards in `Run Overview`, the metric charts in `Runtime Trends`, and the unfinished incident process instance table in `Incident Process Instances`. Both the cards and the table open the matching details. For entry, permissions and returning from subviews, see [Run module interface reference](/en/reference/run/run/); for the module's role, see [About the Run module](/en/bestpractices/aboutrun/).
+
+The dashboard does not refresh automatically: data is fetched again only on re-entering the dashboard, changing criteria, or using the refresh button. The three sections load independently, so a failed load in trends or the table does not affect the others.
+
+## 1. Run Overview
+
+Each of the nine cards has a large number (the current count) and a row of sub-metrics. Selecting a card opens the matching list or submodule:
+
+| Card | Main number | Sub-metrics | Where it opens |
+| --- | --- | --- | --- |
+| `Agent tasks` | Running agent task calls | `With incidents` calls with incidents; `Suspended` suspended calls | Dashboard "Running agent tasks" list |
+| `Incidents` | Total incident records | `Job` and `External Task`: counts of each incident type | Dashboard "Incidents" list |
+| `Event Subscriptions` | Event subscriptions that processes are waiting on | `Messages` and `Signals`: counts of each kind | Dashboard "Event Subscriptions" list |
+| `Process Instances` | Non-suspended (running) process instances | `With Incident` instances with incidents; `Suspended` suspended instances | `Process Definitions` submodule; the instance list opens from its `Query Instances` button |
+| `User Tasks` | Non-suspended (running) user tasks | `Suspended` suspended tasks | Dashboard "User Tasks" list |
+| `External Tasks` | Total external tasks | `Locked` claimed by a worker with a lock that has not expired; `Suspended` suspended tasks | Dashboard "External Tasks" list |
+| `Jobs` | Total jobs | `No Retries Left` retries used up; `Suspended` suspended jobs | Dashboard "Jobs" list |
+| `Batches` | Total batches | `Suspended` suspended batches; `With Failures` batches containing failed items | `Batch` submodule |
+| `Deployments` | Total deployments | `Process Definitions` and `Decision Definitions` deployed in the engine | `Deployments` submodule |
+
+How to read the counts:
+
+* Cards count all current objects and are not limited to "unfinished" as the incident process list below is; the `Incidents` card counts incident records, so several incidents of the same instance count as several records.
+* The main numbers of `Process Instances` and `User Tasks` exclude suspended objects; the suspended count is in the `Suspended` sub-metric. `With Incident` and `Suspended` are counted independently, so the same instance can count in both.
+* A failed count query shows no notice on the page: the three figures of `Agent tasks` show `—` (never 0), while the other cards show 0.
+
+## 2. Runtime Trends
+
+This section shows how engine metrics change over time, to tell whether activity is abnormal or job failures cluster. The toolbar sits to the right of the title: a metric selector and a time range.
+
+### 2.1 Time range
+
+| Range | Coverage and aggregation |
+| --- | --- |
+| `Today` | From midnight today to now, one data point every 15 minutes |
+| `7 days` | Default; the last 7 days including today, aggregated hourly |
+| `Custom` | A chosen start and end date (the end day included, no later than today); spans of 2 days or less aggregate hourly, longer spans aggregate daily |
+
+With `Custom`, the query runs only after both dates are filled; when either date is empty, the chart does not update.
+
+### 2.2 Metrics
+
+`Process instances` is selected by default. At most 2 metrics can be selected at once: once 2 are selected, the others become unavailable; when only 1 remains selected, it cannot be cleared.
+
+| Metric group | Available metrics |
+| --- | --- |
+| `Processes & activities` | `Process instances`, `Activity instances started`, `Activity instances ended`, `Flow node instances` |
+| `Job execution` | `Job acquisition attempts`, `Jobs acquired successfully`, `Job acquisition failures`, `Job executions rejected`, `Jobs successful`, `Jobs failed`, `Exclusive jobs locked` |
+| `Decisions` | `Decision instances`, `Decision elements executed` |
+| `History Cleanup` | `Process instances removed`, `Case instances removed`, `Decision instances removed`, `Batch operations removed`, `Task metrics removed` |
+
+`Job acquisition failures`, `Job executions rejected` and `Jobs failed` mean jobs were not processed normally; they appear as red bars when a single metric is selected. `Jobs acquired successfully` and `Jobs successful` mean jobs ran normally. Metrics in the `History Cleanup` group are greater than 0 only after a history cleanup job has run.
+
+### 2.3 Chart and states
+
+With 1 metric selected the chart is a bar chart; with 2 it is a comparison line chart with a legend. Hovering shows the value of each metric at a point in time.
+
+| State | Meaning |
+| --- | --- |
+| `No metrics for this range` | All selected metrics are 0 within the range (for example shortly after startup, or before history cleanup has run) |
+| `Failed to load metrics` | The query failed; `Retry` reloads with the current range and metrics |
+
+Changing the time range, adding or removing a metric, or editing custom dates queries again immediately; there is no automatic refresh.
+
+## 3. Incident Process Instances
+
+Lists process instances that have incidents and have not finished, starting from the most recent start time. Finished instances are not listed even if they had incidents. The list is per **instance**; individual incident records are in the `Incidents` list.
+
+The type tabs `All`, `Job` and `External Task` filter by incident type. The number on each tab is the count of matching **process instances** (not incident records); `All` is always the total number of unfinished instances with incidents and does not change with the selected tab. Switching tabs returns to the first page and queries again.
+
+| Column | Meaning |
+| --- | --- |
+| `State` | Instance state, shown as the engine state value: `ACTIVE` running, `SUSPENDED` suspended, `COMPLETED` completed, `EXTERNALLY_TERMINATED` externally terminated, `INTERNALLY_TERMINATED` internally terminated. The list contains unfinished instances only, so the first two are what is usually seen |
+| `Instance ID` | Process instance identifier; opens the instance detail page |
+| `Business Key` | Business identifier passed when the instance started; `—` when absent |
+| `Process Definition` | Process definition name and version number (the letter `v` plus the version); shows the definition key when there is no name; opens the process definition detail |
+| `Start Time` | When the instance started; the list is always newest first and cannot be re-sorted |
+
+When no instance matches, the table shows an empty state; when loading fails, it shows `Failed to load process instances` and `Retry`. Returning to the dashboard, switching tabs, changing pages or changing the page size queries again; there is no automatic refresh.
+
+Unlike the `Incidents` list, this list is deduplicated per instance and contains unfinished instances only, to pinpoint which process is still stuck; the `Incidents` list enumerates every incident record regardless of whether its instance has finished, supports search and opens `Incident Details`.
+
+## 4. Dashboard subviews
+
+The six cards `Agent tasks`, `Incidents`, `Event Subscriptions`, `User Tasks`, `External Tasks` and `Jobs` each open a full-page list; `Process Instances`, `Batches` and `Deployments` open the corresponding submodule. For opening and returning from subviews, see [Run module interface reference](/en/reference/run/run/).
+
+Shared shape:
+
+* The page header has filter tabs (with counts), a search box and a refresh button. Search only filters the rows already loaded on the **current page** and does not change the total or pagination.
+* Filter tabs and the list query by the same criteria; switching tabs, changing pages, changing the sort order or pressing the refresh button reloads, with no automatic refresh. When loading fails the list shows an error and offers `Reload`.
+* Except for "Agent tasks", selecting any row opens a details drawer on the right: record information, `Process Context` (`Process Name`, `Process Definition Key`, `Business Key`, `Instance State`), `Activity Context` (`Activity Name`, `Activity Type` and the activity identifiers relevant to each list) and `Technical Details` (record ID, owning instance and execution ID, tenant and so on, to give to operations when reporting a problem). `Instance State` shows `Running`, `Suspended` or `Ended`.
+
+### 4.1 Agent tasks
+
+Lists running (unfinished) agent task calls, one row per call, and shows which business process each call belongs to. The filter tabs are `All`, `With incidents` and `Suspended`.
+
+| Column | Meaning |
+| --- | --- |
+| `Status` | When process data exists, shows the agent execution status: `Initializing`, `Thinking`, `Tool running`, `Idle`, `Completed`, `Failed`, `Terminated`; without process data, shows the engine state: `Running`, `Suspended`, `Completed`, `Terminated` |
+| `Business process` | Definition name of the business process this call belongs to; `—` when unavailable |
+| `Business instance` | ID of the business process instance the call belongs to; selecting it or the row opens that business process instance's detail page (not the agent call's own process) |
+| `Agent task` | Name of the agent used by this call; `—` without process data |
+| `Started at` | Call start time, the only sortable column, newest first by default |
+| `Elapsed` | Time elapsed since the call started |
+
+Calls without a parent business process (an agent process started directly by hand) show `No business process` in the `Business instance` column and the row does not navigate. This list has no details drawer and no row actions; when no call is running or the current-page search has no result, a matching empty state is shown.
+
+### 4.2 Incidents
+
+One row per incident record. There are two incident types: `Job` comes from a job that failed and cannot continue, and `External Task` comes from a failure reported by an external task. The type tabs are `All`, `Job` and `External Task`; the counts are incident record counts, and `All` equals the sum of the two.
+
+| Column | Meaning |
+| --- | --- |
+| `Type` | `Job` or `External Task` |
+| `Process Definition` | Process definition ID; opens the process definition detail |
+| `Process Instance` | Process instance ID; opens the process instance detail |
+| `Failed Activity` | Identifier of the activity that failed; `—` when absent |
+| `Error Summary` | Incident message; hovering shows the full text when it is long; `—` when absent |
+| `Occurred` | When the incident occurred |
+
+All columns are sortable; `Occurred` is newest first by default. Selecting a row opens the `Incident Details` drawer: `Error Message` shows `Type`, `Occurred` and the incident message text; `Activity Context` shows `Activity Name`, `Activity Type` and `Failed Activity`; `Technical Details` shows `Incident ID`, `Process Definition`, `Process Instance`, `Execution ID`, `Job Definition ID` and `Tenant`. `AI Analysis (coming soon)` to the right of the error message is currently unavailable.
+
+### 4.3 Event Subscriptions
+
+Lists event subscriptions that processes are waiting on at runtime, that is, places where a process is paused waiting for a message, signal, compensation or condition and has not continued. The type tabs are `All`, `Messages`, `Signals`, `Compensate` and `Conditional`; `All` is the sum of the four.
+
+| Column | Meaning |
+| --- | --- |
+| `Event Type` | Whether the process is waiting for a message, signal, compensation or condition |
+| `Event Name` | Name of the event being waited on |
+| `Process Instance` | ID of the process instance waiting for this event; opens the instance detail |
+| `Activity ID` | Identifier of the activity that started the wait |
+| `Execution ID` | Identifier of the execution branch that is waiting |
+| `Created` | When the subscription was created, the only sortable column, newest first by default; shows how long the process has been waiting |
+
+Selecting a row opens the `Event Subscription Details` drawer: event information (`Event Type`, `Created`, `Event Name`), `Process Context`, `Activity Context` (including `Activity ID`) and `Technical Details` (`Subscription ID`, `Process Instance`, `Execution ID`, `Tenant`).
+
+### 4.4 User Tasks
+
+Lists user tasks in running processes, to spot tasks that nobody claimed, are overdue or are suspended. The filter tabs are `All`, `Active`, `Suspended`, `Unassigned` and `Overdue` (past the due time).
+
+| Column | Meaning |
+| --- | --- |
+| `State` | Decided by priority: suspended shows `Suspended`; otherwise past the due time shows `Overdue`; otherwise no assignee shows `Unassigned`; the rest show `Active`. Each task shows only one state |
+| `Task Name` | Task name; sortable |
+| `Assignee` | Assignee account ID (not the name); sortable |
+| `Process Instance` | Owning process instance ID; sortable; opens the instance detail |
+| `Activity ID` | Identifier of the activity definition that produced the task |
+| `Priority` | Task priority; sortable |
+| `Due Date` | Task due time; sortable |
+| `Created` | When the task was created; sortable; newest first by default |
+
+Selecting a row opens the `Task Details` drawer: task information (`State`, `Priority`, `Assignee Name`, `User ID`, task name and description, with a notice when there is no description), `Process Context`, `Activity Context` (`Activity Name`, `Activity Type`, `Activity ID`) and `Technical Details` (`Task ID`, `Process Definition ID`, `Process Instance`, `Execution ID`, `Owner`, `Follow-up Date`, `Last Updated`, `Tenant`). `Assignee Name` is resolved from the account profile, falling back to the email or `—` when unavailable. This list is for viewing and diagnosis only and offers no complete, delegate or reassign actions.
+
+### 4.5 External Tasks
+
+Lists tasks that running processes are waiting for an external worker (an external system or script) to handle; workers claim tasks by topic. The filter tabs are `All`, `Locked` and `Suspended`.
+
+| Column | Meaning |
+| --- | --- |
+| `State` | Decided by priority: suspended shows `Suspended`; otherwise a task already claimed by a worker with a lock that has not expired shows `Locked`; the rest show `Available` (waiting for a worker to claim it; a task also returns to `Available` once its lock expires) |
+| `Topic` | Category a worker subscribes to and claims tasks by |
+| `Process Definition` | Process definition key; sortable; opens the process definition detail |
+| `Process Instance` | Owning process instance ID; sortable; opens the instance detail |
+| `Activity ID` | Identifier of the activity that produced this external task |
+| `Retries Left` | Retries remaining after a failure; `—` when the value is absent |
+| `Priority` | Task priority; sortable |
+| `Lock Expiration` | Deadline of the worker's lock, sortable; a task still unfinished at expiry is claimed again by another worker |
+| `Created` | When the task was created; sortable |
+
+Selecting a row opens the `External Task Details` drawer: task information (`State`, `Retries Left`, `Priority`, `Topic`, with error text below the topic when an error exists), `Process Context`, `Activity Context` (`Activity Name`, `Activity Type`, `Activity ID`) and `Technical Details` (`External Task ID`, `Process Instance`, `Execution ID`, `Worker ID`, `Lock Expiration`, `Tenant`). This list offers no retry action; retrying or adjusting retries left is done on the process instance detail page or through the batch `Set external task retries` operation.
+
+### 4.6 Jobs
+
+Lists background jobs in running processes (timers, async continuations and other background actions the engine runs automatically), to spot jobs that kept failing and used up their retries. The filter tabs are `All`, `No Retries Left` and `Suspended`; `No Retries Left` uses the same definition as the card sub-metric of the same name.
+
+| Column | Meaning |
+| --- | --- |
+| `State` | Decided by priority: suspended shows `Suspended`; otherwise 0 retries left shows `Retries Exhausted`; the rest show `Ready`. A job with `Retries Exhausted` is no longer run automatically and needs its retries restored after the cause of failure is handled |
+| `Process Definition` | Process definition key; sortable; opens the process definition detail |
+| `Process Instance` | Owning process instance ID; sortable; opens the instance detail |
+| `Failed Activity` | Identifier of the activity that failed most recently; `—` when absent |
+| `Retries Left` | Retries remaining after a failure; sortable |
+| `Due Date` | When the job is scheduled to run; sortable |
+| `Created` | When the job was created |
+
+Selecting a row opens the `Job Details` drawer: job information (`State`, `Retries Left`, `Created`, with exception information below, or a notice that there is no exception information), `Process Context`, `Activity Context` (`Activity Name`, `Activity Type`, `Failed Activity`) and `Technical Details` (`Job ID`, `Job Definition ID`, `Process Instance`, `Execution ID`, `Priority`, `Due Date`, `Tenant`). This list offers no retry action; retrying or adjusting retries left is done on the process instance detail page or through the batch `Set job retries` operation.
+
+## 5. Related reading
+
+* [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/): drilling down from count cards and the incident list to specific records.
+* [How to view run trends](/en/howto/run/dashboard/trends/): choosing a time range and metrics, reading the trend, and handling empty data or a failed load.
+* [How to search process instances](/en/howto/run/process/find-instance/): searching process instances by criteria.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): handling incidents and jobs in the instance details.
+* [How to create a batch](/en/howto/run/batch/): adjusting retries of jobs and external tasks through a batch.

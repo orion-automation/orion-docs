@@ -1,0 +1,41 @@
+---
+title: How to import users into a group or tenant in bulk from Excel
+description: "How to add existing users to a group or tenant from a one-column Excel file; users not found are skipped and listed."
+sidebar:
+  order: 8
+---
+
+When you are done, an Excel file with only a `User ID` column adds a batch of existing users to the specified group or tenant. Users not found in the engine are not created; they are skipped and listed separately. For shared import rules and problem descriptions, see [Organization data import reference](/en/reference/admin/import/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin`.
+* The target group or tenant already exists.
+* Every user in the file already exists in the engine; create missing users first with [How to import users in bulk from Excel](/en/howto/admin/user-import/).
+* You have prepared a `.xlsx` or `.xlsm` file with only a `User ID` column (user IDs, not emails) and no more than 100 rows.
+
+## Steps
+
+1. Open `Organization` › `Groups` or `Organization` › `Tenants` and select the target row to open its details drawer.
+2. Switch to the `Users` tab and select `Import users`.
+3. If you do not have a sheet yet, select `Download template`, fill in the user ID column, and save.
+4. Select `Choose Excel file` to upload; when parsing succeeds, the preview opens.
+5. Check problem rows in the `Validation` column: rows for missing users, existing members, format errors, or duplicates are skipped, and you can continue without editing the file. To change the file, select `Choose another file` and upload again; split the sheet first if it has more than 100 rows.
+6. Confirm that the `Ready` row count is greater than 0 and select `Import {count}`.
+7. Wait for completion and do not close the window: members are added one by one, and closing leaves some relations already in effect.
+8. If the result page lists users that were not found, select `Copy list` or `Download list` to save those user IDs, create them, and then import the same file again.
+9. Select `Done` to close the dialog.
+
+## Expected result
+
+* Users added successfully appear in the member table of the current tab and the count increases.
+* Users who are already members are skipped and not added twice.
+* Users that do not exist in the engine are skipped and listed in the not-found list; create them and import again to add them.
+
+## Related reading
+
+* [Organization data import reference](/en/reference/admin/import/): import wizard, column requirements, and row problems.
+* [Groups interface reference](/en/reference/admin/group/): the `Users` tab in group details.
+* [Tenants interface reference](/en/reference/admin/tenant/): the `Users` tab in tenant details.
+* [How to create a group and add members](/en/howto/admin/group-create/): pick a few members directly in the dialog.
+* [How to create a tenant and assign members](/en/howto/admin/tenant-create/): assign tenant members and user groups.

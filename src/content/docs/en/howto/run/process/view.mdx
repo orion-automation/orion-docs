@@ -1,0 +1,39 @@
+---
+title: How to switch views and versions and refresh data
+description: Switch between Runtime and History, choose a version, refresh manually or automatically, and resize the info panel.
+sidebar:
+  order: 2
+---
+
+When you finish, the diagram, definition information, and tab data all point to the same selected version and view; when you need to watch continuously, you can turn on auto refresh. For tab contents see [Process definition runtime view reference](/en/reference/run/process-runtime/) and [Process definition history view reference](/en/reference/run/process-history/); for complete controls see [Process definitions interface reference](/en/reference/run/process/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin`, and you can open the Run module.
+* You have opened the detail page of the target process definition, as described in [How to find a process definition and open its details](/en/howto/run/process/).
+
+## Steps
+
+1. Switch views: click `Runtime` or `History` at the right end of the toolbar. Each view remembers the last tab you were on.
+2. Switch versions: click `Current Version v{version}` on the toolbar, and click the target version in the version list. The list shows each version's number, its incident count and running instance count when they have values, its version tag, and a suspension marker.
+3. Refresh data: click `Refresh` to reload the current page. To watch continuously, click `Auto refresh`; once on, it refreshes every 3 seconds, and clicking it again pauses it. When the browser tab is in the background, it pauses; when you switch back, it refreshes immediately.
+4. Adjust the information panel: drag the bar along the top edge of the panel to change its height; double-click the bar or click the arrow at the right end of the tab bar to collapse or expand the panel, and when it is collapsed, clicking any tab expands it automatically.
+5. View complete definition information: when the definition info strip does not fit, click `…` at the right end to open `Process Definition Summary`, which lists all fields; click any field value to copy it, and next to `Deployment ID` you can click `Open this deployment`.
+
+## Expected result
+
+* After you switch views, the tab bar changes accordingly: `Runtime` shows `Process Instances`, `Incidents`, `Called Processes`, `Called Decisions`, `Job Definitions`, `User Tasks`, and `Collaboration`; `History` shows `Process Instances`, `Incidents`, `Called Processes`, `Called Decisions`, `Job Logs`, `User Operations Logs`, `External Task Logs`, and `Collaboration`. `Migrate` and `Modify instances` appear only in `Runtime`, and `Restart instances` appears only in `History`.
+* After you select a new version, the diagram, definition info strip, and data in each tab reload for the new version; reloading the page or returning from another page still lands on that version.
+* The state, incident count, and running instance count in the version list and on the toolbar all correspond to the currently selected version.
+
+:::caution[Confirm the current version before acting]
+`Start Process`, `Suspend Definition` / `Activate Definition`, `Migrate`, `Modify instances`, and `Restart instances` on the toolbar, as well as deletion and signals under `More actions`, all act on the currently selected version. After switching versions or views, check the version on the toolbar and in the definition info strip before you continue.
+:::
+
+## Related reading
+
+* [How to find a process definition and open its details](/en/howto/run/process/): open the detail page from the list.
+* [Process definitions interface reference](/en/reference/run/process/): detail page controls and states.
+* [Process definition runtime view reference](/en/reference/run/process-runtime/): contents of each Runtime tab.
+* [Process definition history view reference](/en/reference/run/process-history/): contents of each History tab.
+* [How to start a process](/en/howto/run/process/start/): switch to the target version and start an instance.

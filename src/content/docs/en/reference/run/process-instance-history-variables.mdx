@@ -1,0 +1,35 @@
+---
+title: Process instance · History · Variables tab
+description: "History view Variables tab: read-only variables, scope and values, change history, and deleting one historic variable."
+sidebar:
+  order: 30
+---
+
+The `Variables` tab of the History view lists, read-only, the variables this instance has ever had, so you can review what value each variable ended up with, which activity it belongs to, and how many times it was changed. To edit or delete current runtime variables, see [Process instance · Runtime · Variables tab](/en/reference/run/process-instance-runtime-variables/). For the page shell, see [Process instance interface reference](/en/reference/run/process-instance/); for the toolbar actions and tab overview, see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Variable list
+
+| Column | Meaning |
+| --- | --- |
+| `Name` | Variable name. Variables can be searched by name (a contains match by default, with `%` supported as a wildcard, such as `amount%`). |
+| `Type` | Data type of the variable. |
+| `Value` | Plain text is shown directly and can be copied. Structured objects, JSON, XML, and the like can be selected to open the Variable value dialog, where the full content can be viewed and copied. Binary values are not loaded with the list and show `Binary value not loaded`; file types with a file name can be selected to download. An empty value shows `Empty value`. |
+| `Scope` | `Global` variables belong to the whole process instance. A cell showing an activity name is a local variable, valid only within that activity; selecting the cell locates the node on the canvas (it highlights only and does not filter the list). When no activity instance was recorded, the cell shows `—`. |
+| `Create time` | Time the variable was most recently written (refreshed on update), which is not necessarily when it first appeared. |
+| Expanded column | Expanding a row shows the remaining raw fields (process instance ID, execution ID, activity instance ID, removal time, and so on); every cell can be copied. |
+
+## 2. Row actions
+
+All actions on historic records are in the `…` menu at the end of the row and apply only to this historic variable record; to edit or delete a current runtime variable, go to the [Runtime · Variables tab](/en/reference/run/process-instance-runtime-variables/). All historic variables of the instance are deleted together by `Delete history variables` on the toolbar; see [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+| Menu item | Description |
+| --- | --- |
+| `Variable history` | Opens the Variable history dialog, which lists every change to this variable in chronological order: when it happened, the activity that wrote it, the revision number, and the value at the time. The first write is marked `initial` in the revision column; values can be copied, structured values can be selected to preview, and records that are not variable changes are marked `This entry is not a variable update`. The top of the dialog shows the variable instance ID and the total number of changes; when that exceeds the limit, only the earliest entries are shown. The dialog is read-only and can only be closed. Change details are recorded only when the engine runs with FULL history; at lower levels there are no such records. |
+| `Delete historic variable` | Deletes this historic variable record together with all its change details; this cannot be undone. On a running instance the corresponding runtime variable is not affected, and if the instance is still running the history record reappears after the variable is next updated. The variable name must be entered as prompted to confirm; on success the list and tab count refresh. |
+
+## 3. Related reading
+
+* [Process instance history view reference](/en/reference/run/process-instance-history/): toolbar actions and the tab overview.
+* [Process instance · Runtime · Variables tab](/en/reference/run/process-instance-runtime-variables/): runtime variables and their edit and delete actions.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): checking historic variables and variable history.
+* [How to clean up history data](/en/howto/run/audit/cleanup/): unified cleanup of history data past the retention period.

@@ -1,0 +1,64 @@
+---
+title: Process definition history view reference
+description: "History view of a process definition: the eight tabs, shared tabs, count rules, and reset behavior."
+sidebar:
+  order: 12
+---
+
+Opening a process definition under Run › Process Definitions shows the `History` view at the bottom. It summarizes what has happened in the **currently selected version**: which instances ran (including finished ones), which incidents occurred, what logs jobs and external tasks left, and who operated on what and when. Data is also limited to the selected version; switching versions re-queries the lists and counts.
+
+For the page shell — view switching, version selection, refresh, and auto-refresh — see [Process definitions interface reference](/en/reference/run/process/). For what is happening right now, see [Process definition runtime view reference](/en/reference/run/process-runtime/). For an overview of the Run module, see [About the Run module](/en/bestpractices/aboutrun/).
+
+## 1. History view tab bar
+
+### 1.1 Tabs, counts, and shared relationships
+
+The tabs, from left to right, are `Process Instances`, `Incidents`, `Called Processes`, `Called Decisions`, `Job Logs`, `User Operations Logs`, `External Task Logs`, and `Collaboration`. The number on a tab is the total under the current filters and is hidden when it is 0. Each view remembers its last active tab, so switching back to History returns to the same tab.
+
+| Tab | What it answers | Relation to the Runtime view |
+| --- | --- | --- |
+| `Process Instances` | Which instances have run in this version, including finished ones | The same query conditions, but queries all instances instead of only unfinished ones. |
+| `Incidents` | Which incidents have occurred in this version's history | Shares the list layout, adding an incident state filter, a `State` column, and `Created At`. |
+| `Called Processes` | Which process definitions this version calls statically | Shares the same panel and data with the Runtime view (reads the deployed process model). |
+| `Called Decisions` | Which decision definitions this version references | Shares the same panel and data with the Runtime view (reads the deployed process model). |
+| `Job Logs` | What events happened on jobs of this version's instances and why they failed | History only; `Job Definitions` in the Runtime view shows scheduled job definitions, which is a different thing. |
+| `User Operations Logs` | Who operated on instances or objects of the current version, and when | History only; covers the currently selected version only. |
+| `External Task Logs` | What events happened on external tasks and what errors occurred | History only; `External Tasks` in the Runtime view shows tasks waiting right now, which is a different thing. |
+| `Collaboration` | Which deployed processes other pools in the collaboration diagram point to | Shares the same panel and data with the Runtime view (reads the deployed process model). |
+
+### 1.2 Shared parts and view switching
+
+To the right of the `Process Instances` tab title there is also a mini trend bar. It roughly splits the start times of the instances loaded on the current page into 10 segments and reflects only the distribution on that page. The definition info bar above each tab, the `Process Definition Summary` overlay, and panel collapsing work the same way as in the Runtime view; see [Process definition runtime view reference](/en/reference/run/process-runtime/). Selecting any tab while the panel is collapsed expands it automatically.
+
+Switching from the Runtime view to the History view:
+
+* Every list returns to page 1;
+* The sort of `Incidents` resets to `Created At` descending;
+* Expanded rows in `Job Logs` and `External Task Logs` collapse;
+* The `Unfinished (unfinished)` condition forced on `Process Instances` is removed, while other active advanced query conditions are kept;
+* Data is queried again for the History view.
+
+## 2. Tab references
+
+Filters, columns, row actions, dialogs, and status messages of each tab are described on its own reference page:
+
+| Tab | Reference page |
+| --- | --- |
+| `Process Instances` | [Process definition · History · Process instances tab](/en/reference/run/process-history-instances/) |
+| `Incidents` | [Process definition · History · Incidents tab](/en/reference/run/process-history-incidents/) |
+| `Called Processes` | [Process definition · Called processes tab](/en/reference/run/process-called-processes/) |
+| `Called Decisions` | [Process definition · Called decisions tab](/en/reference/run/process-called-decisions/) |
+| `Job Logs` | [Process definition · History · Job logs tab](/en/reference/run/process-history-job-logs/) |
+| `User Operations Logs` | [Process definition · History · User operation logs tab](/en/reference/run/process-history-user-operations/) |
+| `External Task Logs` | [Process definition · History · External task logs tab](/en/reference/run/process-history-external-task-logs/) |
+| `Collaboration` | [Process definition · Collaboration tab](/en/reference/run/process-collaboration/) |
+
+For the tabs of the Runtime view see [Process definition runtime view reference](/en/reference/run/process-runtime/).
+
+## 3. Related operations
+
+* [How to switch views and versions and refresh data](/en/howto/run/process/view/): operating the page shell.
+* [Process definitions interface reference](/en/reference/run/process/): page shell, view switching, version selection, and refresh.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): investigating a single instance from the definition view.
+* [How to audit the user operation log](/en/howto/run/audit/): the site-wide user operation log.
+* [About the Run module](/en/bestpractices/aboutrun/): what Run data means and the related trade-offs.

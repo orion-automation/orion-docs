@@ -1,0 +1,42 @@
+---
+title: Process definition · History · External task logs tab
+description: "Events on external tasks of the current version: event, topic, and worker filters, error details, and raw fields."
+sidebar:
+  order: 17
+---
+
+The `External Task Logs` tab lists the events that occurred on external tasks of the current version of the process definition (created, failed, succeeded, deleted). Use it to investigate who handled an external task, how it went, and why it failed. For tasks currently waiting to be handled, see the [Process instance · Runtime · External tasks tab](/en/reference/run/process-instance-runtime-external-tasks/); this tab records events that have already happened.
+
+This tab appears in the History view only and counts only the currently selected version of the process definition. For the tab bar and count rules, see [Process definition history view reference](/en/reference/run/process-history/); for the page shell and view switching, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. Filters
+
+| Filter | Purpose and behavior |
+| --- | --- |
+| `Event` | Single-select: `All`, `Created`, `Failed`, `Succeeded`, `Deleted`. |
+| `Topic` | Exact whole-string match on the topic name; the full topic name is required, and containment is not supported. Selecting a topic cell in the table also filters by that value. |
+| `Worker` | Exact whole-string match on the worker ID; the full ID is required. Selecting a worker cell in the table also filters by that value. |
+
+Selecting a node on the diagram shows an activity filter chip that keeps only logs for that node; selecting the chip clears it. When any of `Event`, `Topic`, or `Worker` is set, `Reset` appears and clears those three without affecting the activity filter on the diagram.
+
+## 2. Columns and empty states
+
+| Column | Meaning |
+| --- | --- |
+| `Event` | Which step of the external task lifecycle: `Created` means the task was generated and is waiting to be handled; `Failed` means one handling attempt failed and recorded an error message; `Succeeded` means the worker completed it; `Deleted` means the task was removed. |
+| `Time` | When the engine wrote this log entry; descending by default, switchable to ascending. |
+| `Topic` | Workers subscribe to a topic and claim tasks by it; selecting the cell filters exactly by topic. |
+| `Worker` | ID of the worker that last locked the task; selecting the cell filters exactly by worker. |
+| `Activity` | ID of the node the task belongs to; hovering shows `Activity instance ID` to tell which round of the same node it is. |
+| `Retries left` | The number of automatic retries left when this log entry was written; `0` means it will not retry automatically again, and no value shows `—`. |
+| `Priority` | Priority of the task when this log entry was written; a higher number is claimed earlier; `0` is a valid value, and a missing value shows `—`. |
+| `Error message` | Summary of the error when handling failed, truncated in the column with the full text on hover; the full error details are in the expanded row. |
+
+Expanding any row first shows an `Error details` entry (only when the log has an error message): the entry previews the line count and first line, and selecting it opens the `Error details` dialog with the full content and a `Copy` button. When the record no longer exists, it says the log entry could not be found (it may have been removed by history cleanup); when the task never reported details, it shows `This external task never reported error details`; when loading fails, it shows `Failed to load the error details`. Below, all raw fields are listed and values can be copied individually; only one row is expanded at a time. With no filter on page 1, an empty list shows `This process definition has no external task logs` and explains that these logs require the engine history level to be set to `full`; below that level the list stays empty without an error. With a filter and no results it shows `No external task logs match the current filter`; when loading fails it shows `Failed to load external task logs`.
+
+## 3. Related operations
+
+* [Process definition history view reference](/en/reference/run/process-history/): tab bar, count rules, and view switching.
+* [Process instance · Runtime · External tasks tab](/en/reference/run/process-instance-runtime-external-tasks/): running external tasks and row actions.
+* [Process instance · History · External task logs tab](/en/reference/run/process-instance-history-external-task-logs/): external task logs of a single process instance.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): handling external tasks in the instance details.

@@ -1,0 +1,80 @@
+---
+title: Deployments interface reference
+description: Deployments list, filters, New Deployment, Redeploy, deletion and details drawer in the Run module.
+sidebar:
+  order: 12
+---
+
+The `Deployments` submodule lists the resource packages published to the engine. Use it to confirm whether a deployment succeeded, see which resources it contains, and redeploy or delete an existing deployment. For where deployments sit in the Run system, see [About the Run module](/en/bestpractices/aboutrun/); for the module entry and shell, see [Run module interface reference](/en/reference/run/run/).
+
+## 1. List and filters
+
+The page header provides name search, exact lookup by deployment ID, the `Filters` overlay, a refresh button and the primary `Deploy` button. Name search matches by substring, while deployment ID requires the full value; when the search term, deployment ID or filter conditions change, the list immediately queries again with the new conditions.
+
+| Column / control | Meaning and behavior |
+| --- | --- |
+| `Name` | Deployment name; a deployment without a name shows its deployment ID. The list is sorted by deployment time, newest first, by default. |
+| `Source` | Source identifier of the deployment; deployments created or redeployed from this page carry the same source; a deployment without a source shows `—`. |
+| `Deployed At` | Local time when the deployment was created. |
+| `Deployment ID` | Unique identifier of the deployment; use it to point to a deployment in logs or when asking for help. |
+| `Actions` | The `…` menu at the end of a row offers `Redeploy` and `Delete deployment`; opening the menu does not trigger a row selection. |
+
+* Selecting any row opens that deployment's details drawer on the right.
+* The `Filters` overlay narrows the creation time by `Deployed After` or `Deployed Before`, or checks `Only deployments without a source`; `Reset` clears these conditions and the deployment ID lookup together.
+* When arriving from `Open this deployment` on a decision definition details page, the list filters by that deployment ID automatically; when the result has a single row, its details drawer opens directly.
+* When loading fails, `Failed to load deployments` and `Retry` appear; an empty state appears when there are no records or no matching results.
+
+## 2. New Deployment
+
+The `Deploy` button in the page header opens the `New Deployment` dialog; each time it opens it starts blank.
+
+| Field / element | Meaning and result |
+| --- | --- |
+| File area | Drop files in or select several at once; adding a file with the same name replaces the existing entry. The engine recognizes processes, decisions, forms, connectors and other resources by file name extension; other files are stored as ordinary resources with the deployment. |
+| `Deployment name` | Optional. Pre-filled with the base name of the first file when the first file is selected; it can be left empty, and the list and details then show the deployment ID as the name. |
+| `Tenant ID` | Optional; the tenant that owns the deployment. |
+| `Activation time` | Optional. If empty, the deployment takes effect immediately; if set, the deployment is still created but stays suspended until that time, then starts automatically. |
+| `Deploy only changed resources` | Redeploys only resources whose content differs from the existing deployment. |
+| `Skip when the same resources are already deployed` | Forced on and locked when the previous option is checked; also unchecked when the previous option is unchecked. |
+
+With no file selected, the `Deploy` button is unavailable; while submitting, the button reads `Deploying…` and all other actions in the dialog are locked. On success the dialog closes, the notice `"{name}" was deployed` appears at the top, and the list clears the search and filter conditions and returns to page 1. On failure the dialog stays open and shows the failure reason returned by the engine below the fields; the submission can be retried after fixing it.
+
+:::caution[Process models must declare a history retention time]
+When a deployment contains a process model that does not declare a history retention time (`historyTimeToLive`), the engine rejects the deployment and returns a reason containing error code **ENGINE-12018**. Declare the retention time on the process model (new blank models default to 100 days), or have the engine administrator turn off the engine's mandatory check.
+:::
+
+## 3. Redeploy
+
+`Redeploy` in the row menu opens a dialog that publishes the deployment's resources as **a new deployment**, leaving the original deployment unchanged. All resources are checked by default, and resources that do not need to be redeployed can be unchecked.
+
+On success, the notice `"{name}" was redeployed` appears and the list refreshes; the new deployment keeps the original deployment's `Source`. Submission is unavailable when no resource is checked or while submitting; on failure the dialog stays open and shows the reason.
+
+## 4. Delete deployment
+
+`Delete deployment` in the row menu opens a danger confirmation. Deletion cannot be undone; the deployment name must be typed exactly (case-sensitive) before `Delete` can be submitted. A mismatch shows `Name does not match. Type it exactly.`
+
+| Option | Result |
+| --- | --- |
+| `Also delete process instances and history of this deployment` | Unchecked by default: only the deployment and its resource definitions are deleted; if running instances remain, the engine rejects the deletion and explains why in the dialog. When checked, the deployment's process instances and history data are deleted as well. |
+| `Skip custom execution listeners` / `Skip input/output mappings` | Available only when the option above is checked; deleting instances then skips the corresponding listeners or input/output mappings. Every time the confirmation opens, all options reset to unchecked. |
+
+On success, the notice `"{name}" was deleted` appears and the list refreshes; on failure the confirmation stays open and shows the reason returned by the engine.
+
+## 5. Deployment details drawer
+
+The drawer opens on the right when a list row is selected. Its header shows the deployment name (the deployment ID when unnamed), `Source`, `Deployed At`, `Tenant` and a copyable `Deployment ID`, and offers a full-screen switch.
+
+| Area | Content and behavior |
+| --- | --- |
+| Left `Resources` | Lists the resources in the deployment, with the first selected by default. When a `.bpmn` or `.dmn` file maps to exactly one definition, the end of the row offers `Open this process definition` or `Open this decision definition` to open that definition's details; it is not shown when the same file contains several definitions or none. |
+| Right content area | Shows the selected resource: `.bpmn` and `.dmn` default to a read-only `Diagram` preview and can switch to `XML` to view the source file; images are previewed directly; text is shown as source; other types indicate that preview is not supported and can be downloaded. |
+| `Download` | Saves the current resource under its original file name. |
+
+When the resource list or content fails to load, the corresponding error appears; selecting the resource again or reopening the drawer loads it again.
+
+## 6. Related operations
+
+* [How to deploy resources and manage existing deployments](/en/howto/run/deployment/)
+* [How to view decision definitions and decision instances](/en/howto/run/decision/)
+* [How to find a process definition and open its details](/en/howto/run/process/)
+* [Run module interface reference](/en/reference/run/run/)

@@ -1,0 +1,45 @@
+---
+title: How to browse workspace resources
+description: Find workspace resources in three views, search by name or full text, check status, and export the filtered list as CSV.
+sidebar:
+  order: 4
+---
+
+The `Resources` tab brings together the design resources of all business apps in the workspace, so you do not have to look through each app one by one. Open the workspace details, switch to the `Resources` tab, choose a view first, then search or browse by group to find the target; selecting a row opens the resource.
+
+## Choose a view
+
+* `List`: the default view, grouping resources by BPMN, DMN, forms, business objects, and connectors; it is good for finding a resource by name. Groups are collapsed by default; select a type row to expand it. When a search term is entered, groups expand automatically.
+* `Business architecture`: for viewing processes by business ownership; it lists only BPMN processes, with the hierarchy Business domain → Business capability → Process group → Process. Business domains and business capabilities are expanded by default, and process groups are collapsed by default; processes with no ownership go under `Unassigned business domain` and `Unassigned process group`.
+* `Capability map`: laid out from the business domains and process sets enabled in `My Engines` › `My Business Architecture`; disabled ones do not appear. Select a process set to enter its process list; processes outside the enabled structure go to `Unassigned` at the bottom of the page. When no process set is enabled yet, the page prompts you to enable them in `My Engines` › `My Business Architecture`. When there are many processes, use `Collapse all`, `Expand all`, and zoom; hold and drag the canvas to pan.
+
+## Find resources
+
+1. Enter a keyword in the search box. `List` matches resource names or the name of the app that owns them; `Business architecture` also matches process names, process codes, business domains, business capabilities, and process groups.
+2. To search process content as well, turn on `Full-text` in the `List` view. It searches BPMN element names, documentation, conditions, scripts, and extension attributes; when the workspace has no BPMN, the toggle is unavailable, and hovering shows `No BPMN processes to search in this workspace`. Once turned on, it first shows `Indexing {done}/{total}`, and when done shows `{n} BPMN processes indexed`; files that cannot be read are noted as `{n} failed to load`. You can keep searching while the index is being built.
+3. Resources matching full-text content show `{n} matches` and list up to 6 matching snippets below, each labeled with the element and field it comes from (name, documentation, condition expression, script, text annotation, parameter value, or extension attribute). Selecting a snippet or the resource row opens the business app it belongs to and locates that resource.
+
+Matches on resource names are still kept after full-text search is turned on. When nothing matches, `No matching resources found` appears.
+
+## Check resource status
+
+A resource row has one of three statuses: `In review` means a publish review is still in progress, `Published` means it has been published, and `Draft` means it has not been published yet. `Version` in the `Business architecture` view is the saved version number of the resource content, not the version deployed to the engine.
+
+## Export the resource list
+
+Select `Export list` to export all rows filtered in the current view as CSV; whether groups are collapsed does not affect the export scope. When there are no rows to export or the view is still loading, the button is unavailable.
+
+* `List` view export columns: resource name, type, application, status, last updated.
+* `Business architecture` and `Capability map` view export columns: process name, process code, resource file, application, status, version, last updated, business domain, business capability, process group.
+
+## No resources or load failure
+
+* When the workspace has no resources yet, the tab shows only `No resources yet. Flows, decisions, forms, connectors and business objects inside your apps are counted here.`, and the view switch, search, and export do not appear.
+* When the `List` or `Business architecture` view fails to load, it shows `Failed to load apps. Check your connection and try again.`; select `Retry` to load it again. When the `Capability map` fails to load, it shows `Failed to load the business architecture`; select `Retry` as well.
+* When there are no BPMN processes at all, the `Business architecture` view shows `No BPMN process in this workspace yet`.
+
+## Related reading
+
+* [Workspace detail reference](/en/reference/workspace/workspace-detail/): columns, statuses, and empty states of the Resources tab.
+* [How to manage business apps in a workspace](/en/howto/build/workspace-apps/): open a business app to view its resources.
+* [About workspaces](/en/bestpractices/aboutworkspace/): how workspaces, business apps, and resources relate.

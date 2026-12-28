@@ -1,0 +1,131 @@
+---
+title: Key findings and source materials reference
+description: Folder menus, the document editor, AI assistant, local folder linking, supported files, snapshots, and preview messages.
+sidebar:
+  order: 4
+---
+
+The Discover section contains two folders: `Key Findings` holds documents and folders inside the app, while `Source Materials` maps a folder on your computer. Key Findings documents are cloud resources inside the app; Source Materials stay on your computer, are not cloud resources, and are not carried by an app export package. For the structure of the left tree and the tab rules, see [Business app reference](/en/reference/workspace/business-app/).
+
+## 1. Key findings
+
+### 1.1 Folders
+
+`Key Findings` is a fixed folder that comes with the app and holds conclusion documents from the discovery stage, saved as Markdown.
+
+| Item | Menu item | Effect |
+| --- | --- | --- |
+| `Key Findings` folder | `New Document` | Opens a dialog with only the `Name` field and no `ID`; the first version of a new document has the body `# {name}`, and the document editor opens right after creation with its tab. |
+| `Key Findings` folder | `New Folder` | Creates a real saved subfolder under Key Findings, also with only a `Name` field. |
+| Subfolder | `New Document` / `Rename` / `Delete` | Creates a document inside the subfolder, renames it, or deletes the whole folder; there is no way to nest further subfolders. |
+| Document | Drag and drop | Documents can be dragged between subfolders and between the root and a subfolder; while dragging, the bottom hint reads `Release to move to top level`. Other design resources cannot be dragged. |
+
+Documents in a subfolder are listed only after the subfolder expands; if loading fails it shows `Failed to load documents` and `Retry`, and an empty folder shows `No documents yet`. The Key Findings folder has no `Upload` entry.
+
+### 1.2 Document row actions
+
+| Menu item | Effect |
+| --- | --- |
+| `Rename` | The dialog has only the `Name` field; saving renames the document immediately, and if the name is unchanged the dialog closes without a change. |
+| `Download` | Triggers a browser download of the document body, keeping the original file name without adding an extension. |
+| `Delete` | Opens an in-app delete confirmation that requires typing the name exactly; once deleted, it cannot be undone. |
+
+The delete confirmation differs by object: for a file, the title is `Delete this resource?` and the body says `"{name}" will be deleted. This cannot be undone.`; for a subfolder, the title is `Delete this folder?` and the body explains that the contents are deleted with it and cannot be undone. The confirmation asks `Type "{name}" to confirm:`, and a mismatch shows `Name does not match. Type it exactly.`. Deleting a subfolder also deletes all documents and subfolders inside it. The `...` menu on an open document tab also offers `Rename` and `Delete`; closing a tab closes only the view and does not delete the resource.
+
+### 1.3 Document editor
+
+Key Findings documents share one Markdown document editor with process documents and decision documents. The header shows the type label `Key Findings`, the file name, and the update time; while the body has unsaved content, an unsaved marker is shown.
+
+| Area | Capabilities and boundaries |
+| --- | --- |
+| Editing mode | Two modes, `Visual` and `Source`; in Source mode you can switch between `Markdown source` and `Preview`, and on a wide screen a live preview is shown side by side. In Visual mode, typing `/` inserts headings, lists, tables, and so on. |
+| Format tools | Heading levels 1 to 3, bold, italic, bulleted list, numbered list, quote, inline code, code block, link, table, and divider; in a narrow container they collapse into the `Format` dropdown. |
+| `Save` / `Save as` | `Save` writes the current version; `Save as` asks for a `Version name` and creates a new version record, keeping the original version, and later saves go to the new version. |
+| `Versions` | Shows online versions and the local edit history of this document. |
+| `Attachments` | Opens the attachment panel, where files of any format can be uploaded or dragged in; attachments are not written into the body, and when the document is exported they are listed in the appendix `Attachments` (file, size, location, and download link). |
+| `Process KPIs` | Opens the process KPI panel; on export it is output as the appendix `Process KPIs`. |
+| `Export` | Exports the current document as a `Markdown document`, `Word document`, or `PDF document`. |
+| `Templates` | Opens the `Document templates` dialog to upload a Word template (`.docx` / `.dotx`, up to 20 MB each) and apply its fonts, font sizes, margins, and ink color. Templates are saved only on this device and are not uploaded; only layout settings are read, so a template's cover design is not carried over. The default is `ORION default layout`. When local storage is disabled in the browser, the template works only for the current session. |
+
+### 1.4 AI document assistant
+
+Turning on the `AI document assistant` switch opens the AI panel. The assistant can read and search the supported file content in the linked Source Materials, and organize the conclusions into Key Findings.
+
+* What it can do: generate a discovery document from Source Materials (named `{process} · Current-state discovery`) and a process sketch (named `{process} · Process sketch`; an existing sketch with the same name is backed up automatically as `{process} · Process sketch (previous {stamp})`); save results into the fixed sections `Related-material review` and `Candidate processes`, marked `Updated {time}`.
+* What it cannot do: it does not rewrite existing content in the Key Findings body directly, so change instructions written in the body are not executed; and it does not write content back to your local material folder.
+* Follow-up actions: `Open "{name}"` opens the generated or updated document; `Save to related-material review` and `Save to candidate processes` save the matching section; `Add more materials` guides you to add materials.
+* `Add materials to the source folder`: available only when a Source Materials folder is linked; when no folder is linked it is unavailable and shows `Link the source-material folder first, then you can add files to it`.
+
+## 2. Source materials
+
+### 2.1 Folder and local link
+
+`Source Materials` is the in-app mapping of a local folder on your computer. The materials themselves stay in that folder; they are not cloud resources, are not carried by an app export package, and the AI can read the supported files in them for analysis.
+
+| Menu item | Effect |
+| --- | --- |
+| `Choose local folder` | Opens the browser's folder picker and requests read and write permission; cancelling the picker keeps things as they were, and denying access shows `No permission to read that folder. Please choose it again and grant access.`. |
+| `Link other folder` | Appears once a folder is linked and switches to another folder; after switching, the old folder no longer appears and the previously chosen subfolder for writes stops working. |
+| `Unlink folder` | Appears only when a folder is linked; it clears the materials and folder tree from the app immediately, **with no second confirmation**, and does not delete any file on your computer. |
+| `New Folder` | Creates a real folder in the root of the linked folder; when no folder is linked it is unavailable and shows `Please link a local folder first.`. |
+| `Upload` | Copies the selected files into the linked folder and then refreshes the folder tree; when no folder is linked it is unavailable as above. |
+
+After linking succeeds, the folder expands automatically, subfolders come before files, and each list is sorted by name; a subfolder is read only when it first expands, and its supported files appear after that. When a folder contains no supported files, it shows `No supported material files in this folder`. A local subfolder row has its own `More actions` menu, which also offers `New Folder` and `Upload`; the target of a write is that subfolder.
+
+When `New Folder` or `Upload` cannot write, the app shows `Could not write to that folder. Check the folder permissions or link it again and retry.`; in that case no file has been created or copied.
+
+The add-materials button at the bottom left of the AI input box on the app home page (tooltip `Add materials to the source folder`) is another write entry: when no folder is linked it first opens the folder picker; the disabled hint when no folder is linked is `Link the source-material folder first, then you can add files to it`.
+
+### 2.2 Supported file types
+
+| Extension | UI category |
+| --- | --- |
+| `.docx` | Word Document |
+| `.xlsx`, `.csv` | Excel Spreadsheet |
+| `.pptx` | PowerPoint Slides |
+| `.pdf` | PDF Document |
+| `.bpmn` | BPMN File |
+| `.dmn` | DMN File |
+| `.vsdx` | Visio Drawing |
+| `.md`, `.markdown` | Markdown |
+| `.xml` | XML |
+| `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif` | Image |
+| `.txt` | Text File |
+
+Older Office formats `.doc`, `.xls`, `.ppt`, and `.vsd` are not supported and do not appear in the tree; save them in the corresponding new format first. Hidden files, temporary files, and lock files starting with `.` or `~` (such as `~$spec.docx`) are always ignored: they are not in the tree and are not indexed by the AI.
+
+### 2.3 Read-only snapshot mode
+
+When the browser or device cannot link a local folder (such as iPad or iPhone), Source Materials switches to a read-only snapshot: the entry becomes `Open a folder temporarily` (or `Choose another folder` once a folder is chosen), and the empty state adds `This browser can only open a folder temporarily: read-only, and you pick it again after a refresh.`. A snapshot can read file content and build the folder tree, but it is not kept: you pick the folder again after a refresh. It cannot write back, so `New Folder` and `Upload` are both unavailable and show `On this device materials are read-only: you cannot create files or write back to the folder.`. Snapshots and folder links are mutually exclusive: opening a folder temporarily clears any existing folder link. In a browser with neither ability, the message is `This browser cannot read a local folder. Please try another browser.`.
+
+### 2.4 Re-entering and authorization
+
+Linking is valid only in the current browser. The next time you enter this app in the same browser, if the browser still keeps read-write permission for the folder, the link is restored automatically and the folder is scanned again; when permission has to be granted again there is no error — the page stays unlinked, and choosing `Choose local folder` and granting access restores it.
+
+### 2.5 Material preview
+
+Selecting a material file shows a read-only preview on the right; the top shows the type, file name, size, update time, and path. The preview toolbar offers `Zoom in`, `Zoom out`, `Reset to 100%`, `Fit width`, `Fit to viewport`, `Show minimap` / `Hide minimap`, `Download this file`, and `Reload from disk` (not offered in read-only snapshot mode). The preview offers no editing or write-back action, and material rows have no rename or delete menu.
+
+| Type | Preview |
+| --- | --- |
+| `.docx`, `.xlsx`, `.pptx`, `.pdf` | Rendered in the original layout. |
+| `.txt`, `.md`, `.xml` | Shown as text. |
+| `.bpmn`, `.dmn` | A read-only model canvas with a switch between `View XML source` and `View diagram`; when the file carries no diagram information, its raw content is shown. |
+| Image | Shown directly. |
+| `.vsdx` | Preview is not supported yet. |
+
+Messages that can appear in the preview and what they mean:
+
+| Message | Meaning |
+| --- | --- |
+| `This file is empty.` | The file has no content. |
+| `Could not render this document. The file may be corrupt or its format unsupported.` | The file cannot be displayed in its expected format; download it and check it in the original app. |
+| `Could not read this file. It may have been moved or deleted; please link the folder again.` | The file is no longer in its original place on your computer, or access has expired. |
+| `No readable file handle. Please link the local folder again.` | The current link is no longer valid; choose and authorize the folder again. |
+| `This file carries no diagram information, so it cannot be drawn. Its raw content is shown below.` | The BPMN or DMN file has no diagram part, so raw text is shown instead. |
+| `Preview is not available for this format.` | This kind of file cannot be previewed; download it and open it in a local app. |
+
+## Related reading
+
+* [How to link a local source materials folder](/en/howto/build/app-materials/): link a local folder as Source Materials, and recover processes or decisions from older versions whose content cannot be read.
+* [How to manage business apps and resources](/en/howto/build/app/): create, open, and manage resources inside an app.

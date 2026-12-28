@@ -1,38 +1,32 @@
 ---
 title: How to author skill content with Stella
-description: Use Stella to draft skill content in draft tabs, then review, rerun, or clear and save.
+description: Use Stella to draft skill content, then review changes, run again, or clear the conversation before saving.
 sidebar:
   order: 42
 ---
 
-Stella is the skill editor's built-in authoring assistant: describe how the skill should be used and it writes content directly into draft tabs for you to review and save. Scope, suggestions, and messages: [Skill configuration interface reference — Stella](/en/reference/build/skill/#6-stella-authoring-assistant).
+Stella is the built-in authoring assistant in the skill editor: describe how the skill should be used and it writes content directly into the draft tabs for you to review and save. For what it can and cannot change, suggestions, and feedback, see [Skill configuration interface reference — Stella authoring assistant](/en/reference/build/skill/#6-stella-authoring-assistant).
 
 ## Prerequisites
 
-* The skill detail page is open and you are not on **Orchestration** (there header Stella opens the canvas design assistant).
-* You know the skill's business purpose, or at least its name.
+* You know the skill's business purpose, or at least have filled in the skill name.
 
 ## Steps
 
-1. Select **Stella** in the header to open the **Skill authoring assistant** panel; switch to full width if you need more room.
-2. Describe how the skill is used, or click a suggestion, for example:
-   * "Draft the Applies to / Never applies to / Constraints blocks from the skill name";
-   * "Complete the input and output contracts from the business purpose";
-   * "Generate a suitable chat result card from inputs, outputs, and intent";
-   * "Write a list description with 2–3 tags";
-   * "Check the three rule blocks against the parameter contract".
-3. Send and wait ("Organizing the skill content…"; Stop available). Review changed fields in this turn and check **Basic info**, **Trigger rules**, and **Parameter contract**.
-4. Continue the conversation to refine, select **Run again** to regenerate, or **Clear conversation** and confirm to start fresh.
-5. Select **Save** when satisfied.
+1. On the skill detail page, open a tab other than orchestration, such as **Basic info** or **Parameter contract**, and select **Stella** in the header to open the skill authoring assistant; on the **Orchestration** tab, Stella in the header is the canvas design assistant and only works on the canvas.
+2. In the input box, describe how the skill should be used, or select a suggestion to draft quickly: draft the Applies to, Never applies to, and Constraints blocks from the name; complete the input and output contracts for the business purpose; generate the chat result card; write the description with 2–3 tags; or check the rules against the parameter contract.
+3. Wait for it to finish organizing (you can select **Stop** to cancel), review which sections were updated this turn, then switch to **Basic info**, **Trigger rules**, and **Parameter contract** to check each change.
+4. Keep the conversation going to adjust; select **Run again** to redo the last request; select **Clear conversation** and confirm to clear the conversation.
+5. When satisfied, select **Save** in the header.
 
 ## Expected result
 
-* The empty state shows the skill name and current rule block / parameter counts; **What Stella can do for a skill** lists writing basic info, three rule blocks, parameter contract, consistency checks, and the result card.
-* Completion shows "Updated N items"; no change writes no draft; failure shows "Not completed: reason" with retry or Run again.
-* Stella changes only basic info, trigger rules, parameter contract, and chat result card; it never changes the definition key, orchestration canvas, or icon and never saves automatically. Clearing conversation confirms "This will delete N messages in this conversation; skill content is not affected." and does not revert draft content.
+* Completion shows `Updated {count} items` and lists the sections changed this turn (Basic info, Trigger rules, Input contract, Output contract, Chat result card); when nothing changed, the draft stays as it is; when it does not finish, it shows `Not completed: {message}`, and you can retry or select **Run again**.
+* Stella changes only the description, tags, version tag, the three trigger rule blocks, the parameter contract, and the chat result card; it never changes the skill definition key, the orchestration canvas, or the icon, and never saves automatically: changes stay in the draft and are only saved permanently after you select **Save**.
+* **Clear conversation** deletes only the conversation messages and does not revert content already written to the draft; **View current capabilities** in the panel shows what it can do and how each edit works.
 
 ## Related reading
 
-* [Skill configuration interface reference — Stella](/en/reference/build/skill/#6-stella-authoring-assistant)
+* [Skill configuration interface reference — Stella authoring assistant](/en/reference/build/skill/#6-stella-authoring-assistant)
 * [How to write trigger rules and the parameter contract](/en/howto/build/skill-define/)
 * [How to configure the chat result card](/en/howto/build/skill-result-card/)

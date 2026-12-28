@@ -1,0 +1,121 @@
+---
+title: Job Executor interface reference
+description: Thread pool status cards, the running job list, auto refresh and pool settings, and what canceling a job does.
+sidebar:
+  order: 13
+---
+
+The `Job Executor` submodule shows in real time the jobs the engine is executing right now and the thread pool status, to judge whether the executor is saturated, paused, or stuck on a job; it can also pause or resume the thread pool, adjust the thread count, and cancel a single execution. It lists only running jobs; queued, suspended, and retry-exhausted jobs are handled in the jobs view of the [Dashboard interface reference](/en/reference/run/dashboard/). For the module shell see the [Run module interface reference](/en/reference/run/run/); for related concepts see [About the Run module](/en/bestpractices/aboutrun/).
+
+## 1. Page header and status
+
+| Element | Meaning and behavior |
+| --- | --- |
+| Title and status pill | Next to the title `Job Executor`, the thread pool status: `Running` or `Paused`. It only shows whether the pool is paused, not whether any job is executing. |
+| Search box | Filters the currently loaded running jobs instantly, matching the identifiers and names of job, process instance, process definition, execution, activity, handler, and thread, case-insensitively. |
+| `Refresh list` | Immediately rereads the thread pool status and running jobs; unavailable while loading. |
+| `Settings` | Opens the `Job Executor Settings` drawer, see [3. Settings drawer](#3-settings-drawer). |
+
+The list footer shows `{count} jobs currently running` on the left (the total, unaffected by the search) and `Updated {time}` on the right, the time of the most recent successful read of the list.
+
+## 2. Thread pool status cards
+
+Seven status cards appear side by side at the top of the page; their values reflect the pool at the moment and update with auto refresh or manual refresh.
+
+| Card | Meaning |
+| --- | --- |
+| `Active Threads` | Threads currently executing tasks. An approximation: it can be slightly off at task handover and includes threads still winding down. |
+| `Current Threads` | Total threads the pool currently holds. Threads are created on demand and reclaimed when idle, so it can be lower than the core count, even 0 right after startup. |
+| `Core Threads` | Threads the pool keeps, not reclaimed even when idle. While the queue is not full, new tasks go to an idle thread first. |
+| `Max Threads` | Upper limit of threads in the pool. The pool only grows beyond the core count when the queue is full and cannot accept more. |
+| `Queue` | Reads as "queued tasks / queue capacity". When the queue is full, new tasks trigger thread growth; if it is still full at the limit, tasks beyond the limit are rejected. |
+| `Tasks Submitted` / `Tasks Completed` | Cumulative tasks submitted to the pool / cumulative tasks completed, both approximate and only increasing. Their difference covers tasks running and queued. |
+
+When the thread pool endpoint is unavailable, this area states that the section is unavailable; the running job list can still be viewed.
+
+## 3. Settings drawer
+
+The `Job Executor Settings` drawer opened by `Settings` has three sections; closing the drawer restores unsubmitted thread pool parameter changes to the current values.
+
+### 3.1 Auto refresh
+
+| Control | Meaning and behavior |
+| --- | --- |
+| `Auto refresh` | On by default; refetches the thread pool and running jobs at the set interval. The switch state is saved in the current browser; when off, the view stays still and updates only via `Refresh list`. Refreshes are skipped while the browser tab is hidden. |
+| `Auto-refresh interval (seconds)` | Default 5 seconds, minimum 1; editable only when auto refresh is on. Changing it restarts the timer at the new interval immediately, and the interval is also saved in the current browser. |
+
+Auto refresh is a silent update: it neither clears the page nor shows a full-page loading state; when a read fails it keeps the last result and shows a partial data fetch failure notice at the top.
+
+### 3.2 Pausing and resuming the thread pool
+
+| Control | Behavior and consequences |
+| --- | --- |
+| `Thread pool running` switch | While the pool is running, a `Pause the thread pool?` confirmation opens and pausing takes effect after confirmation; while paused it resumes directly without confirmation. |
+| Consequences of pausing | The pool stops starting new jobs; jobs already queued keep waiting; jobs already running are not affected and continue to completion. It can be resumed at any time. |
+
+Pausing shows `Thread pool paused` and the header status becomes `Paused`; resuming shows `Thread pool resumed`. The switch is unavailable while a write is in progress or the pool status has not been read yet.
+
+### 3.3 Adjusting the thread count
+
+| Control | Meaning and constraints |
+| --- | --- |
+| `Separate` | Default mode: fill in `Core threads` and `Max threads` separately, both at least 1. When core threads exceed max threads, the hint `Core threads cannot exceed max threads` appears and `Apply changes` is unavailable. |
+| `Unified` | A single number; applying it sets both core threads and max threads to that value (max threads = core threads). |
+| `Apply changes` | Submits the thread count change; unavailable when nothing changed, validation fails, or a write is in progress. Success shows `Thread pool settings updated` and closes the drawer; failure shows `Action failed` with the reason at the top and keeps the drawer open. |
+
+Switching the configuration mode resets unsubmitted values to the current ones; during auto refresh, values not manually edited follow the latest status while edited values stay unchanged until applied or the drawer is closed.
+
+## 4. Running job list
+
+| Column | Meaning |
+| --- | --- |
+| `Job ID` | Identifier of the running job; selecting it or anywhere else in the row opens the [5. Execution detail drawer](#5-execution-detail-drawer). |
+| `Handler` | Name of the handler executing the job; falls back to the handler type when the name is missing, and shows `—` when neither exists. |
+| `Activity` | Name of the diagram activity that triggered the job; shows the activity ID when there is no name. |
+| `Thread` | The thread executing the job, formatted `{thread name} #{thread ID}`. |
+| `Runtime` | Time from the start of this execution until now, computed at each data read; it no longer changes by itself once auto refresh is off. |
+| `Action` | Cancel button, opening the cancel confirmation, see [6. Canceling a job](#6-canceling-a-job). |
+
+An empty list means no job is executing right now; when the search has no match it shows `No matching jobs`. When loading fails, `Reload` is available; when only one endpoint fails, fetched data is kept and the page notes an automatic retry.
+
+The panel can only view running jobs, cancel a single execution, pause or resume the thread pool, and adjust the thread count; it has no entry for retrying, deleting, or creating jobs.
+
+## 5. Execution detail drawer
+
+Opens from the right after selecting a list row; its content updates in place as the list refreshes. A job cannot be canceled in the drawer; the cancel entry is the `Action` column in the list row.
+
+| Section | Fields |
+| --- | --- |
+| `Execution` | `Job ID` (copyable), `Started At`, `Elapsed` (same measure as `Runtime` in the list). |
+| `Handler` | `Handler Type`, `Handler Class`, showing `—` when absent. |
+| `Process Context` | `Activity ID`, `Process Definition ID`, `Process Instance ID`, `Execution ID`; items with a value can be copied, empty values show `—`. |
+| `Where It Runs` | `Thread Name`, `Thread ID`, showing `—` when absent. |
+
+## 6. Canceling a job
+
+The cancel button in the row's `Action` column opens the `Cancel this job?` confirmation; the `Job ID` is checked before confirming. Canceling a running job has the following consequences:
+
+- Interrupts the thread executing the job, a best-effort attempt to stop it.
+- The job's current transaction rolls back, and changes made but not committed are lost.
+- The engine may run the canceled job again under its retry policy, or raise an incident once retries are exhausted, which needs separate handling.
+- If the thread is in a non-interruptible operation (for example an external IO call), cancellation may not take effect immediately.
+
+When accepted, the page shows `Cancellation accepted` (`The cancellation request for job {id} has been submitted.`); when not accepted, it shows `Cancellation failed` (the job does not exist or an error occurred while canceling); when the request itself fails, it shows `Cancellation request failed` with the reason. The list refreshes either way: a canceled job may still be executing or may already be gone from the list.
+
+## 7. Page-level errors
+
+| State | Behavior and next step |
+| --- | --- |
+| `Authentication failed` | The admin API rejected the current sign-in; the page offers no retry button and loads automatically after signing in again. |
+| `Enhanced Job Executor not found` | The current engine does not provide this extension; the page keeps retrying automatically. |
+| Read failure | Shows `Failed to load running jobs` and `Reload`. |
+
+When pausing, resuming, changing thread counts, or canceling a job fails, the reason appears only in a top notice and the list keeps displaying.
+
+## 8. Related reading
+
+* [How to monitor and control the Job Executor](/en/howto/run/job/)
+* [Dashboard interface reference](/en/reference/run/dashboard/)
+* [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/)
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/)
+* [How to create a batch](/en/howto/run/batch/)

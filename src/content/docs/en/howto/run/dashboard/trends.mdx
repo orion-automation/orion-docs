@@ -1,0 +1,36 @@
+---
+title: How to view run trends
+description: Choose a time range and one or two metrics to read run metric trends, and handle empty data or loading failures.
+sidebar:
+  order: 2
+---
+
+In the `Runtime Trends` section of the Run dashboard, choose a time range and metrics to judge whether a run metric is getting better or worse. For controls and the full metric list see [Dashboard interface reference](/en/reference/run/dashboard/); for the overall role of the dashboard see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin`, and you can open `Dashboard` in the Run module.
+
+## Steps
+
+1. Open `Dashboard` in the Run module and find the `Runtime Trends` section in the middle of the page.
+2. In the upper-right corner of the section, choose a time range: `Today`, `7 days` (default), or `Custom`. After choosing `Custom`, select the start date and end date below; the latest date you can select is today.
+3. Click the `Metric` dropdown and select the metric to observe in its group. The groups are `Processes & activities`, `Job execution`, `Decisions`, and `History Cleanup`; for the full metric list see [Dashboard interface reference](/en/reference/run/dashboard/).
+4. When you need a comparison, select a second metric (at most 2 at a time). Clicking a selected metric again deselects it, except when only 1 is left.
+5. Read the chart: with 1 metric selected, a bar chart is shown; with 2, a comparison line chart with a legend (the first line is solid and the second dashed). Hover over a time point to see its value; the horizontal axis shows hours:minutes for `Today` and dates for `7 days` and `Custom`.
+6. Read the trend together with what the metric means; for example, compare `Jobs successful` and `Jobs failed` to judge execution quality. The `History Cleanup` group has values greater than 0 only after the history cleanup job has run.
+7. When the chart shows `No metrics for this range`, there is no data greater than 0 for the current range and selected metrics; widen the time range or choose other metrics. When `Failed to load metrics` is shown, click `Retry` to load the data again.
+
+## Expected result
+
+* After you change the time range, metric, or dates, the chart redraws automatically without refreshing the page manually.
+* You can judge whether the target metric is rising, falling, or flat over a period of time, and compare it with a second metric.
+* When there is no data or loading fails, you see the corresponding message, and after retrying you can continue reading the chart.
+
+## Related reading
+
+* [Dashboard interface reference](/en/reference/run/dashboard/): complete controls and fields of Run Overview, Runtime Trends, and Incident Process Instances.
+* [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/): locate a specific failure record from count cards and Incident Process Instances.
+* [About the Run module](/en/bestpractices/aboutrun/): the role, boundaries, and core concepts of the Run module.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): troubleshoot job failures and thread pool issues.
+* [How to create a batch](/en/howto/run/batch/): entry point for creating background tasks such as history cleanup.

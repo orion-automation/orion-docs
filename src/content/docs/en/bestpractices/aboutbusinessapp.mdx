@@ -1,0 +1,93 @@
+---
+title: About business apps
+description: What a business app is, how its stages relate, and the trade-offs behind saving, versions, reviews, and deploy.
+sidebar:
+  order: 37
+---
+
+<p class="lead">A business app is a container built around one business goal inside a workspace: it puts key findings and source materials gathered up front, processes, decisions, forms, connectors, and business objects designed later, and the running results after deployment to the engine into one context.</p>
+
+It does not execute any process itself; the engine does. It gives the materials, designs, and running results of one line of business a single home, so they do not have to be hunted for across modules.
+
+## 1. The problem it solves
+
+Workspaces answer who works together and which resources fall under whom; business apps answer which business these resources belong to. One workspace often runs several lines of business side by side, such as purchase approval, expense review, and customer service tickets. If processes, decisions, forms, connectors, and research documents were mixed together, three problems would appear:
+
+* **Ownership is invisible**: which process or business a decision table or connector belongs to can only be guessed from its name.
+* **Roles get in each other's way**: people who only want to map the business and draw processes are surrounded by technical configuration such as decision tables, connectors, and business objects.
+* **Handoffs break**: early research notes, designed processes, and deployed results sit in different places, so whoever takes over cannot piece the whole picture together.
+
+A business app answers these questions with a resource tree of fixed structure: the left column is organized into **Discover**, **Design**, and **Run** stages, every resource has its fixed folder, and nothing lands in someone else's drawer.
+
+## 2. Why organize by Discover, Design, and Run
+
+The three stages match the three phases a line of business actually moves through:
+
+* **Discover**: `Key Findings` holds research documents and notes on the current process, and `Source Materials` holds Office documents, PDFs, BPMN/DMN files, Visio drawings, Markdown, images, and other materials from the linked local folder. It answers how the business runs today and what evidence is at hand.
+* **Design**: `Orchestration` (shown as `Blueprint` in Designer view) holds processes, `Decision` holds rules, `UX` holds forms, `Connectors` holds HTTP APIs and external workers, and `Business objects` holds data structures. It answers how the business becomes something executable.
+* **Run**: there is no folder; it directly lists the process and decision definitions deployed to the selected engine. It answers what is now on the engine after deployment.
+
+Keeping all three stages in one app, instead of splitting them into three tools by phase, lets reading the materials, drawing the process, and deploying to verify happen in the same context: key findings sit next to the process while you draw it, and after deployment you come back to the same page to see the definitions on the engine. The cost is that a business app itself becomes a fairly large resource tree, and deleting an app deletes the whole tree with it, so both apps and resources ask for the name to be typed exactly in the confirmation dialog.
+
+## 3. Resource kinds and how they relate
+
+Processes are the core; most other resources work around processes:
+
+* **Process (BPMN) orchestrates**: it decides the order of steps, who does them, when to branch, and which path to take under which condition. One process resource can contain multiple processes and lanes.
+* **Decision (DMN) holds rules**: it pulls judgments such as different amounts needing different approval levels out of the process diagram; a process references a decision at a gateway or task, so rule changes do not require redrawing.
+* **Form (UX) defines the human interface**: it defines what assignees see and fill in on a human task; human tasks in a process reference forms.
+* **Connectors deal with the outside world**: there are two kinds in the same folder. `HTTP API` is requested by a process to call an external service; an external worker (the create entry in the folder is `New JS Worker`, and the type tag is `External Worker`) hands an external task to an executor and takes the result back.
+* **Business objects hold data**: they describe the fields, constraints, and notes to be saved, and are used by forms, external integrations, and later table creation.
+* **Documents record discoveries**: documents in Key Findings keep research conclusions, and findings in a document can lead to process sketches, a list of potential processes, and business objects.
+
+Resources relate to each other through references, not folder nesting, and there is no separate subprocess resource type. A process calling another process, or a process referencing a decision, form, connector, or business object, all happen in their own editors; these references can be viewed in `Constellation` (BETA). Constellation is not a resource: it saves nothing, has no versions, is not exported with the app, and only draws the relationships between design resources and task assignee assignments as a graph or table.
+
+## 4. Save, versions, publish review, and deploy
+
+These four actions look similar but answer different questions, so they exist separately:
+
+* **Save** writes current changes back to the version being edited. It does not create a new version and does not affect approvals or the engine.
+* **Save as** has two meanings. `Save as` in a resource's row menu copies the current resource into a **new independent resource** with a new identifier, which suits making a variant of a process; `Save as` in the editor toolbar creates a new version record for the **same resource**, keeping older versions, and later saves are written to the new version. The former branches off a new resource; the latter keeps history along one resource.
+* **Publish review** applies only to processes and decisions. It picks a publish version and a base version, sends the changes according to the review scope to the reviewers of the matching lanes, and during approval an hourglass appears on the resource row and `View review` is available. Whether the review passes does not directly change what is running on the engine.
+* **Deploy** happens in the toolbar of the process or decision editor and sends the current definition to the selected engine. After deployment succeeds, the deployment result appears in the `Run` stage on the left, and instance statistics can also be seen on the workspace's `Play` tab.
+
+Separating them into four steps instead of one publish-equals-go-live button keeps the cost of trial and error under control: everyday saves can iterate freely, saving as a new version makes comparison and rollback easy, review leaves a point of accountability within the team, and deployment is the action that truly affects production and needs separate confirmation of which engine to send to. The cost is more actions and easily confused names, especially `Publish`, which means review rather than going live, and `Deploy`, which appears only in the editor toolbar and in Developer view.
+
+## 5. Two views: the designer's and developer's lenses
+
+A business app offers two views, with **Designer view** as the default:
+
+* **Designer view** is for people who map the business, draw processes, and design forms: it shows only `Blueprint` and `UX` in the `Discover` and `Design` stages, hiding the `Run` stage and `Decision`, `Connectors`, and `Business objects`; the `Deploy` and XML entries in the process and decision editors are put away as well.
+* **Developer view** is for people who connect systems, configure rules, and handle go-live: all three stages are present, all five folders in the Design stage are visible, `Orchestration` shows its original name, and the editor's `Deploy` and XML entries are available.
+
+Both views are two lenses on the same data: switching does not close open tabs or delete hidden resources; the view preference follows the account and stays the same on another device. The reason is that the two roles really do focus on different things, and fewer options on screen let business designers concentrate on diagrams and forms. The cost is that hidden does not mean absent: first-time users may think decisions or connectors are gone, and need to know that switching to Developer view reveals and unlocks them.
+
+## 6. What travels with the app, and what stays in the environment
+
+`Export App Package` produces a `.orion-app.zip` containing all resources under the app and all of their version history: key findings folders and documents, processes, decisions, forms, connectors, and business objects, along with identifiers, tags, and default versions. Connector and external worker configuration may include credentials, so keep the exported package safe.
+
+Three things do not travel in the app package, because they belong to the runtime environment or to this computer rather than to the app itself:
+
+* **Engine configuration and deployments**: engine addresses, authentication, and deployed definitions belong to the engine environment. After importing an app package you still need to select an engine and deploy again; if necessary, connect the engine under `My Engines` first.
+* **Workspace members and permissions**: collaborators and roles are workspace-level settings; importing an app into another workspace does not bring members along.
+* **The source materials folder**: it is only a link mapping to a folder on this computer, not an app resource, and its content is not in the package.
+
+The interface has no copy business app entry; to get an independent copy, export the app package and import it as a new app. Importing into an existing app only creates new resources and does not overwrite existing ones. Deleting a business app deletes all of its resources with it, and there is no recycle bin.
+
+## 7. Design trade-offs
+
+* **Three stages in one app, not separate modules by phase**: a business app holds the whole journey from research to run, so a handoff does not need to piece the picture together across tools; the cost is a larger resource tree and a wider scope of deletion.
+* **Views by role, not modules by function**: designers and developers see the same app, just with different folders and tools; the cost is that hidden folders are easily mistaken for missing ones, and finding decisions, connectors, business objects, and the deploy entry takes one switch.
+* **Editing, versions, reviews, and deployment stay separate**: each step has a clear point of accountability and room for rollback; the cost is that users must tell `Save`, `Save as`, `Publish`, and `Deploy` apart, and mistaking a review for go-live leaves expectations unmet.
+* **App packages are portable, but carry only what belongs to the app**: resources and version history stay intact across environments; the cost is that engines, members, and local materials have to be set up again in the new environment, since an app package is not a backup of the whole environment.
+* **Dangerous actions require typing the name exactly**: deleting an app, deleting a resource, and deleting a key findings subfolder cannot be undone and remove contents with them, so confirmation uses the full name; the cost is one extra step, in exchange for a threshold against accidental clicks.
+
+## Start here
+
+* Interface and menu items: [Business app reference](/en/reference/workspace/business-app/)
+* Parent container and collaboration boundary: [About workspaces](/en/bestpractices/aboutworkspace/)
+* Everyday navigation and creating resources: [How to manage business apps and resources](/en/howto/build/app/)
+* Exporting, importing, and migrating older versions: [How to export and import business apps](/en/howto/build/app-transfer/)
+* Publish review and deployment: [How to publish for review and deploy to an engine](/en/howto/build/publish/)
+* Materials and key findings: [Key findings and source materials reference](/en/reference/workspace/discovery-materials/), [How to link a local source materials folder](/en/howto/build/app-materials/)
+* Design resources of every kind: [Process editor reference](/en/reference/workspace/process-editor/), [Decision editor reference](/en/reference/workspace/decision-editor/), [Form designer reference](/en/reference/workspace/form-designer/), [Business objects reference](/en/reference/workspace/business-object/), [In-app connectors reference](/en/reference/workspace/app-connector/), [JS Worker reference](/en/reference/workspace/js-worker/)

@@ -1,0 +1,49 @@
+---
+title: Process instance · Overview tab
+description: "Check an instance's identity, process version, timing, and related instances, copy identifiers, and read its state."
+sidebar:
+  order: 20
+---
+
+The `Overview` tab is the first tab of the process instance detail page in both views. It is used to confirm which instance this is, which process definition it runs, how far it has got, and where it sits in the call chain. Both views share the same fields; for the page shell and view switching, see [Process instance interface reference](/en/reference/run/process-instance/); for the remaining tabs, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/) and [Process instance history view reference](/en/reference/run/process-instance-history/).
+
+## 1. Fields and groups
+
+| Group | Field | Meaning |
+| --- | --- | --- |
+| `Instance Identity` | `Instance ID` | Unique identifier of the instance; use it to point to this execution when troubleshooting or reporting an issue. |
+| `Instance Identity` | `Business Key` | Business key passed at startup (such as an order number), used to relate the process back to its business record; shows `—` when none was passed. |
+| `Instance Identity` | `State` | Current situation of the instance; see [1.2 What the states mean](#12-what-the-states-mean). |
+| `Process Definition` | `Process Name` / `Definition Key` / `Version` | Name, business identifier, and version number (`v` plus a number) of the process the instance runs; several versions of the same process share one key. |
+| `Process Definition` | `Definition ID` / `Tenant` | Unique ID of the definition version the instance uses (different for each version) and its tenant; shows `—` when no tenant is used. |
+| `Timing & Execution` | `Start Time` / `End Time` / `Duration` | Start and end time (local time zone), and for a finished instance the time from start to end (shown in seconds, minutes, hours, or days); while the instance is unfinished, the end time and duration show `—`. |
+| `Timing & Execution` | `Started by` / `Start activity` | User identifier that started the instance (possibly empty when started by a timer, a message, or another non-human trigger) and the ID of the node it started at (usually the start event). |
+| `Timing & Execution` | `End reason` | Reason recorded when the instance was terminated or deleted; shows `—` for a normal completion. |
+| `Related Instances` | `Root instance ID` / `Super instance ID` | ID of the top-level instance in the call chain, and ID of the parent instance that started the current instance through a call activity. When the current instance is top-level, the root instance ID equals `Instance ID`; an instance started directly from outside has no parent instance. |
+| `Related Instances` | `Case Instance ID` / `Super case instance ID` / `Restarted from` | ID of the owning and parent case instances (present only when linked with a case), and the ID of the instance this instance was restarted from; shows `—` when absent. |
+
+### 1.1 Copy and instance links
+
+Selecting the value of `Instance ID`, `Business Key`, `Definition Key`, `Definition ID`, `Case Instance ID`, `Super case instance ID`, or `Restarted from` copies it; when the value is `—`, copying is not offered.
+
+`Root instance ID` and `Super instance ID` can be copied the same way, and the value itself is a link: selecting it opens the detail page of the corresponding instance and always lands on the History view (a parent instance has usually finished). No link is offered when the root instance ID equals the current instance ID or the field is empty. When the target instance has finished and its history is unavailable, the page shows `Cannot open that process instance (finished and history unavailable?)`.
+
+### 1.2 What the states mean
+
+| State | Meaning |
+| --- | --- |
+| `Running` | The instance is executing normally. |
+| `Suspended` | The instance is suspended; its jobs, external tasks, and timers are paused as well and it needs to be activated before it continues. |
+| `Completed` | The instance completed normally along the process. |
+| `Externally Terminated` | The instance was terminated by an external action, for example `Terminate process instance` on the detail page. |
+| `Internally Terminated` | The instance ended inside the process, for example by reaching a termination event or triggering a cancel or error end event. |
+
+In the Runtime view the state can only be `Running` or `Suspended`; `Completed` and the two terminated states are found in the History view after the instance has ended. When the state cannot be read, `—` is shown.
+
+## 2. Related reading
+
+* [Process instance interface reference](/en/reference/run/process-instance/): page shell, summary row, toolbar, and view switching.
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): Runtime toolbar actions and the index of tabs.
+* [Process instance history view reference](/en/reference/run/process-instance-history/): History toolbar actions and the index of tabs.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): checking the state and handling exceptions in instance details.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): reviewing the full trace of a finished instance.

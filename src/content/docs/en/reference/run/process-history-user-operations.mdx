@@ -1,0 +1,49 @@
+---
+title: Process definition · History · User operation logs tab
+description: "Audit records of manual operations on the current version: filters, field changes, detail drawer, and notes."
+sidebar:
+  order: 16
+---
+
+The `User Operations Logs` tab records manual operations performed under the current version of the process definition: who changed which object and when. Use it to trace how a change came about. The list includes only operations of the currently selected version; for the site-wide log across process definitions, see [User operation log interface reference](/en/reference/run/user-operation-log/).
+
+This tab appears in the History view only. For the tab bar and count rules, see [Process definition history view reference](/en/reference/run/process-history/); for the page shell and view switching, see [Process definitions interface reference](/en/reference/run/process/).
+
+## 1. Filters
+
+| Filter | Purpose and behavior |
+| --- | --- |
+| `User` | Exact filter by user ID; the full ID is required. The list refreshes as the input changes. |
+| `Operation` | Choices come from the built-in operation types plus any types that have appeared in the list; selecting `All` cancels the filter. |
+| `Category` | Single-select: `All`, `TaskWorker` (operations that regular users perform on tasks), `Admin` (operations that administrators perform in the admin console), `Operator` (operations at the engine or operations level). |
+
+When any filter is set, `Reset` appears and clears all three filters at once.
+
+## 2. Columns and empty states
+
+| Column | Meaning |
+| --- | --- |
+| `Time` | When the operation happened, descending by default; selecting the column header switches between ascending and descending. |
+| `User` | User ID of the operator; operations triggered by the system itself have no user and show `—`. |
+| `Operation` | Operation type, such as `Claim`, `Assign`, `Suspend`, or `ModifyProcessInstance`, shown as the raw engine value. |
+| `Target` | Object type and changed field, written as object type · field (for example `Task · assignee`); `—` when both are missing. |
+| `Change` | Value before and after the change, written as before → after; a cleared new value shows `—`, and a new value is bold. Long values are truncated in the column; the full value is in the drawer. |
+| `Note` | The note text when present; otherwise `Add annotation`; selecting either form opens the detail drawer on the right. |
+
+Expanding any row lists all 21 raw fields inline; only one row is expanded at a time. With no filter on page 1, an empty list shows `This process definition has no user operation records` (when the engine history level is too low, such records are not kept); with a filter and no results it shows `No user operations match the current filter`; when loading fails it shows `Failed to load user operation logs`.
+
+## 3. Operation details and notes
+
+Selecting in the `Note` column opens the drawer on the right, which has three sections:
+
+* `Note`: selecting `Add note` or `Edit note` edits the note, and `Save note` saves it; on failure the text entered is kept and `Saving failed, please try again.` is shown. An existing note can be cleared with `Clear`, which requires confirmation. A note is stored by the `Operation id` of the operation, not by the individual record: several records produced by the same compound operation share one note. Older records missing an `Operation id` cannot store a note; adding, changing, or clearing a note also leaves an operation record of its own.
+* `This operation`: summarizes the time, user, operation type, category, target, changed field, and before/after values; when the record itself is a trace of a note change, it notes that this is not a business data change.
+* `Identifiers & relations`: lists the `Entry id`, `Operation id`, and related process, task, job, and deployment IDs, each with a copy button; `Cleanup time` is shown in local time and has no copy button.
+
+## 4. Related operations
+
+* [Process definition history view reference](/en/reference/run/process-history/): tab bar, count rules, and view switching.
+* [User operation log interface reference](/en/reference/run/user-operation-log/): the site-wide user operation log.
+* [How to audit the user operation log](/en/howto/run/audit/): querying the site-wide log, details, and notes.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): the User Operations tab of a single process instance.
+* [How to clean up history data](/en/howto/run/audit/cleanup/): history retention and cleanup.

@@ -1,0 +1,38 @@
+---
+title: How to delete a batch
+description: Delete an in-progress or completed batch from the list or details, and optionally remove its history as well.
+sidebar:
+  order: 3
+---
+
+Deleting a batch you no longer need removes it from the management list and stops jobs that have not yet run. Deleting an in-progress batch and a completed batch have different effects, and changes already made do not roll back. For dialog fields and wording, see [Batch interface reference](/en/reference/run/batch/).
+
+## Prerequisites
+
+* Your account is in the organization administrator group `orionadmin` and can open `Batch` in the Run module.
+* You have confirmed which batch to delete and whether it is on the `In progress` or `Completed` tab.
+* You accept the consequences: changes the batch already executed do not roll back, and deleting an in-progress batch stops its remaining jobs.
+
+## Steps
+
+1. In the left sidebar, open `Batch` and switch to the `In progress` or `Completed` tab that contains the target batch.
+2. In the target row's `More actions` menu, choose `Delete`. You can also click the row to open its details and click `Delete this batch` in the title bar; both open the same dialog.
+3. In the `Delete batch` dialog, check `Batch id`, `Type`, `Total jobs`, and the time range to confirm that this is the right batch.
+4. For an in-progress batch, select `Also delete the history` as needed: when it is not selected, only runtime data is deleted and history is kept; when selected, the historic batch and its historic job logs are deleted as well. Completed batches do not offer this option.
+5. Click `Delete` and wait for the operation to finish.
+
+:::danger[Deletion cannot be undone]
+Deletion cannot be recovered, and changes already executed by the batch do not roll back. Deleting an in-progress batch stops its remaining jobs. If you only want to keep some instances from advancing for a while, use an operation such as `Suspend process instances` instead of deleting the batch.
+:::
+
+## Expected result
+
+* On success, the top of the page shows `Batch deleted` and the row is removed from the list. If you delete the last row on the current page, the page returns to the previous page.
+* Deleting from details also closes details. If deletion fails, the dialog stays open and shows the reason; try again or click `Cancel` to close it.
+
+## Related reading
+
+* [How to track batch progress](/en/howto/run/batch/track/): confirm whether the batch has finished and whether failed jobs remain before deleting it.
+* [How to view batches eligible for cleanup](/en/howto/run/batch/cleanable/): let expired history be deleted automatically by history cleanup.
+* [How to clean up history data](/en/howto/run/audit/cleanup/): configure retention and trigger history cleanup.
+* [Batch interface reference](/en/reference/run/batch/): fields in the delete dialog and differences between the two tabs.

@@ -1,0 +1,74 @@
+---
+title: Run module interface reference
+description: Run module shell, admin access, sidebar, switching, dashboard card destinations and shared feedback conventions.
+sidebar:
+  order: 1
+---
+
+This page covers the shell and shared behavior of the `Run` module: where to enter, which accounts can enter, what each sidebar submodule is for, what happens when switching between Dashboard cards and submodules, and the module-wide rules for notices, refresh and confirmation. For fields and actions in a submodule, see its own reference page; for the module's overall approach and trade-offs, see [About the Run module](/en/bestpractices/aboutrun/).
+
+## 1. Entry and access
+
+* The entry is `Run` in the top application menu; entering from the menu opens `Dashboard` by default.
+* Only members of the organization administrator group `orionadmin` can enter. Other accounts see `No access`, with the explanation "Only organization administrators (orionadmin) can open this module." To use the module, ask an organization administrator to add the account to that group.
+* If the permission check request itself fails, the interface also shows `No access`, but the explanation becomes "Failed to verify administrator permission. Please try again."; refreshing the page runs the check again.
+* Neither the sidebar nor the content area is shown until the check passes.
+
+## 2. Sidebar and submodules
+
+The left sidebar is the Run module's own navigation. It can be collapsed or dragged to adjust its width, and this affects only this module. When the sidebar is collapsed, selecting a submodule expands the sidebar first.
+
+| Submodule | What it is for |
+| --- | --- |
+| `Dashboard` | See overall run status: key counts, runtime trends, and the entry to the incident, job, user task and other lists |
+| `Process Definitions` | View instances by process definition and version, suspend or activate, migrate and more; also the entry to `Query Instances` |
+| `Decisions` | View deployed decisions and decision requirements definitions, run trial simulations, and view decision result records |
+| `Deployments` | Manage deployed resource packages and versions |
+| `Job Executor` | View jobs currently executing, pause or resume thread pools, adjust the thread count and cancel a single execution |
+| `Batch` | View and manage the progress and failures of background tasks such as batch modification, restart and migration |
+| `User Operation Log` | Audit who changed what and when; annotations can be added to records |
+| `History Cleanup` | View cleanup jobs and configuration, and trigger a cleanup manually |
+
+## 3. Switching submodules
+
+* The address bar records the current submodule or Dashboard drill-down view, so refreshing stays on the current page, and the address can also be bookmarked or shared with colleagues; an unrecognized address returns to `Dashboard`.
+* Switching submodules from the sidebar leaves the current drill-down view and returns to that submodule's main interface.
+* Filters, tabs and pagination inside a submodule last only while you stay there; switching to another submodule and coming back returns to that submodule's default state.
+
+## 4. Dashboard cards and full-page views
+
+Selecting a card on the `Dashboard` has two possible destinations: some open the Dashboard's own full-page list (the left sidebar stays in place, and the breadcrumb belongs to `Run`), while others switch to the main interface of the corresponding submodule.
+
+| Card | Destination | Notes |
+| --- | --- | --- |
+| `Incidents` | `Incidents` list under Dashboard | Current incidents, split into jobs and external tasks |
+| `Event Subscriptions` | `Event Subscriptions` list under Dashboard | Messages and signals that processes are currently waiting for |
+| `Jobs` | `Jobs` list under Dashboard | Queued, suspended and retry-exhausted jobs are handled here; jobs currently executing are in `Job Executor` in the sidebar |
+| `External Tasks` | `External Tasks` list under Dashboard | Current external tasks, with their lock and suspension state |
+| `User Tasks` | `User Tasks` list under Dashboard | Administrators review current user tasks across definitions and instances |
+| `Agent tasks` | `Agent tasks` list under Dashboard | Lists only running agent calls, grouped by the business process instance they belong to |
+| `Process Instances` | `Process Definitions` submodule | View instances by process definition; use `Query Instances` for engine-wide search |
+| `Batches` | `Batch` submodule | View the progress and failures of background batches |
+| `Deployments` | `Deployments` submodule | Manage deployment resources and versions |
+
+In any Dashboard drill-down list, selecting `Dashboard` in the left sidebar returns to the Dashboard main interface; refreshing stays on the current list.
+
+In addition, `Query Instances` is a standalone engine-wide search page, opened from the `Query Instances` button on the `Process Definitions` page or from `View running instances` / `View finished instances` in the list row menu; while it is open, the sidebar still highlights `Process Definitions`. Detail pages such as a process definition, process instance or decision definition opened from a list are separate pages with a back entry.
+
+## 5. Shared feedback and operation conventions
+
+| Convention | Behavior |
+| --- | --- |
+| Operation result notices | Results such as success, failure and warning appear briefly as floating notices centered at the top of the page and then disappear automatically; switching pages does not interrupt their timer |
+| Failures in dialogs | Failure reasons in dialogs or drawers stay in place and do not disappear, so they can be corrected and retried |
+| Refresh | The refresh buttons in each submodule read the current data from the engine again; the Run module keeps no copy, so changes made elsewhere are visible after a refresh |
+| Copy | Identifiers such as ID and Key can be copied directly and briefly show `Copied` after success; a whole block of error text uses a `Copy` button with text |
+| Dangerous operations | Irreversible actions such as deleting a process definition, process instance, deployment, batch or history data first show a confirmation, and some require typing a name or ID exactly before submission; failure reasons in a confirmation dialog stay in the dialog |
+
+## 6. Related operations
+
+* Module overview: [About the Run module](/en/bestpractices/aboutrun/)
+* Dashboard and drill-down troubleshooting: [Dashboard interface reference](/en/reference/run/dashboard/), [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/)
+* Process definitions and process instances: [Process definitions interface reference](/en/reference/run/process/), [Process instance search interface reference](/en/reference/run/process-instances/), [Process instance interface reference](/en/reference/run/process-instance/)
+* Jobs and batches: [Job Executor interface reference](/en/reference/run/job-executor/), [Batch interface reference](/en/reference/run/batch/)
+* Audit and cleanup: [User operation log interface reference](/en/reference/run/user-operation-log/), [History cleanup interface reference](/en/reference/run/history-cleanup/)

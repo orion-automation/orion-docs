@@ -1,0 +1,47 @@
+---
+title: Process instance · Runtime · Jobs tab
+description: "Jobs tab of the Runtime view: jobs waiting right now, what each status means, and the effects of row actions."
+sidebar:
+  order: 26
+---
+
+This tab lists the background jobs this instance currently has waiting. Use it to tell whether a job is queued, out of retries, or suspended, and to intervene in place when needed. Events that have already run and full exception stack traces are in `Job Logs` in the History view ([reference](/en/reference/run/process-instance-history-job-logs/)); for the page shell and overview, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/).
+
+## 1. Job list
+
+Quick filters are single select: `All`, `Retries exhausted` (no longer reruns automatically), `Has exception` (recorded an exception message), `Suspended` (will not be acquired), `Timers` (runs when due), and `Events` (asynchronous event handling).
+
+| Column / area | Meaning |
+| --- | --- |
+| `Job ID` / `Job Definition` | Identifiers of the job and the definition it belongs to; copy them to match a log entry or report an issue. |
+| `Failed Activity` | Diagram activity of the most recent failure; `—` when the job has never failed. Selecting it highlights the activity on the canvas. |
+| `Retries Left` / `Due Date` | How many times the job can still rerun automatically (`0` is shown in red); the earliest moment it can be executed. |
+| `State` | `Suspended`, `Retries Exhausted`, or `Ready`; see [1.1 What the statuses mean](#11-what-the-statuses-mean). |
+| `Exception` | Exception message of the most recent failure. Selecting it shows the full text, which can be copied; the full stack trace is on the failure record under `Job Logs` in the History view. |
+| Expanded row / `Actions` | Expanding a row lists the remaining raw fields; for the menu at the end of the row, see [1.2 Actions and consequences](#12-actions-and-consequences). |
+
+### 1.1 What the statuses mean
+
+| Status | Meaning |
+| --- | --- |
+| `Suspended` | The executor will not acquire the job and its due date does not advance until the job is activated; a job that is both suspended and out of retries still shows `Suspended`. |
+| `Retries Exhausted` | No retries remain, so the job no longer reruns automatically; check `Exception` and raise the retry count if needed. |
+| `Ready` | Not suspended and still has retries left; the job is acquired by priority once its due date arrives. |
+
+### 1.2 Actions and consequences
+
+Each action opens a confirmation or input dialog. On success the list refreshes; on failure the reason stays in the dialog.
+
+| Menu item | Effect and consequences |
+| --- | --- |
+| `Execute now` | The engine runs the job immediately and synchronously, bypassing the executor queue; changes it makes to the process instance cannot be reverted. |
+| `Recalculate due date` / `Set due date` | `Recalculate due date` offers `From the job creation time` (keeps the rhythm of relative timers) or `From the current time`. `Set due date` changes the earliest execution time, and an earlier time makes the job run sooner; `Also shift the following timers` applies to timer jobs only. |
+| `Set retries` | Each failure decreases the count by 1, and at 0 the job stops rerunning; setting it above 0 gives the job more chances. |
+| `Set priority` | Higher numbers are acquired first (default 0); priorities are compared across all jobs in the same engine. |
+| `Suspend job` / `Activate job` | Once suspended, the executor no longer acquires the job. Once activated, it queues again, and if its due date has already passed it starts right away. |
+
+## 2. Related reading
+
+* [Process instance runtime view reference](/en/reference/run/process-instance-runtime/): toolbar actions and the tab overview.
+* [Process instance · History · Job logs tab](/en/reference/run/process-instance-history-job-logs/): events that have run and full exception stack traces.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): handling failed or stuck jobs.

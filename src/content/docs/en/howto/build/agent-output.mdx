@@ -1,31 +1,25 @@
 ---
 title: How to set the agent output format
-description: Choose the agent output format, fill example or variables and instructions, and allow AI polishing.
+description: Choose the output format, fill in an example or variable table and output instructions, and allow AI answer polishing.
 sidebar:
   order: 54
 ---
 
-After this guide the agent returns answers shaped by your format and instructions for people or downstream systems. Details: [Agent configuration interface reference — Output tab](/en/reference/build/agent/#6-output-tab).
-
-## Prerequisites
-
-* The agent detail page is open on **Output**.
+After this guide the agent organizes its answers by the format and instructions you set, ready for people or downstream systems. Formats and validation: [Agent configuration interface reference — Output tab](/en/reference/build/agent/#6-output-tab).
 
 ## Steps
 
-1. Choose an **Output format**: **Plain text** (safest, good to read aloud), **Markdown** (headings, lists, bold; longer answers), **JSON** (fixed structure for other systems), or **Variable list** (fields listed for other systems).
-2. Fill the matching details:
-   * for **JSON**, write an example in **Output example**; **Format** tidies it;
-   * for **Variable list**, fill **Variable name**, **Type**, **Required**, **Example**, and **Description** rows; names must match fields in the answer.
-3. Write **Output instructions**: what to write and in what order.
-4. For **Plain text** or **Markdown**, optionally turn on **Allow ORION AI to polish the answer** to rewrite before display.
-5. Select **Save**.
+1. Open the agent detail page, switch to the **Output** tab, and choose an **Output format**: **Text** (text only, the safest choice when the answer is read aloud to a user), **Markdown** (headings, lists, bold, and similar styling for longer answers), **JSON** (a fixed structure for other systems to read), or **Variable list** (each field declared so other systems can parse by field).
+2. Fill in the details for the chosen format: for **JSON**, write a JSON example of the answer in **Output example** (select **Format** to tidy it; the example can stay empty for now); for **Variable list**, fill **Name**, **Type**, **Required**, **Example**, and **Description** in the **Output variables** table, keeping each name identical to the field in the answer.
+3. In **Output instructions**, state what the answer should say and in what order.
+4. With **Text** or **Markdown**, optionally turn on **Let ORION AI polish the answer** so ORION AI rewrites the answer before showing it, making it friendlier to read.
+5. Select **Save** in the header.
 
 ## Expected result
 
-* A valid JSON example shows "Valid format", an invalid one shows "Invalid format"; saving is blocked with tooltip "The output example is not valid JSON. Fix it before saving." and switches to Output.
-* Empty variable list shows "No output variables yet" and "Enter the first variable name in the blank row below."; blank rows are not saved; required fields must appear or output is incomplete.
-* ORION AI polishing is offered only for Plain text and Markdown; JSON and variable list are machine-read, so rewriting is not offered.
+* An empty JSON output example is not an error. Once content is entered, it is checked immediately; an invalid example shows `Invalid`, and saving is blocked and switches to the Output tab until the example is fixed.
+* A field marked **Required** in the variable list must appear in the answer, or the output counts as incomplete. Blank rows at the bottom of the table are not saved.
+* **Let ORION AI polish the answer** is offered only for Text and Markdown. JSON and variable list are read by programs, and rewriting would break their format, so the switch is not offered.
 
 ## Related reading
 

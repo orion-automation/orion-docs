@@ -1,0 +1,56 @@
+---
+title: How to restart finished process instances
+description: Choose a restart position and finished instances, set the execution strategy, then restart on the current version.
+sidebar:
+  order: 10
+---
+
+Restart finished process instances from a position you choose on the current version; new instances coexist with the old ones. For the complete controls on the `Process restart` page, see [Process definitions interface reference](/en/reference/run/process/); for asynchronous progress, see [Batch interface reference](/en/reference/run/batch/); for background, see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin` and can open the Run module.
+* You have opened the detail page of the target process definition and switched to the `History` view; `Restart instances` appears only in the `History` view.
+* Restart targets are finished instances only; for running instances, use [How to edit a running process instance](/en/howto/run/process/modify/).
+* The current version is not suspended. A suspended version is marked `Suspended`; activate it first as described in [How to suspend or activate a process definition](/en/howto/run/process/suspend/), otherwise new instances cannot start.
+
+## Steps
+
+### 1. Choose where to restart from
+
+1. On the detail page, confirm the current version and click `Restart instances` on the toolbar to open the `Process restart` page. You can switch versions in the upper-left corner; switching versions clears selected instances and instructions.
+2. Click the target node on the process diagram and choose `Start again before this activity` or `Start again after this activity` from the `Restart from “{name}”` menu; for a multi-instance node, you can also act on `On the whole multi-instance` and choose to start again before or after the whole group.
+3. In the instruction row, you can change the type to `Start again on a sequence flow` and enter `Sequence flow id`; click the target button to `Choose an activity` to type `Activity id` manually or `Pick on the diagram`. Use `Move up` and `Move down` to adjust the order and `Remove this step` to remove an instruction. When ready, click `Next`.
+
+### 2. Choose the instances to restart
+
+4. In the `Scope` step, choose a mode:
+   * `Select instances`: the list shows only finished instances of this version; use `Filter by business key` or `Filter by process instance id` to search, then `Select all on this page` or `Clear selection` as needed.
+   * `Select by condition`: combine `Business key contains`, `Instances with an incident`, or `Filter by variable`; `Instances affected` is the count the engine currently finds, and the actual scope is checked by the engine at execution time.
+5. You cannot continue with no instances selected or an empty condition; complete the selection and click `Next`.
+
+### 3. Choose an execution strategy and confirm
+
+6. In the `Strategy` step, review the `This restart` summary and choose `Synchronous` or `Asynchronous (batch)` under `Execution mode`. Under `Advanced`, select as needed:
+   * `Use the initial variable set`: by default each instance keeps its last variables; when selected, the initial variables from when the process was started are used instead.
+   * `Do not inherit the business key`: by default the restarted instance keeps its business key; when selected, the new instance has no business key.
+   * `Skip input/output mappings` and `Skip custom listeners`.
+7. Click `Run restart`, then in the `Confirm process restart` dialog check `Scope`, the instruction order, and the execution mode, then click `Restart`.
+
+## Expected result
+
+* Synchronous execution shows `Process instances restarted`; asynchronous execution shows `Batch job submitted`, after which you can follow progress in [How to track batch progress](/en/howto/run/batch/track/).
+* The selected instances restart from the specified position as instructed; the new instances are running while the old instances keep their history, so both coexist.
+* On failure, the dialog stays open and shows the reason; fix it and click `Try again`.
+
+:::caution[New instances coexist with old instances]
+Restarting creates new instances and does not delete or rewrite the original ones. Check that the business key and initial variable strategy (whether to select `Do not inherit the business key` or `Use the initial variable set`) match what you expect, so that new instances are not mistaken for duplicate documents.
+:::
+
+## Related reading
+
+* [Process definitions interface reference](/en/reference/run/process/): the detail page and process restart entry point.
+* [How to find a process definition and open its details](/en/howto/run/process/): the page that hosts the entry point.
+* [How to suspend or activate a process definition](/en/howto/run/process/suspend/): activate before restarting when the version is suspended.
+* [How to edit a running process instance](/en/howto/run/process/modify/): handle instances that are still running.
+* [How to migrate process instances](/en/howto/run/process/migrate/): move running instances to another version.

@@ -1,48 +1,46 @@
 ---
 title: About model access
-description: What a reusable model access record is, how agents copy it, and its trade-offs.
+description: What model access is, its key concepts and limits, how agents and Document AI copy it, and its trade-offs.
 sidebar:
   order: 25
 ---
 
-A model component is a reusable **model service access record**: which protocol reaches which service, the endpoint and key, which models are attached, what each model can do, and what sampling parameters it uses. Agents and Document AI import a copy on their Model tabs; process orchestration references models by name.
+Model access is a **model service connection record** in the Capability Center: which protocol, address, and key connect to which service, which models that service offers, and each model's capabilities and call parameters. Agents and Document AI copy the configuration with **Import model**, and process nodes reference a model by its model name.
 
 ## 1. The problem it solves
 
-One model service (same URL, key, and model list) often serves several agents and extraction configs. If every record repeats the URL, key, and parameters, credentials scatter and every key rotation or model addition spreads across records.
+One service is often shared by several agents and document extraction configurations. Entering the address, key, and parameters separately turns a key rotation or a new model into changes in many places and scatters credentials. Model access gathers them into one record: one access can hold several models, they share connection details, and each model stores its own capabilities and parameters.
 
-Model access makes "which service, which models, how to call each" a Capability Center component, centralizing the model list and credentials while models under one access share connection details.
+## 2. What it is and what it is not
 
-## 2. What it is and is not
-
-* **It is the connection and model list**: provider, protocol style, Base URL, API key, models, and per-model capabilities, sampling parameters, plus access-level advanced settings.
-* **It is not one agent's or extraction config**: a model record is not run directly by a process; agents and Document AI copy its settings through **Import model**.
-* **It is not a training or hosting platform**: it stores what is needed to call an external model service and does not change the provider's capabilities or billing.
+* **A connection to a model service and its model list**: provider, protocol style, Base URL, API key, model list, plus chat path, timeout, extra request headers, and request body fields.
+* **Not one consumer's configuration**: a model record is not run directly by a process; what an agent or a document extraction configuration imports is a copy, and the two are independent afterwards.
+* **Not a training or hosting platform**: it stores only the settings needed to call an external model; it does not change the provider's model capabilities or billing.
 
 ## 3. Key concepts
 
 | Concept | Meaning |
 | --- | --- |
-| Protocol style | OpenAI-compatible, Anthropic / Claude, Google Gemini, Azure OpenAI, or Custom / internal gateway; determines default chat path and parameter format. |
-| Model list | One access can hold several models; model names must be unique because process nodes reference models by name; each model has its own capabilities and parameters. |
-| Declared capabilities | Whether the model supports Chat, Vision (image input), Tool calling, JSON mode; used for filtering in orchestration. Unchecked means "not declared", not unsupported. |
-| Advanced settings | Chat path, API version (only for protocols requiring api-version), timeout, extra headers, and extra body fields to adapt non-standard paths, gateways, or timeout alignment. |
-| Test | Manually send one request using the current draft to a real service, showing the reply or failure reason; never runs automatically and never changes config. |
+| Protocol style | The protocol the service is compatible with: `OpenAI-compatible`, `Anthropic / Claude`, `Google Gemini`, `Azure OpenAI`, or `Custom / internal gateway`; it decides the path, authentication, and parameter format. |
+| Model list | One access can hold several models, each with its own model name, declared capabilities, and parameters; processes reference models by model name, so model names cannot repeat. |
+| Declared capabilities | Whether the model supports `Chat`, `Vision (image input)`, `Tool calling`, and `JSON mode`, used to filter models by capability in orchestration; unchecked means not declared only. |
+| Advanced settings | Chat path, API version, timeout, extra request headers, and request body fields, to adapt non-standard paths, gateways, or timeout requirements. |
+| Test | You trigger one real call manually to see whether an answer comes back; it never runs automatically and does not change the configuration. |
 
 ## 4. Relationship to other modules
 
-* **Agent**: on the Model tab select **Import model** and pick a model record; it copies settings, so later changes to the record do not sync automatically.
-* **Document AI**: reuses model records the same way via **Import model**.
-* **Process orchestration**: references models by name, so model names under one access cannot repeat. Model records are not placed directly on the canvas.
+* **Agents and Document AI**: the Model tabs of both share the same form and copy one model from a record with **Import model**; later changes to the record do not sync.
+* **Processes**: nodes reference a model by model name, which must be stable and unique; a model record is not attached directly to the canvas.
 
 ## 5. Design trade-offs and limits
 
-* **Central access + copied settings**: keys and model list live in one place, while each agent can export, deploy, and fine-tune independently; the cost is re-importing after record updates.
-* **Several models per access, parameters saved per model**: models share connection info but keep their own sampling parameters and capabilities.
-* **Real testing with browser limits**: testing verifies URL, key, model name, and protocol but consumes provider quota, returns provider error text verbatim, and may be blocked by CORS — a browser block does not mean wrong configuration.
-* **Plain-text key storage and export**: API keys are stored in the record and included in plain text in exported `.orion-model` files; keep export files safe.
+* **Maintained in one place, copied by consumers**: the key and model list are maintained in one place, and each consumer can be exported, deployed, and tuned on its own; the trade-off is that after the record is updated it has to be imported again.
+* **Several models per access, parameters saved per model**: models share connection details, while capabilities, max output, temperature, reasoning effort, context window, and extra request body are stored separately so they do not overwrite each other.
+* **Testing is a real call**: one test verifies the address, key, protocol, model name, and parameters, but it consumes provider quota, and the provider's original error text is shown as is. If the result shows `The request never left the browser`, the request did not reach the provider; this is often because your browser or network blocked the call, and the configuration may not be wrong — try another network.
+* **The key is stored in plain text**: the key is stored in plain text in the record, and an exported `.orion-model` also contains the plain-text key; this makes migration easy, but the file has to be kept safe.
 
 ## Start here
 
-* [Model access interface reference](/en/reference/build/model/)
-* [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)
+* Fields, testing, and import/export: [Model access interface reference](/en/reference/build/model/)
+* Connecting and verifying: [How to connect a model service and verify it with a test](/en/howto/build/model-setup/)
+* Creating, publishing, and shared operations: [Capability Center list reference](/en/reference/build/capability-center/)

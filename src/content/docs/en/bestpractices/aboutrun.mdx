@@ -1,0 +1,85 @@
+---
+title: About the Run module
+description: What the Run module covers, how its core concepts relate, where it stops, and the design trade-offs behind it.
+sidebar:
+  order: 37
+---
+
+The `Run` module is for processes that are already deployed and their run data: spot anomalies from the `Dashboard`, check what is happening right now and what has already happened by process definition or process instance, and suspend, retry, terminate, run bulk operations, audit and clean up when needed. Its entry is `Run` in the top application menu, and only organization administrators can use it. It does not draw processes or design decisions; that belongs to Design. It is about how the things that are already live are running.
+
+## 1. The questions it helps answer
+
+* Whether everything is healthy right now: any incidents, stuck instances, jobs that have exhausted their retries, or failed batches — `Dashboard`.
+* Which resources and versions are deployed, how a decision was matched, and where an instance of a given kind is across the whole engine — `Deployments`, `Decisions` and `Query Instances`.
+* Which instances of a process definition version are running right now and where they are stuck — the `Runtime` view of `Process Definitions`.
+* What a version or a specific instance has been through in the past, including logs, errors and decision results — `History`.
+* What state an instance is in right now and whether it needs suspending, a data change, a message, termination, migration, restart or deletion — process instance details.
+* Who changed what and when, and how expired history data is cleaned up — `User Operation Log` and `History Cleanup`.
+
+## 2. What it is and is not
+
+* **An online operations console, not a modeling tool**: drawing processes and designing decisions, forms and connectors happen in Design; this module only looks at deployed results, acts on running instances, or uploads new deployment packages.
+* **It helps you judge, it does not decide for you**: when jobs run out of retries, external tasks fail or a process gets stuck on an incident, the module only displays the situation and offers entry points such as retry. It does not retry or recover automatically, so automatic retries cannot amplify the problem.
+* **It does not manage engine installation or permissions**: which engine is connected and where the licenses are belong to My Engines and Organization; who can use this module is also determined by the organization administrator group. During runtime, the only things that can be changed online are the Job Executor thread pool switch and thread count.
+* **It is not a long-term monitoring platform**: the runtime trends on the Dashboard show metric trends only for today, 7 days or a custom period; they are for judging direction, not a replacement for a dedicated monitoring or reporting system.
+* **It does not keep a separate copy of run data**: every open and refresh reads directly from the currently connected engine, and changes are written back to the engine directly, so changes made elsewhere are visible after a refresh.
+
+## 3. Concepts to understand first
+
+### 3.1 Deployments, process definitions and versions, process instances
+
+* **Deployment**: the result of a release, containing a set of resources such as processes, decisions, forms and connectors. Deploying the same process again creates a new version, and the old version can coexist with the new one.
+* **Process definition and version**: grouped under the process identifier (Key), with each version being an independent definition. Most actions, such as suspending and migrating, apply only to the currently selected version.
+* **Process instance**: one run of a process definition. Running instances appear in the `Runtime` view and move to `History` once finished; an instance also carries records for activities, variables, user tasks, external tasks, jobs, incidents, decisions and more, which are shown as tabs in the instance details.
+* **Query Instances**: an engine-wide search page that is not tied to a single process definition version. It opens from the `Query Instances` button on the `Process Definitions` page or from `View running instances` / `View finished instances` in a list row. It lists instances of every process definition; only selecting a row opens that instance's full details page.
+
+### 3.2 Runtime and History views
+
+Many pages in the Run module come in two views, and this is where confusion most often starts.
+
+| View | Question it answers | What it shows |
+| --- | --- | --- |
+| Runtime | What is happening right now | Instances still running, open incidents, current jobs, user tasks and external tasks |
+| History | What has happened | All instances (including finished ones), historic incidents, logs already written, user operation records and executed decision instances |
+
+* Each of the two views remembers the tab it was last on; the tabs in the two views are not the same table with a different filter.
+* A tab with the same name may not mean the same data in the two views: Runtime incidents list only open ones and allow an annotation to be written directly, while History incidents carry states such as open, resolved and deleted, and are read-only. Runtime user tasks can be handled directly, while user tasks in History are only records. Read-only tabs that show deployed models, such as `Called Processes` and `Called Decisions`, have the same content in both views.
+* Some actions appear in only one view: migration and instance modification belong to Runtime; instance restart belongs to History; deleting instances also has two entries, one for running instances and one for finished instances.
+* How much History shows depends on the engine's history recording configuration: the lower the history level, the less there is such as decision instances and variable change details; some history data also requires an extra permission before it can be seen. Missing records do not necessarily mean nothing happened; they may simply not have been recorded.
+
+### 3.3 Incidents, jobs and batches
+
+* **Incidents**: situations where a process is stuck and needs human attention, such as jobs that have used up their retries or external tasks reporting failure. The Dashboard's incident events and incident process instances list are the main entry points for spotting them.
+* **Jobs and the Job Executor**: asynchronous tasks and timers are queued and executed as jobs, and the Job Executor runs them. The `Job Executor` panel in the sidebar shows only jobs currently executing and can pause or resume thread pools, adjust the thread count and cancel a single execution; queued, suspended or retry-exhausted jobs are under `Jobs` on the Dashboard. The two cover different scopes.
+* **Batches**: turn "do the same thing to a batch of objects" into a background task. The batch list shows progress and succeeded and failed counts. Creation has two groups: the new batch wizard offers standard operations for instances, decision instances or batch history; process modification, process migration and process restart are started from their own pages, but also appear in the list as batch records. Operations a batch has completed are not rolled back, and deleting a batch record does not put the data back.
+
+### 3.4 Audit, retention and cleanup
+
+* **User Operation Log**: records who changed what and when, and an annotation written on a record is itself retained as a trail. There are two entries: `User Operation Log` in the sidebar is engine-wide audit; the `User Operations Logs` tab in the process definition History view is limited to the currently selected version.
+* **History retention**: how many days instance and batch history is kept before it becomes eligible for cleanup (measured in days). If a deployment does not declare a retention period, the engine rejects the deployment, because cleanup would not know which data to delete or how long to keep it.
+* **History cleanup**: deletes finished history data according to the retention period. Whether automatic cleanup is enabled and the batch run time window are written in the engine configuration and can only be viewed in the panel; all the panel can do is view cleanup job status and trigger a cleanup manually, and when history cleanup is disabled on the engine the manual trigger is rejected as well.
+
+## 4. Relationship to other modules
+
+* **Design**: designs processes, decisions, forms and connectors and performs the initial deployment; it also offers decision simulation for unsaved versions. The Run module is for deployed versions.
+* **Work**: the inbox and process views in the Work module let assignees handle their own tasks; the User Tasks tab in the Run module is for administrators, looking across definitions or instances and handling tasks directly when needed. Both look at the same set of tasks.
+* **Organization**: accounts, groups, tenants and authorization records are maintained in Organization; whether an account can enter the Run module depends on whether it is in the organization administrator group. The Organization dashboard shows the overall platform status, while the Run dashboard focuses on run load and incidents.
+* **My Engines**: maintains the list of engines to connect to; the Run module always corresponds to the engine connected by the current deployment and does not switch engines here.
+
+## 5. Why it is designed this way: trade-offs and limits
+
+* **Separating "right now" and "the past" into two views instead of one universal list**: the benefit is that Runtime lists only unfinished data, so lists are shorter and actions sit closer to handling; the cost is that the same instance has to be viewed in both views, migration and editing exist only in Runtime, and restart only in History, so operators need to confirm which view and which version they are on before acting.
+* **Single operations take effect immediately, bulk operations go to the background**: suspending or terminating a single instance takes effect immediately and is reflected in its state; bulk deletion by process definition, for example, is submitted as a batch, and a successful submission does not mean the data is gone immediately — progress is tracked by batch ID. The benefit is that the interface is not blocked and large numbers of objects can be handled; the cost is delay, and an executed batch is not rolled back, so the scope and count need to be checked on the confirmation page before submitting.
+* **No automatic retry, no automatic recovery**: the decision to retry or terminate is left to human judgment, avoiding automatic retries that amplify the problem; the cost is that someone has to follow up on an incident promptly.
+* **Audit separated from business data**: the User Operation Log only adds records and allows annotations; the Run module provides no approval or rollback. Delete-type actions may be recorded, but the data itself cannot be recovered.
+* **History data relies on an explicit retention period and cleanup policy**: deployments must declare a retention period, and cleanup runs according to the batch window and engine configuration; the benefit is a clear compliance boundary, and the cost is that resources without a properly configured retention period cannot be deployed, and when cleanup is disabled on the engine there is no switch in the interface to turn it on temporarily.
+* **Very few runtime parameters can be adjusted online**: only the Job Executor thread pool switch and thread settings; other engine configuration and licenses have to be handled in other modules or on the engine side. This lowers the risk of mistakes, and also means some problems are not solved here.
+* **Termination and deletion cannot be undone**: terminating or deleting an instance, deleting a process definition, deleting a deployment or deleting history data all remove run records or history traces. Confirmation dialogs require the name or ID to be checked character by character, and before consecutive bulk deletions, narrowing the scope with a filter and confirming it is even more important.
+
+## Start here
+
+* Module shell, permissions, sidebar and shared conventions: [Run module interface reference](/en/reference/run/run/)
+* Dashboard and troubleshooting: [Dashboard interface reference](/en/reference/run/dashboard/), [How to spot and locate failures from the Run dashboard](/en/howto/run/dashboard/), [How to view run trends](/en/howto/run/dashboard/trends/)
+* Process definitions and process instances: [Process definitions interface reference](/en/reference/run/process/), [Process definition runtime view reference](/en/reference/run/process-runtime/), [Process definition history view reference](/en/reference/run/process-history/), [Process instance search interface reference](/en/reference/run/process-instances/), [Process instance interface reference](/en/reference/run/process-instance/)
+* Acting on process definitions and instances: [How to start a process](/en/howto/run/process/start/), [How to suspend or activate a process definition](/en/howto/run/process/suspend/), [How to migrate process instances](/en/howto/run/process/migrate/), [How to edit a running process instance](/en/howto/run/process/modify/), [How to restart finished process instances](/en/howto/run/process/restart/), [How to delete a process definition or process instances and send a signal](/en/howto/run/process/more/)
+* Decisions, deployments, batches, audit and cleanup: [Decisions interface reference](/en/reference/run/decision/), [Deployments interface reference](/en/reference/run/deployment/), [Batch interface reference](/en/reference/run/batch/), [Job Executor interface reference](/en/reference/run/job-executor/), [User operation log interface reference](/en/reference/run/user-operation-log/), [History cleanup interface reference](/en/reference/run/history-cleanup/)

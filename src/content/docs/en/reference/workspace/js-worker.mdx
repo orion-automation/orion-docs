@@ -1,0 +1,128 @@
+---
+title: JS Worker reference
+description: Configuration, code contract, test tab, Console, Worker document, and import and export rules for in-app JS Workers.
+sidebar:
+  order: 15
+---
+
+An in-app JS Worker uses JavaScript to handle external tasks dispatched by the process engine: it listens to a specified topic, executes code, and writes the result back to the process. The file tree entry is `New JS Worker` and the resource type tag shows `External Worker`; both refer to the same resource. The editor subtitle is External Task JavaScript Worker. It belongs to the current business app and is a different object from the Capability Center external worker template; for the differences, see [1. Entry and naming](#1-entry-and-naming).
+
+## 1. Entry and naming
+
+* The create entry is in the Connectors folder of the business app file tree and is visible only in Developer view; the resource name automatically gets the `.worker.json` suffix, and the identifier prefix is shared with HTTP APIs as `connector_`.
+* `New JS Worker`, the resource type tag `External Worker`, and the editor subtitle External Task JavaScript Worker refer to the same in-app resource, called JS Worker below.
+* The Capability Center's External Worker is an external worker template with its own status (`Draft` / `Published`) and publish and unpublish actions, and its export format is `.orion-worker-template`; see [External worker template interface reference](/en/reference/build/worker/). The in-app JS Worker export format is `.orion-worker`; the two are not interchangeable.
+* A new JS Worker comes with a runnable default Worker definition, including default `execute` code and test input `orderId` and `amount`.
+* To reference a JS Worker in a process, set the Topic of the external task node in the process to the same value as the Worker's `Topic name`; once the Worker starts listening, it fetches and executes tasks of that topic.
+
+## 2. Page structure and toolbar
+
+The header shows the resource icon, the resource name, and a JavaScript language marker. The toolbar contains, in order, the current online version marker, `Save`, `Save as`, `Versions`, undo, redo, the configuration panel toggle, the Console toggle, `Run test`, `Import worker definition`, the export dropdown, `Worker document`, and `AI coding assistant`.
+
+The main area is a card: on the left is the `Execution code` editor, on the right a resizable inspector panel with `Configuration` and `Test` tabs, and at the bottom an expandable, height-resizable `Console`. The `Configuration` tab is open by default and the Console is collapsed. `Worker document` overlays the area as a document editor; `AI coding assistant` opens as a column on the right.
+
+| Control | Effect and consequences |
+| --- | --- |
+| `Save` | Writes the current draft and the attached document to the resource; disabled when there are no changes; there is no publish, deploy, or publish-to-shelf action. |
+| `Save as` | Creates a new version record for the current resource and keeps the original version; later saves write to the new version. |
+| `Versions` | Opens the version panel to view the online version and the history autosaved on this device, and returns to the selected version. |
+| Configuration panel toggle / Console toggle | Show or hide the inspector panel on the right and the Console at the bottom. |
+| `Run test` | Executes the current code with the test input on the `Test` tab, without writing or saving the configuration; see [5. Test tab and Console](#5-test-tab-and-console). |
+| `Import worker definition` | Reads an `.orion-worker` file or bare definition JSON and replaces the current draft; see [7. Saving, import, and export](#7-saving-import-and-export). |
+| Export dropdown | `Export full definition`, `Export as runnable JS`, and `Export bare code`; all output the current draft. |
+| `Worker document` | Opens the document editor associated with the current Worker; see [6. Worker document and AI coding assistant](#6-worker-document-and-ai-coding-assistant). |
+| `AI coding assistant` | Opens the AI panel on the right; see [6. Worker document and AI coding assistant](#6-worker-document-and-ai-coding-assistant). |
+
+## 3. Execution code and code contract
+
+`Execution code` must export an `execute` function (`export async function execute(input, context)`); a default exported function is also accepted. `input` is the test input or the task variable object, and `context` provides the following:
+
+| Member | Effect and rules |
+| --- | --- |
+| `context.log` | `info`, `warn`, and `error` output to the Console. |
+| `context.http.fetch(url, options)` | Sends an HTTP request; the result is `{ ok, status, body }`, where `body` is parsed as JSON when possible and is text otherwise. Tests in the browser are subject to browser limits such as cross-origin restrictions. |
+| `context.secrets.get(name)` | Reads a secret at runtime; not available in browser tests, and calling it reports an error. |
+| `context.task` | Provides `id`, `topicName`, `retries`, and the task actions `complete(variables?, localVariables?)`, `bpmnError(errorCode, errorMessage?, variables?)`, `failure(error, { retries?, retryTimeout?, errorDetails? }?)`, `unlock()`, and `extendLock(newDurationMs)`. The first four are terminal actions: once called, the current execution ends immediately; `extendLock` extends the lock asynchronously. |
+
+* Returning a plain object is equivalent to `task.complete(processVariables)`: the whole object is written back to the process variables, not just added as new keys.
+* An exception thrown directly is reported automatically as a failure and decrements retries according to `Retries`.
+* There are no lifecycle hooks other than `execute`, such as start or stop event handlers.
+* The default template and the output of `Export as runnable JS` have no third-party runtime dependencies and can run directly with Node.
+* A browser test runs the current code as the test task `browser-test` and terminates it forcibly at `Timeout (ms)`; `context.secrets.get` is unavailable, and network requests are sent by the browser.
+
+```javascript
+export async function execute(input, context) {
+  context.log.info('received order', input.orderId);
+  return { processed: true, amount: input.amount };
+}
+```
+
+## 4. Configuration tab
+
+### 4.1 Process engine connection
+
+The `Process engine` group contains the engine URL, `Username`, `Password`, `Test connection`, and `Reset`. When the three fields are empty, system defaults are used; `Password` becomes editable only after `Username` is filled in, and the password can be shown or hidden. `Test connection` checks the engine and shows the engine version; on success it shows `Connected`. `Reset` clears the URL, username, and password in one go, returning to system defaults or sign-in credentials.
+
+:::caution[Credentials are saved in plain text]
+When a custom username is filled in, the page warns that the username and password are saved in plain text with the Worker file, so do not enter credentials with high privileges for production; `Export full definition` also writes the plain-text credentials into the file.
+:::
+
+### 4.2 Task and execution settings
+
+| Field | Meaning and rules |
+| --- | --- |
+| `Topic name` | Corresponds to the Topic of the external task node in the process; when empty, starting to listen shows `Enter a topic name first`. |
+| `Fetch variables` | Comma-separated process variable names; leave empty to fetch all variables. |
+| `Lock duration (ms)` | Task lock time; minimum 1000, default 30000. |
+| `Timeout (ms)` | Timeout for a single execution; minimum 100, default 10000; a test run that exceeds it is terminated with an error. |
+| `Retries` | Minimum 0, default 3; used as the initial `task.retries` value in tests. |
+| `Retry delay (ms)` | Minimum 0, default 5000. |
+| `Long-poll timeout (ms)` | Minimum 1000, default 10000. |
+
+At the bottom of the Configuration tab are `Start External Task listener` and `Stop listening`. Once listening starts, tasks of that topic are really fetched from the engine and executed, and a returned object or `complete` writes to the process variables; `Stop listening` interrupts listening and unlocks the current task. Listening status is shown on the `Test` tab: `Waiting for a task…`, `Executing task {id}`, and `{count} completed`.
+
+## 5. Test tab and Console
+
+The `Test` tab shares the inspector panel on the right with `Configuration`. `Test input` is a JSON editor whose default content is `{ "orderId": "ORDER-001", "amount": 1200 }`; it shows `Valid JSON` or `Invalid JSON` live and provides `Format JSON`. `Run test` is disabled while a run is in progress; results and logs go to the Console at the bottom.
+
+The Console can be dragged taller, cleared, copied, and collapsed; it shows logs of all levels, the final result JSON or error stack, and the run duration. Its status is `Running`, `Succeeded`, or `Failed`; a timeout shows `Worker exceeded {timeout} ms and was terminated.`, and an unknown error shows `Worker execution failed`; when empty, it notes that logs and results appear here after a run.
+
+| What it can verify | What it cannot verify |
+| --- | --- |
+| JavaScript logic, return value structure, `context.log` output, `context.http.fetch` reachability, and timeout termination. | `context.secrets.get` (unavailable in the browser), lock and retry behavior of the real engine, and capabilities available only in the engine environment. Requests sent by the browser are also subject to cross-origin limits. |
+
+Testing applies only to the current draft, does not write to the configuration, and does not trigger a save.
+
+## 6. Worker document and AI coding assistant
+
+`Worker document` opens a document editor that overlays the editing area; it supports both what-you-see-is-what-you-get and Markdown source editing, and includes save, save as, version selection, and an AI panel. The document is saved together with the Worker. In remote resource mode, when there is no document, one is created automatically and attached to the Worker; locally without context, the button is unavailable.
+
+`AI coding assistant` is a drawer on the right that helps write or modify the currently focused Worker code draft from a description and keeps existing configuration; the note at the bottom says AI-generated code needs to be reviewed before running or publishing.
+
+## 7. Saving, import, and export
+
+The `Import worker definition` dialog has only one route: choose or paste an `.orion-worker` file exported from this page, or paste the bare definition JSON from the resource. Select `Parse` first to preview the Topic, code line count, whether the connection uses system defaults or file-specific settings, and the variable count or all variables, then select `Import`. Import replaces the entire current draft; fields missing from the file return to default values instead of keeping the current values, and nothing is saved automatically. When the file contains a plain-text username and password, a warning is shown. Content that is empty, not valid JSON, missing the `orionWorker` marker, or exported by a newer version cannot be imported and states the reason; if the output of `Export as runnable JS` is used by mistake, a message suggests using `.orion-worker` instead.
+
+| Export option | Output and purpose |
+| --- | --- |
+| `Export full definition` | `.orion-worker`, containing the Topic, timeout, lock duration, retry, long-poll, fetch variables, execution code, test input, engine connection, and plain-text username and password; can be imported again. |
+| `Export as runnable JS` | `.worker.mjs` with a runtime wrapper that fetches tasks, executes, and reports back; can run directly with Node; the username and password are not written to the file and are read from environment variables instead; one-way export, cannot be imported. |
+| `Export bare code` | `.worker.js` containing only the `execute` function and a header comment, for pasting into your own host program; cannot run directly with Node and cannot be imported. |
+
+All three exports output the current draft (including unsaved changes).
+
+## 8. Boundaries and limitations
+
+* There is no publish, deploy, or publish-to-shelf action; saving writes only the current draft.
+* Browser tests cannot use `context.secrets.get`; external requests are subject to browser cross-origin restrictions.
+* `execute` is the only entry point; there are no start, stop, or other lifecycle hooks.
+* A custom username and password are saved in plain text in the Worker file and are written out when the full definition is exported.
+* In-app JS Workers and Capability Center external worker templates are two kinds of resources; `.orion-worker` and `.orion-worker-template` cannot be imported into each other.
+* Browser testing in the process script editor and the `Test` tab of a JS Worker are two separate entries and cannot replace each other.
+
+## Related references
+
+* [External worker template interface reference](/en/reference/build/worker/): fields of Capability Center external worker templates and process binding.
+* [In-app connectors reference](/en/reference/workspace/app-connector/): HTTP connectors in the same Connectors folder.
+* [Business app reference](/en/reference/workspace/business-app/): file tree entries, create dialogs, and resource identifier rules.
+* [How to manage business apps and resources](/en/howto/build/app/): how to create and import Worker resources.

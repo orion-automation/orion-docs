@@ -1,0 +1,152 @@
+---
+title: Business objects reference
+description: Fields, documentation, CREATE TABLE SQL, AI design assistant, NocoDB and Feishu Bitable links, and import and export.
+sidebar:
+  order: 13
+---
+
+A business object defines the table structure that processes, forms, and connectors read and write, and the mapping between fields and process variables. The entry is in the `Business Objects` folder of the left file tree of a business app; it is hidden in the Designer view and appears after you switch to the Developer view. For resource names, IDs, and how to open them, see [Business app reference](/en/reference/workspace/business-app/). This page covers the business object editor's toolbar, field table, documentation and CREATE TABLE SQL, AI design assistant, external data integrations, and import and export rules.
+
+## 1. Toolbar and page layout
+
+On the left of the page header are the icon and the resource name; on the right, in order, are the current online version badge, `Save`, `Save as`, `Versions`, undo, redo, `More actions`, and `AI Assistant`.
+
+| Control | Effect |
+| --- | --- |
+| `Save` | Writes the current draft to the business object; it does not trigger publishing, deployment, or listing, and does not change processes that already reference it. |
+| `Save as` | Creates a new version record for the current resource and keeps the original version; later saves go to the new version. |
+| `Versions` | Opens the version panel to view online versions and locally auto-saved history, and to return to a chosen version. |
+| Undo / Redo | Reverts or restores changes to fields, table info, and documentation; there is no separate discard button. |
+| `More actions` → `Import / Export` | Imports a `.bo.json` file or exports the current draft; see [7. Import and export](#7-import-and-export). |
+| `More actions` → `NocoDB` / `Feishu Bitable` | Imports from and exports to a remote table, creates tables, updates the remote schema, and generates connectors; see [6. External data integrations](#6-external-data-integrations). |
+| `AI Assistant` | Opens the Stella business object design assistant; see [5. AI assistant](#5-ai-assistant). |
+
+At the top of the editor body are `Table name` and `Table description`; when a NocoDB or Feishu Bitable table is linked, link information and the external links `Open in NocoDB` / `Open in Feishu` also appear. Below them are three peer tabs, `Fields`, `Documentation`, and `CREATE TABLE`; the editor opens on `Fields` by default.
+
+## 2. Field definitions
+
+The field table is edited inline, and one blank draft row is always kept at the bottom of the table; entering a field name adds the next row automatically, and blank rows are discarded on save or export.
+
+| Column | Meaning and rules |
+| --- | --- |
+| `Field` | Physical column name; supports Chinese, English, spaces, and common punctuation, and cannot contain a vertical bar or control characters; typing offers completions for common field names. |
+| `Feishu field ID` | Appears only after a Feishu Bitable is linked, and is filled automatically on import, create, or update; not written into the CREATE TABLE SQL. |
+| `Variable` | The name used when a process, form, or code references this field; used only for variable mapping and not written into the CREATE TABLE SQL. |
+| `Variable type` | Variable type used for mapping; the dropdown shows `string`, `boolean`, `integer`, `long`, `short`, `double`, `date`, `json`, `xml`, `bytes`, `file`, `object`, `null`; not written into the CREATE TABLE SQL. |
+| `Label` | Business display name; when `Comment` is empty, it is written as the column comment into the CREATE TABLE SQL. |
+| `Type` | Logical type; the dropdown shows English type names, see [2.1 Logical types](#21-logical-types). |
+| `Length` | Enter `64` or `12,2`; when left empty, strings default to 255 and decimals to 18,2. |
+| `PK` | Ticking it forces not null; several fields can be ticked and form a composite primary key in table order. |
+| `Null` | Ticked means null is allowed; when unticked, or when a non-empty default is filled in, or when the primary key is ticked, the CREATE TABLE SQL outputs not null. |
+| `Default` | Read as a SQL literal: numbers, `TRUE`, `CURRENT_TIMESTAMP`, `now()`, content already in quotes, or function calls are used as is, and everything else gets single quotes automatically; `NULL` means the same as leaving it empty. |
+| `Comment` | The column comment written into the CREATE TABLE SQL; when empty, falls back to `Label`. |
+
+`Table name` is used to generate the CREATE TABLE SQL and to create NocoDB tables; when left empty it is derived from the resource name, and a new business object whose resource name cannot be derived gets the placeholder `bo_object`. `Table description` is written as the table comment.
+
+### 2.1 Logical types
+
+| Type | Meaning | CREATE TABLE SQL type (MySQL / PostgreSQL) |
+| --- | --- | --- |
+| `string` | Short text with an optional length | VARCHAR (default 255) |
+| `text` | Long text | TEXT |
+| `integer` | Integer | INT / INTEGER |
+| `bigint` | Large integer | BIGINT |
+| `decimal` | Decimal with optional precision and scale | DECIMAL / NUMERIC (default 18,2) |
+| `boolean` | Boolean | TINYINT(1) / BOOLEAN |
+| `date`, `datetime`, `time` | Date, date and time, time | DATE / DATETIME or TIMESTAMP / TIME |
+| `json` | JSON data | JSON / JSONB |
+| `blob` | Binary data | BLOB / BYTEA |
+| `uuid` | Unique identifier | CHAR(36) / UUID |
+
+### 2.2 Constraints and validation
+
+* The field table offers only primary key constraints; there is no unique constraint, foreign key, relation, or index setting, and no data row preview or built-in table template.
+* Saving a manual edit does not validate whether fields are complete, so problems such as a missing primary key or duplicate field names do not block saving; completeness is reported only when the AI checks a proposed change and when creating the remote table.
+* Generating the CREATE TABLE SQL requires at least one field and a filled `Table name`, otherwise the preview is empty; a primary key outputs not null whether or not `Null` is ticked.
+
+## 3. Documentation
+
+The `Documentation` tab is a Markdown editor for recording what the business object means, field rules, and relationships between objects. It supports heading 1/2/3, bold, italic, bulleted and numbered lists, quotes, inline code, code blocks, links, tables, and dividers; you can switch between `Visual editing mode` and `Markdown editing mode`, and in Markdown mode a wide screen shows `Markdown source` and `Preview` side by side while a narrow screen switches between editing and preview. The content is saved with the business object and is carried along by `Export JSON (.bo.json)`.
+
+## 4. CREATE TABLE SQL
+
+The `CREATE TABLE` tab shows a read-only preview of the CREATE TABLE statement generated from the current fields, with a persistent MySQL / PostgreSQL dialect switch and `Copy` at the top.
+
+* MySQL: column comments are written inline as `COMMENT`, and the table comment goes at the end of the statement as `) COMMENT=…`.
+* PostgreSQL: uses types such as `numeric`, `jsonb`, and `timestamp`, and generates `COMMENT ON TABLE` and `COMMENT ON COLUMN` for the table and column comments.
+* When there are no fields the preview is empty and prompts to enter fields first; when there is nothing to copy, `Copy` prompts to enter at least one field. The CREATE TABLE SQL can only be viewed and copied, not downloaded as a file.
+
+## 5. AI assistant
+
+`AI Assistant` opens the business object design assistant (Stella), which reads the current business object's fields and table info and turns each change into a `Proposed changes` list that can be ticked item by item.
+
+| Capability | Description |
+| --- | --- |
+| Design fields from a description | Gives the column name, label, type, length, primary key, variable, and default in one proposal from the description. |
+| Change the current object | Adding, editing, and removing fields, reordering fields, changing table info, or rewriting the documentation all become a proposal first and do not change the current object directly. |
+| Check issues | Checks for a missing primary key, duplicate names, type and length mismatches, defaults conflicting with the nullable setting, and similar issues. |
+| Rewrite the documentation | Rewrites the whole `Documentation` only when explicitly requested. |
+| Create a business object | Names it automatically, sets the table name and table description, and builds its fields (including the primary key); when done, an `Open "{name}"` button appears in the conversation and nothing jumps there automatically. This is the only write it performs on its own. |
+| Extract fields from materials | When the page has linked Source Materials, extracts fields from the materials and marks their source. |
+
+After ticking items in a proposal, `Apply {count} selected` writes the selected changes into the draft, and `Discard proposal` discards the proposal. Validation results come in three forms: `Checks passed — ready to apply` means there are no issues; `{count} items need attention before applying` means there are error items that must be fixed before applying; `{count} suggestions — you can still apply` means there are only reminders and you can still apply. After applying, changes remain in the draft and you need to `Save` manually to write them to the resource; undo can revert them.
+
+| Level | Checks |
+| --- | --- |
+| Error (blocks applying) | Missing table name; a table or field name containing a vertical bar or control character; no fields; no primary key; more than one primary key in the proposal; duplicate field names; an invalid length format; duplicate variable names. |
+| Reminder (you can still apply) | Use of a SQL reserved word; an English-named field missing a label; a missing comment; `decimal` without precision; `string` without length; not null with no default; a primary key that is also ticked as nullable; a suggested variable name. |
+
+The assistant does not judge whether the business should store this data, and does not save the current object automatically. `Clear conversation` deletes only the chat history of this business object and does not affect the field table or documentation; the bottom of the panel reminds you to review AI-generated content before saving.
+
+## 6. External data integrations
+
+The NocoDB and Feishu Bitable groups in `More actions` offer the same four kinds of entries: `Import from NocoDB` / `Import from Feishu Bitable`, `Create table in NocoDB` / `Create table in Feishu Bitable`, `Update NocoDB table schema` / `Update Feishu Bitable schema`, and `Create data connectors`; the Feishu group also has `Create card reminder connector`.
+
+### 6.1 Importing from and creating remote tables
+
+* `Import from NocoDB`: Enter the instance URL and the API token (xc-token) and connect, choose the base and table, tick the columns to bring over (system columns and virtual columns can be skipped), then choose to keep or overwrite same-named fields, or to clear and replace; after the import finishes the business object is saved automatically, and variable names and variable types still need to be filled in. Connection information is saved only on this computer and is not written into the business object.
+* `Import from Feishu Bitable`: Enter the App ID, App Secret, and Bitable link, then after loading choose the table and fields (same-named fields can be overwritten, and types awaiting confirmation are marked), then choose merge or replace; after the import finishes the business object is saved automatically. The App Secret is saved only on this computer.
+* `Create table in NocoDB` / `Create table in Feishu Bitable`: Creates the table remotely from the current field structure without copying the data in the business object; on success, the link to the remote table and fields is written back to the business object and saved automatically.
+
+| Remote | Table creation mapping and limits |
+| --- | --- |
+| NocoDB | Adds its own ID column automatically; `uuid` is stored as plain text; primary keys, required/nullable, and length limits are not migrated; decimals map only the number of decimal places; SQL function defaults are not migrated; at most 8 decimal places; unsupported field types block creation. |
+| Feishu Bitable | Text, long text, `uuid`, `json`, and time map to text; integer, bigint, and decimal map to number; boolean maps to checkbox; date and datetime map to date; writing defaults is not supported; length, precision, primary key constraints, and the nullable setting are not migrated; unsupported field types block creation; the first column must be a text, number, or date index column. |
+
+### 6.2 Updating the remote table schema
+
+`Update NocoDB table schema` and `Update Feishu Bitable schema` modify the real remote table structure directly. Before updating, a preview of fields to add, update, and remove is shown: extra columns are kept by default, and only when deletion is ticked are the matching columns and all their data permanently deleted; to confirm, you also tick that you have backed up the data and understand the risks. An update does not rename the table or existing fields; a renamed field is treated as a new column with the old column counted as extra; system columns, primary keys, links, formulas, and read-only columns are protected; on success, the link information in the business object is saved automatically.
+
+### 6.3 Generating HTTP connectors from a business object
+
+`Create data connectors` is unavailable when the matching remote table is not linked.
+
+* Feishu `Create data connectors`: You can tick `Query records`, `Create record`, and `Update record`, and whether to also create the `Get access token` HTTP connector; a connector name prefix can be set; before generating, the field mapping to use and the excluded fields are shown (missing field ID, missing variable name, read-only, complex fields). At runtime the access token is taken from process variables `{feishuAppId}` and `{feishuAppSecret}`, and no real secret is stored.
+* NocoDB `Create data connectors`: Query, create, update, and delete records can be selected; the token is read from process variable `{token}`, and updating and deleting records also read `{recordId}`; no real token is stored.
+* Feishu `Create card reminder connector`: The name prefix, card title, button text (default `Open task inbox`), task center link, recipient type (group chat `chat_id`, user `open_id`, user `user_id`, email `email`), recipient ID variable name, and fields shown on the card can be set; fields appear as "label: value" with values from same-named process variables, and the Feishu app bot needs message-sending permission.
+
+All generation dialogs show the field mapping, excluded fields, runtime and authorization requirements, and anything that blocks generation. When a connector with the same name already exists, `Connectors with the same name already exist` appears; overwriting loses manual changes, and the connector is overwritten only after you confirm `Overwrite and update`; on success it shows `Created {n} HTTP connector(s)` or `Overwrote and updated {n} same-named HTTP connector(s)`, and offers an `Open` entry.
+
+## 7. Import and export
+
+| Entry | Effect and rules |
+| --- | --- |
+| `More actions` → `Import JSON` | Accepts only `.bo.json` files exported by this platform (with the business object marker and a `fields` array). When the file is empty, is not valid JSON, or is not a business object file exported by ORION, a matching message is shown and the import is rejected. A successful import only replaces the current draft and switches to `Fields`, showing `Imported "{name}" (not saved yet)`; it does not save automatically. |
+| `More actions` → `Export JSON (.bo.json)` | Downloads the current draft (including unsaved changes) as `<table or resource name>.bo.json`; this is the only file artifact that can be imported again. |
+
+The `Import` entry for business object files in the file tree creates a new resource: after the file is validated you fill in `Name` and `ID`, and after confirming, the editor opens with the new object; this differs from the import inside the editor, which replaces the draft.
+
+## 8. Boundaries and limitations
+
+* There is no publish, deploy, or listing action and no resource status badge; saving writes only the current draft.
+* A manually authored CREATE TABLE SQL allows composite primary keys, while AI proposal validation accepts only a single primary key.
+* There are no unique constraints, foreign keys, index settings, or data preview; there is no Excel export, and the CREATE TABLE SQL is not downloaded as a file.
+* Updating the remote table schema rewrites the remote table directly, and deleting extra columns cannot be recovered.
+* Importing in the editor changes only the draft, which is written to the resource only after saving; exported content includes unsaved changes.
+
+## Related references
+
+* [Business app reference](/en/reference/workspace/business-app/): file tree, create dialogs, and resource list.
+* [In-app connectors reference](/en/reference/workspace/app-connector/): configuring in the app the HTTP connectors generated by a business object.
+* [Connector interface reference](/en/reference/build/connector/): fields and testing for Capability Center connectors.
+* [How to manage business apps and resources](/en/howto/build/app/): steps to create and import business objects.

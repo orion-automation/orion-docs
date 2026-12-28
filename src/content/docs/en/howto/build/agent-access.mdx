@@ -1,33 +1,33 @@
 ---
 title: How to set agent access mode and chat permissions
-description: Choose Chat or Workflow Agent Task access, and check or share the dedicated permission group.
+description: Choose Chat or Workflow Agent Task access, and check or maintain the members of the dedicated permission group.
 sidebar:
   order: 50
 ---
 
-After this guide the agent has a clear invocation source and audience. Field and state definitions: [Agent configuration interface reference — Access mode](/en/reference/build/agent/#31-access-mode-and-dedicated-permission-group).
+After this guide the agent has a defined call route and audience. Field details: [Agent configuration interface reference — Access mode and dedicated permission group](/en/reference/build/agent/#31-access-mode-and-dedicated-permission-group).
 
 ## Prerequisites
 
-* An **Agent** component exists and its detail page is open on **Behaviour** (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
-* To grant chat access you can maintain members under Organization › Groups.
+* An **Agent** component has been created in the Capability Center (see [How to create, publish, and unpublish Capability Center components](/en/howto/build/component-manage/)).
+* To grant chat access, you can maintain members under Organization › Groups.
 
 ## Steps
 
-1. Under **Access mode**, choose **Chat** (users talk to it directly; access is decided by the dedicated permission group) or **Workflow Agent Task** (invoked by process agent task nodes).
-2. If you chose Chat, check **Dedicated permission group**: the system creates and maintains one automatically. When it shows "Ready", select **Copy group id** if an administrator needs the id.
-3. Open Organization › Groups, find the group by that id, and maintain its members — only group members can use the chat entry.
-4. For Workflow Agent Task no group is needed; bind the agent as in [How to bind an agent in a process](/en/howto/build/agent-use/).
-5. Select **Save** in the header.
+1. Open this agent's detail page, switch to the **Behaviour** tab, and under **Access mode** choose **Chat** (used in the chat entry; access is decided by the dedicated permission group's members) or **Workflow Agent Task** (called by an agent task node in a process; no permission group needed).
+2. If you chose **Chat**, check **Dedicated permission group** in the same section: this agent automatically creates a dedicated permission group. Wait until it shows **Ready**; if it is not ready yet, select **Retry** to try again. Select **Copy group id** when you need to give the group id to an administrator.
+3. Open Organization › Groups, find the dedicated group by its id, and maintain its members. Users outside the group cannot use this agent in the chat entry.
+4. With **Workflow Agent Task**, skip steps 2 and 3 and bind the agent to an agent task node as described in [How to bind an agent in a process](/en/howto/build/agent-use/).
+5. Select **Save** in the header. For a Chat agent to appear in the chat entry, go back to the Capability Center and publish it.
 
 ## Expected result
 
-* For Chat, the group shows "Creating the group…" then "Ready"; failure shows "Could not create the dedicated group: reason" with **Retry**. Copying shows "Copied".
-* Legacy records with manually maintained audience note that the old group stops applying after save and those users must be added to the new dedicated group.
-* Saving applies the access mode; unsaved changes show the dot and confirm on leaving.
+* When the dedicated permission group is ready, it shows **Ready**; if it is not ready yet, you can select **Retry**, or save first — but until it is ready, the chat entry cannot use this agent yet.
+* On a legacy record, a hand-maintained chat audience stops applying after save, and the page tells you to add those users to the new dedicated permission group.
+* After saving, the access mode is in effect; leaving with unsaved changes asks for confirmation.
 
 ## Related reading
 
-* [Agent configuration interface reference — Access mode](/en/reference/build/agent/#31-access-mode-and-dedicated-permission-group)
+* [Agent configuration interface reference — Access mode and dedicated permission group](/en/reference/build/agent/#31-access-mode-and-dedicated-permission-group)
 * [How to bind an agent in a process](/en/howto/build/agent-use/)
 * [About agents](/en/bestpractices/aboutagent/)

@@ -1,0 +1,42 @@
+---
+title: How to create a single user and hand over the initial account
+description: "How to create one account and hand its one-time initial password to the owner before closing the dialog."
+sidebar:
+  order: 1
+---
+
+When you are done, the organization's user list has one more account that can sign in, and you hold an initial password visible only at this moment. For field rules and every hint, see [Users interface reference](/en/reference/admin/user/).
+
+## Prerequisites
+
+* Your account is in the organization administrators group `orionadmin`.
+* You have decided the user ID and at least one of first name, last name, or email; the user ID cannot be changed after creation.
+* You have chosen an initial password: at least 6 characters, using English letters, digits, and special symbols only, with no spaces or Chinese characters.
+* You have arranged how to tell the initial password to the user privately.
+
+## Steps
+
+1. Open `Organization` › `Users` and select `New user`.
+2. Enter the sign-in identifier in `User id`. If the field says the ID is already taken, choose another one and continue.
+3. Fill in `First name`, `Last name`, and `Email`; at least one of the three is required. Leave any uncertain field blank and complete it later in the user details.
+4. Enter a password that follows the rules in `Initial password`. The field shows the password in plain text, so watch for people nearby.
+5. Select `New user`. If the engine rejects the request, the dialog shows the reason; fix it and submit again, and the values you entered are kept.
+6. On success, the dialog shows the account details: select `Copy account details`, or select the information block and copy it manually.
+7. Send the account details to the user through a secure channel, then select `Done`.
+
+:::caution
+The initial password is shown only this once and cannot be viewed again after the dialog closes. If it is lost, the only option is to set a new one through [How to unlock a user or reset their password](/en/howto/admin/user-recover/).
+:::
+
+## Expected result
+
+* A notification at the top says the user was created, and the user list refreshes and shows the new account.
+* After the dialog closes, the interface no longer offers a way to view that initial password.
+* If a message says the identity service is read-only, this deployment does not allow writing users; trying again will not succeed, and you need to contact operations to enable writes.
+
+## Related reading
+
+* [Users interface reference](/en/reference/admin/user/): field rules, the handoff view, and the details drawer.
+* [How to import users in bulk from Excel](/en/howto/admin/user-import/): create multiple accounts at once.
+* [How to unlock a user or reset their password](/en/howto/admin/user-recover/): handle sign-in lockout or change a password.
+* [How to create a group and add members](/en/howto/admin/group-create/): put the new account in a group.

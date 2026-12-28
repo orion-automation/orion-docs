@@ -1,0 +1,74 @@
+---
+title: Process instance history view reference
+description: "History view of a process instance: deleting history variables or the instance, plus the tab overview and references."
+sidebar:
+  order: 29
+---
+
+The `History` view of the process instance detail page is for reviewing what has already happened to this instance: which nodes it passed through, which variables it produced, how its user and external tasks ended, and which job logs and user operations exist. Finished instances open this view by default; history can also be viewed while the instance is still running, although deletion actions are restricted.
+
+For the page shell, canvas, instance summary, shared toolbar controls, and view switching, see [Process instance interface reference](/en/reference/run/process-instance/); for the other view on the same page, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/); for the overview tab shared by both views, see [Process instance · Overview tab](/en/reference/run/process-instance-overview/).
+
+## 1. History view toolbar actions
+
+The History view has only two actions: `Delete history variables` and `Delete process instance`. Both delete history records only, do not terminate an instance that is still running, and cannot be undone.
+
+### 1.1 Delete history variables
+
+Deletes **all** historic variables of the current instance together with every change detail (the variable log); this cannot be undone. User tasks, activities, incidents, comments, and attachments are not affected. If the instance is still running, only its history records are deleted: the current runtime variable values stay the same, and the history reappears the next time these variables are updated.
+
+To delete a single variable, use `Delete historic variable` on that row in the `Variables` tab (one row at a time); it is a different action from this bulk delete. On success the page stays where it is and the historic variable list reloads as an empty result.
+
+### 1.2 Delete process instance
+
+Permanently deletes all history data of this instance: activities, user tasks, variables and their change records, incidents, job logs, external task logs, comments, and attachments. Deletion cannot be undone, and it does not terminate a running instance.
+
+While the instance is still running (including when suspended), deletion is not possible: the dialog tells you to terminate the instance in the `Runtime` view first, and the confirm button is unavailable. In the dialog, `Return an error if the instance no longer exists` is checked by default; when it is unchecked, missing history data counts as success. After deletion the page leaves the detail page and returns to the detail page of the corresponding process definition.
+
+## 2. Tab overview and counts
+
+The tabs of the History view, in order, are `Overview`, `Variables`, `Agents`, `Incidents`, `Called Process Instances`, `Executed Decision Instances`, `Job Logs`, `User Tasks`, `External Task Logs`, `Audit`, and `User Operations`. Except for `Overview`, the number on a tab is the total under the current filter or search, and is hidden when it is 0.
+
+| Tab | What it is for | Relation to the Runtime view |
+| --- | --- | --- |
+| `Overview` | Identity, process definition, timing and execution, and related instances of the instance | Shares the same groups, reading historic data. |
+| `Variables` | Variables the instance has had and the history of each change; a single historic variable can be deleted | Read-only, with no way to change current values; adds variable history and per-row deletion. |
+| `Agents` | Agent executions this instance started, including finished ones | Same table with a wider scope; appears only when the instance has started agents. |
+| `Incidents` | Incidents that occurred historically, filterable by state | Same list layout, plus a state filter and a state column; annotations are read-only. |
+| `Called Process Instances` | Child process instances ever started, including finished and terminated ones | Same table, including finished and terminated child instances. |
+| `Executed Decision Instances` | Record, input, and output of each decision evaluation | Appears only in the History view. |
+| `Job Logs` | Events and exception stack traces of background jobs | Appears only in the History view; `Jobs` in the Runtime view shows jobs waiting right now, not the same table. |
+| `User Tasks` | User tasks that appeared, read-only, with task operation history | Read-only records; tasks cannot be completed, claimed, reassigned, or delegated. |
+| `External Task Logs` | Events and error details of external tasks | Appears only in the History view; `External Tasks` in the Runtime view shows tasks waiting right now, not the same table. |
+| `Audit` | Execution timeline of every node and sequence flow on the instance, filterable by the activity selected on the canvas | Appears only in the History view and is the only list that accepts the canvas selected-activity filter. |
+| `User Operations` | Operations people performed on this instance, with notes | Appears only in the History view. |
+
+Each view remembers the tab it last stayed on, and switching instances returns to `Overview`.
+
+## 3. Per-tab references
+
+For the filters, columns, row actions, dialogs, and state messages of each tab, see its reference page:
+
+| Tab | Reference page |
+| --- | --- |
+| `Overview` | [Process instance · Overview tab](/en/reference/run/process-instance-overview/) |
+| `Variables` | [Process instance · History · Variables tab](/en/reference/run/process-instance-history-variables/) |
+| `Agents` | [Process instance · Agents tab](/en/reference/run/process-instance-runtime-agent/) |
+| `Incidents` | [Process instance · History · Incidents tab](/en/reference/run/process-instance-history-incidents/) |
+| `Called Process Instances` | [Process instance · Called process instances tab](/en/reference/run/process-instance-called-processes/) |
+| `Executed Decision Instances` | [Process instance · History · Executed decision instances tab](/en/reference/run/process-instance-history-decisions/) |
+| `Job Logs` | [Process instance · History · Job logs tab](/en/reference/run/process-instance-history-job-logs/) |
+| `User Tasks` | [Process instance · History · User tasks tab](/en/reference/run/process-instance-history-tasks/) |
+| `External Task Logs` | [Process instance · History · External task logs tab](/en/reference/run/process-instance-history-external-task-logs/) |
+| `Audit` | [Process instance · History · Audit tab](/en/reference/run/process-instance-history-audit/) |
+| `User Operations` | [Process instance · History · User operations tab](/en/reference/run/process-instance-history-user-operations/) |
+
+For the tabs of the Runtime view, see [Process instance runtime view reference](/en/reference/run/process-instance-runtime/).
+
+## 4. Related reading
+
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): reviewing a process instance's history.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): using the Runtime view.
+* [How to delete a process definition or process instances and send a signal](/en/howto/run/process/more/): deleting history variables and historic instances.
+* [How to view decision definitions and decision instances](/en/howto/run/decision/): decision definition details and decision instance records.
+* [Process instance interface reference](/en/reference/run/process-instance/): page shell, canvas, and view switching.

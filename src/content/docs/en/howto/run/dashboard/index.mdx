@@ -1,0 +1,51 @@
+---
+title: How to spot and locate failures from the Run dashboard
+description: Spot abnormal counts on the Run dashboard, drill into subviews or the incident process list, and find the record.
+sidebar:
+  order: 1
+---
+
+On the Run dashboard, use the count cards first to tell which kind of object has failures and how many records there are, then drill down to the specific record. When you finish, you have the instance ID or record to handle and know where to go next. For field descriptions see [Dashboard interface reference](/en/reference/run/dashboard/); for background on the Run module see [About the Run module](/en/bestpractices/aboutrun/).
+
+## Prerequisites
+
+* Your account belongs to the organization administrators group `orionadmin`.
+* You have opened `Dashboard` in the Run module.
+
+## Steps
+
+### 1. Look for anomalies on the count cards
+
+1. Enter `Run` from the top application menu; `Dashboard` opens by default. If it is not open, click `Dashboard` in the left Run sidebar.
+2. On the nine count cards of `Run Overview`, look for abnormal signals: focus on the main number of `Incidents` and the `Job` and `External Task` submetrics, the `With Incident` and `Suspended` values of `Process Instances`, the `No Retries Left` and `Suspended` values of `Jobs`, the `Locked` and `Suspended` values of `External Tasks`, the `With Failures` value of `Batches`, and the `With incidents` and `Suspended` values of `Agent tasks`.
+   When the count query for the `Agent tasks` card fails, it shows `—`, while the other cards show 0; if you are unsure, check against the lists below.
+3. Click a card with an abnormal count to drill down: `Incidents`, `Event Subscriptions`, `Jobs`, `External Tasks`, `User Tasks`, and `Agent tasks` open subviews within the dashboard; `Process Instances` switches to `Process Definitions`, `Batches` switches to `Batches`, and `Deployments` switches to `Deployments`.
+
+### 2. Narrow down to specific records in the subview
+
+4. Use the filter tabs at the top of the list to narrow the range: for Incidents select `Job` or `External Task`; for Jobs select `No Retries Left` or `Suspended`; for External Tasks select `Locked` or `Suspended`; for User Tasks select `Unassigned` or `Overdue`; for Agent tasks select `With incidents` or `Suspended`. The search box filters only the current page; you can find records on the current page by instance ID, activity, or error message.
+5. Click a record to open its details:
+   - `Incidents` opens `Incident Details`; check the error message, `Process Context`, and `Activity Context` first, and look at the technical fields only when you need to investigate.
+   - `Jobs`, `External Tasks`, and `User Tasks` open `Job Details`, `External Task Details`, and `Task Details` respectively; focus on the state (such as `Retries Exhausted`, `Locked`, `Suspended`, or `Overdue`), exception information, and the owning instance.
+   - To go directly to the process side, click the `Process Definition` or `Process Instance` link in the row; in the Agent tasks subview, clicking the row or `Business instance` opens the owning business process instance's details.
+
+### 3. Pin down stuck instances with the incident process list
+
+6. Click `Dashboard` in the left sidebar to return, and scroll down to `Incident Process Instances`. Use the `All`, `Job`, and `External Task` tabs to switch the incident type, and check `State`, `Business Key`, and `Process Definition` (with version) to confirm which instances are stuck.
+7. Click `Instance ID` to open the instance details:
+   - If the instance is still running, follow [How to monitor a running process instance](/en/howto/run/process/instance-runtime/) to check current activities, incidents, and jobs.
+   - If the instance has finished or you need the history, follow [How to review the history of a process instance](/en/howto/run/process/instance-history/) to review the trail.
+8. If the anomaly is still spreading, see [How to view run trends](/en/howto/run/dashboard/trends/) for metric trends; to adjust remaining retries in bulk, follow [How to create a batch](/en/howto/run/batch/) and use `Set job retries` or `Set external task retries`; for Job Executor troubleshooting, see [How to monitor and control the Job Executor](/en/howto/run/job/).
+
+## Expected result
+
+* You can state which kind of object the anomaly belongs to (process instance, incident, job, external task, user task, batch, or agent task) and which card or filter tab the count comes from.
+* You have opened the details of the corresponding record, or are on the instance detail page or at `Incident Process Instances`, and have identified the next place to handle it.
+
+## Related reading
+
+* [Dashboard interface reference](/en/reference/run/dashboard/): full field descriptions of the nine count cards, Runtime Trends, Incident Process Instances, and each subview.
+* [How to view run trends](/en/howto/run/dashboard/trends/): choose a time range and metrics to read metric trends.
+* [How to monitor a running process instance](/en/howto/run/process/instance-runtime/): inspect and handle incidents and jobs on a running instance.
+* [How to review the history of a process instance](/en/howto/run/process/instance-history/): review the history of a finished instance.
+* [How to monitor and control the Job Executor](/en/howto/run/job/): troubleshoot and control jobs and the thread pool.
