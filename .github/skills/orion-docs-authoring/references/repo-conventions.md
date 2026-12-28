@@ -181,7 +181,7 @@ MDX 里用了组件就必须 import，否则构建失败（linter 会查这一�
 | 能力 | 写法 | 说明 |
 |---|---|---|
 | 数学公式 | `$E=mc^2$`、`$$…$$` | remark-math + rehype-katex；`head` 里引的是 KaTeX 0.16.9 CDN |
-| 流程图 | ` ```mermaid ` | astro-mermaid，`autoTheme` 跟随深浅色 |
+| 流程图 | 暂不使用 | ORI 是 BPMN 产品：流程与业务流转不得用 Mermaid `flowchart` 等通用图形表达。确需图示时必须使用产品标准 BPMN 图示，资产未就绪前一律省略，用文字说明；仅架构示意等非流程主题可在评审后使用 Mermaid，`autoTheme` 跟随深浅色 |
 | OpenAPI | `reference/api.mdx` | 由 Scalar 渲染，不要手写接口文档 |
 | 首段导语 | `<p class="lead">…</p>` | 首页与部分指南使用，正文非必需 |
 

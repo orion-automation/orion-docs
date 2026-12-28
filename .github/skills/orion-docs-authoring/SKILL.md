@@ -115,6 +115,7 @@ linter 的 `DEV_API_PATH` 只豁免 `prose/impl-leak` 一条，其余机械规�
    - 禁止 Emoji、禁止装饰性图片与图标组件充当内容
      （技术示意图例外：BPMN 生命周期、架构图等，用 `/img/x.svg` 或相对 assets 路径）
    - 禁止占位链接（`](url)`）；ASide 之外的组件必须先 import
+   - 禁止用 Mermaid `flowchart` 等通用图形画流程图：ORI 是 BPMN 产品，涉及流程 / 业务流转的图必须采用产品标准 BPMN 图示，资产未就绪时省略并用文字说明（见 [本仓约定](./references/repo-conventions.md)）
    - `:::tip` 等 Aside 必须闭合；`<Tabs>` / `<TabItem>` 必须成对
    - Tutorial 禁止分支选项；Explanation 禁止代码块与操作指令
    - How-to 标题以「如何」开头；Explanation 标题以「关于 / 为什么」开头
