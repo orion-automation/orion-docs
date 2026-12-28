@@ -1,0 +1,126 @@
+---
+title: Delegations reference
+description: The tabs, list columns, statuses, form, delete confirmation, delegate entries, and messages on the Delegations page.
+sidebar:
+  order: 8
+---
+
+`Delegations` hands the to-dos of the permission groups you choose (the groups you belong to in your organization) to a colleague for a fixed period; the delegation expires automatically at the end of that period. This page describes the tabs, columns, fields, statuses, and messages on the page; for an overview of the module, see [About the Work module](/en/bestpractices/aboutwork/), and for step-by-step setup, see [How to authorize a colleague to handle tasks for you](/en/howto/work/delegation/).
+
+## 1. Page header and controls
+
+The page title is `Delegations`, and the description below it is `Hand the tasks of selected permission groups to someone else for a fixed period, then it expires.`.
+
+| Control | Description |
+| --- | --- |
+| `Delegated by me` | Default tab; lists the delegations you have granted to others, and new, edit, and delete all happen here. |
+| `Delegated to me` | Lists the delegations others have granted to you; view-only, with no edit or delete. |
+| Number on the tab | The number of records currently visible; when `Hide expired` is on, expired records are not counted. |
+| `Hide expired` | Switch, on by default. Appears only when the current tab has expired records; when there are no expired records, it is not shown on the page. Both tabs share the same switch state; when turned off, expired records also appear in the list. |
+| `New delegation` | In the upper right of the page; opens the `New delegation` dialog. |
+
+The list has no search box, pagination, or refresh button.
+
+## 2. Delegated by me
+
+| Column | Content |
+| --- | --- |
+| `Name` | The name of this delegation, used to recognize it in the list; shows `—` when there is no name. |
+| `Delegate to` | The colleague who can act for you; shows their name, or the account when there is no name. |
+| `Permission groups` | The scope covered by this delegation. When `Full access` is on, the whole column shows `Full access`; otherwise it lists group names, up to 2, with the first two followed by `+N` when there are more; when there are no groups, it shows `No groups specified`. There is no separate "Full access" column. |
+| `Valid period` | The first line is the start-to-end date-time range, for example `11-30 14:47 – 12-05 22:15`, joined with `–`; the year is not shown when it is the current year, and when the dates are the same day, the end shows only the time. The second line `{count} days` is the number of calendar days covered (both the first and last days count). When the dates cannot be read, it shows `No period set`; when the end time is not later than the start time, the day count is not shown. |
+| `Status` | `Active`: the current time is between the start and end time (the exact start and end moments also count as active); `Upcoming`: the start time has not arrived yet; `Expired`: the end time has passed. The status changes automatically with the current time. |
+| Actions | Only this tab has an actions column; each row ends with a `…` button whose menu has `Edit` and `Delete`. |
+
+Selecting any row opens the `Delegation details` dialog; `Edit` in the `…` menu at the end of a row opens the same dialog, and `Delete` opens the delete confirmation. Selecting an area outside the menu, scrolling the list, or pressing `Esc` closes the menu.
+
+## 3. Delegated to me
+
+| Item | Description |
+| --- | --- |
+| `Name` | The name of this delegation, the same as on the `Delegated by me` tab. |
+| `Delegated by` | The person who gave you the permission; shows their name, or the account when there is no name. In the `Delegated by me` tab this column is called `Delegate to`. |
+| `Permission groups`, `Valid period`, `Status` | Same meaning as on the `Delegated by me` tab. |
+| Available actions | There is no actions column and no row menu. Selecting any row opens a read-only `Delegation details`; fields can only be viewed and not changed, permission groups are plain text labels, and the footer has only `Close`. |
+| Edit and take back | Can only be done by the delegator (the other person) in their own `Delegated by me`. |
+| Expired records | Expired records stay in this tab with the status `Expired`; they are collapsed by `Hide expired` by default, and turning the switch off shows them. |
+
+## 4. Delegation details and New delegation dialogs
+
+The dialog opened from `New delegation` in the page header has the title `New delegation`; the dialog opened by selecting an existing record or choosing `Edit` in the `…` menu has the title `Delegation details`. Both use the same form; the `Delegation details` opened from `Delegated to me` is read-only. Pressing `Esc`, selecting the close button in the upper right, or clicking outside the dialog has the same effect as selecting `Cancel`; what you entered is not saved.
+
+| Field | Description |
+| --- | --- |
+| `Name` | Required. The placeholder in the input box is `e.g. Holiday cover`. Used only to recognize this delegation in the list. |
+| `Delegate to` | Required. The placeholder in the input box is `Search by name or account`; you can search colleagues by name, email, or account. The first line of each drop-down result is the person's name, and the second line is the account and email. When a search has no results, the interface shows nothing. After selection, the person is shown as a removable tag; select `×` on it to clear and select again. |
+| `Full access` | Switch with the description `Delegate all of your permission groups`. When on, the specific permission group list below is hidden entirely, suitable for delegating the to-dos of all groups together; when off, you can pick groups. It cannot be set together with specific permission groups. |
+| `Permission groups` | Appears only when `Full access` is off. Enter a group name in `Filter groups you can delegate` to filter; select groups in the list below, multiple selections are allowed, and selecting again deselects; selected groups appear as tags above, and selecting `×` on a tag removes it. When no group matches or there is no group to delegate, it shows `No groups available`. Groups used internally by the system and workspaces do not appear here. At least one group must be selected, or `Full access` turned on. |
+| `Valid period` | Two boxes, `Start` and `End`, each with a date and a time. When adding a delegation, `Start` defaults to the current time and `End` to 24 hours later. The end time must be later than the start time; otherwise an error is shown when you select Save. |
+
+On save, the form checks in order: name, delegate, permission groups, valid period. Only the first problem is shown at the bottom of the form each time, and the field with the problem gets a highlighted border. The messages that can appear are:
+
+| Message at the bottom | When it appears |
+| --- | --- |
+| `Enter a name` | The name is empty (spaces only also count as empty). |
+| `Pick who to delegate to` | No colleague has been selected yet. |
+| `Pick at least one group` | `Full access` is off and no group is selected. |
+| `End must be later than start` | `End` is earlier than or equal to `Start`. |
+
+The buttons at the bottom of the dialog vary with how it was opened:
+
+| Button | Position | Action |
+| --- | --- | --- |
+| `Save` | Right side when adding or editing | After saving, the dialog closes and the list refreshes; no success message appears. When saving does not succeed, the dialog stays open and the reason is shown at the bottom. |
+| `Cancel` | Right side when adding or editing | Closes the dialog without saving changes. |
+| `Delete` | Left side when editing | Closes the current dialog first, then opens the delete confirmation. |
+| `Close` | Read-only details | Only closes the dialog; read-only details have no `Save` or `Delete`. |
+
+## 5. Delete confirmation
+
+There are two entries for deleting: `Delete` in the `…` menu at the end of a row, or `Delete` at the lower left after opening `Delegation details`.
+
+| Item | Content |
+| --- | --- |
+| Title | `Delete this delegation` |
+| Body | `After deletion “{name}” can no longer act for you. Tasks already claimed are unaffected.`, where `{name}` is the name of this delegation. |
+| Buttons | `Cancel` and `Delete`; while confirming, the buttons cannot be selected repeatedly. |
+| Effect | The record disappears from the list and the delegate can no longer act in your name; tasks the person has already claimed or handled are not affected. |
+
+## 6. Changes after a delegation expires or is deleted
+
+| Item | Change |
+| --- | --- |
+| Delegation status | Before the `Start` time it is `Upcoming`; from `Start` to `End` (both ends included) it is `Active`; after the `End` time it is `Expired`. The "expires automatically" in the page description means the status becomes `Expired`. |
+| Delegate's acting entry | Only active delegations appear in the `Act for someone` menu in `Inbox` and the `Acting for others` card in `Work Hub`. After expiry or deletion, the delegation no longer appears, and the delegate cannot enter acting mode in your name. |
+| Delegation record | Expired records stay in the `Delegated to me` list, collapsed by `Hide expired` by default; deleted records disappear from both tabs. |
+| Claimed tasks | Not affected. When claimed, the task was already recorded under your name and keeps the `for {name}` marker afterward; after the delegation ends, the task is not returned or removed. |
+
+## 7. Entries the delegate sees
+
+| Location | Display | Behavior |
+| --- | --- | --- |
+| `Work Hub` › `My Work` › `Tasks & processes` | When there is an active delegation, an extra card `Acting for others` appears at the end of the cards, with the description `Tasks under those grants`; the number is the count of to-dos that can be handled under those delegations; when the count is large, `at least` is shown next to it. When there is no active delegation, this card is not shown. | Selecting it enters the acting mode for the corresponding delegation in `Inbox`. |
+| `Inbox` page header | When there are active delegations, an `Act for someone` button appears, with the number of active delegations next to it. Each row in the drop-down shows the delegator's name, with the subtitle `Full access` (for full-access delegations) or up to 2 group names (for group delegations). | Selecting one enters the corresponding acting mode. |
+| Acting mode banner | A persistent banner `Acting for {name}`, where `{name}` is the delegator's name; the description is `Claims and submissions are recorded under their name. Leave when done.`, with a `Leave` button on the right. | Selecting `Leave` returns to your own task list, and the tabs return to your own categories. |
+
+After entering acting mode, the page and list also change as follows:
+
+| Situation | Change |
+| --- | --- |
+| Full-access delegation | Only two category tabs remain: `Assigned to {name}` and `Unclaimed for {name}`. |
+| Group delegation | Only one category tab: `Unclaimed`. |
+| Tasks in the list | Task rows that belong to the other person are marked `for {name}` on the right; after leaving acting mode, the marker stays. |
+| When there are no tasks | For a full-access delegation, viewing `Assigned to {name}` when empty shows `Nothing is assigned to them right now.`; viewing `Unclaimed` or a group delegation when empty shows `Nothing to claim in these groups right now.`. |
+
+For filters, the calendar, and task handling in `Inbox`, see [Inbox reference](/en/reference/work/inbox/) and [Task details and handling reference](/en/reference/work/task-detail/).
+
+## 8. Empty states and loading failures
+
+| Situation | Display |
+| --- | --- |
+| `Delegated by me` has no visible records | `You have not delegated anything yet` |
+| `Delegated to me` has no visible records | `Nobody has delegated to you yet` |
+| The list cannot be loaded | A clickable line `Could not load delegations. Click to retry`; selecting this line loads the list again |
+| Loading | Only a spinner in the list area, with no text |
+
+If all records in the current tab are expired and `Hide expired` is still on, the page shows the same empty-state message as above; turn the switch off to see these `Expired` records.

@@ -977,149 +977,223 @@ export default defineConfig({
                             ]
                         },
                         {
-                            // 任务模块：模块标识 tasks / 目录名 work，
-                            // 界面上叫「任务」（顶部导航抽屉入口 module.tasks）。
-                            // 分组镜像产品左侧栏的 7 个 tab（workzone.nav.*）；新文档要手动加到对应 tab 组里。
-                            label: '任务',
+                            // 工作模块：模块标识 tasks / 文档目录 work。
+                            // 产品界面与 i18n（module.tasks）里都叫「工作」；它是业务用户每天办事的地方。
+                            // 分组：关于工作 + 桌面端（按左侧导航的 7 个入口分组）+ 移动端（只留一篇差异说明）。
+                            label: '工作',
                             translations: {
-                                root: '任务',
+                                root: '工作',
                                 en: 'Work',
-                                ja: 'タスク'
+                                ja: 'ワーク'
                             },
                             collapsed: true,
                             items: [
                                 {
-                                    label: '工作台',
+                                    label: '关于工作',
                                     translations: {
-                                        root: '工作台',
-                                        en: 'Work Hub',
-                                        ja: 'ワークハブ'
+                                        root: '关于工作',
+                                        en: 'About the Work module',
+                                        ja: 'ワークについて'
                                     },
-                                    collapsed: true,
-                                    items: ['howto/work/workzone']
+                                    slug: 'bestpractices/aboutwork'
                                 },
                                 {
-                                    label: '收件箱',
+                                    label: '桌面端',
                                     translations: {
-                                        root: '收件箱',
-                                        en: 'Inbox',
-                                        ja: '受信トレイ'
+                                        root: '桌面端',
+                                        en: 'Desktop',
+                                        ja: 'デスクトップ'
                                     },
                                     collapsed: true,
-                                    items: ['howto/work/inbox', 'howto/work/inbox-detail']
+                                    items: [
+                                        {
+                                            label: '工作台',
+                                            translations: {
+                                                root: '工作台',
+                                                en: 'Work Hub',
+                                                ja: 'ワークハブ'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '工作台界面参考',
+                                                    translations: {
+                                                        root: '工作台界面参考',
+                                                        en: 'Work Hub reference',
+                                                        ja: 'ワークハブ画面リファレンス'
+                                                    },
+                                                    slug: 'reference/work/workbench'
+                                                },
+                                                'howto/work/workzone'
+                                            ]
+                                        },
+                                        {
+                                            label: '收件箱',
+                                            translations: {
+                                                root: '收件箱',
+                                                en: 'Inbox',
+                                                ja: '受信トレイ'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '收件箱界面参考',
+                                                    translations: {
+                                                        root: '收件箱界面参考',
+                                                        en: 'Inbox reference',
+                                                        ja: '受信トレイ画面リファレンス'
+                                                    },
+                                                    slug: 'reference/work/inbox'
+                                                },
+                                                'howto/work/inbox',
+                                                {
+                                                    label: '任务详情与办理参考',
+                                                    translations: {
+                                                        root: '任务详情与办理参考',
+                                                        en: 'Task details and handling reference',
+                                                        ja: 'タスク詳細と対応リファレンス'
+                                                    },
+                                                    slug: 'reference/work/task-detail'
+                                                },
+                                                'howto/work/inbox-detail'
+                                            ]
+                                        },
+                                        {
+                                            label: '流程',
+                                            translations: {
+                                                root: '流程',
+                                                en: 'Processes',
+                                                ja: 'プロセス'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '流程目录界面参考',
+                                                    translations: {
+                                                        root: '流程目录界面参考',
+                                                        en: 'Process catalog reference',
+                                                        ja: 'プロセスカタログ画面リファレンス'
+                                                    },
+                                                    slug: 'reference/work/process-catalog'
+                                                },
+                                                'howto/work/process',
+                                                {
+                                                    label: '流程实例界面参考',
+                                                    translations: {
+                                                        root: '流程实例界面参考',
+                                                        en: 'Process instances reference',
+                                                        ja: 'プロセスインスタンス画面リファレンス'
+                                                    },
+                                                    slug: 'reference/work/process-instances'
+                                                },
+                                                'howto/work/process-instances'
+                                            ]
+                                        },
+                                        {
+                                            label: 'Agents',
+                                            translations: {
+                                                root: 'Agents',
+                                                en: 'Agents',
+                                                ja: 'Agents'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: 'Agents 界面参考',
+                                                    translations: {
+                                                        root: 'Agents 界面参考',
+                                                        en: 'Agents reference',
+                                                        ja: 'Agents 画面リファレンス'
+                                                    },
+                                                    slug: 'reference/work/agents'
+                                                },
+                                                'howto/work/agents'
+                                            ]
+                                        },
+                                        {
+                                            label: '应用',
+                                            translations: {
+                                                root: '应用',
+                                                en: 'Apps',
+                                                ja: 'アプリ'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '应用界面参考',
+                                                    translations: {
+                                                        root: '应用界面参考',
+                                                        en: 'Apps reference',
+                                                        ja: 'アプリ画面リファレンス'
+                                                    },
+                                                    slug: 'reference/work/apps'
+                                                },
+                                                'howto/work/apps'
+                                            ]
+                                        },
+                                        {
+                                            label: '代理授权',
+                                            translations: {
+                                                root: '代理授权',
+                                                en: 'Delegations',
+                                                ja: '代理委任'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '代理授权界面参考',
+                                                    translations: {
+                                                        root: '代理授权界面参考',
+                                                        en: 'Delegations reference',
+                                                        ja: '代理委任画面リファレンス'
+                                                    },
+                                                    slug: 'reference/work/delegation'
+                                                },
+                                                'howto/work/delegation'
+                                            ]
+                                        },
+                                        {
+                                            label: '洞察',
+                                            translations: {
+                                                root: '洞察',
+                                                en: 'Insights',
+                                                ja: 'インサイト'
+                                            },
+                                            collapsed: true,
+                                            items: [
+                                                {
+                                                    label: '洞察界面参考',
+                                                    translations: {
+                                                        root: '洞察界面参考',
+                                                        en: 'Insights reference',
+                                                        ja: 'インサイト画面リファレンス'
+                                                    },
+                                                    slug: 'reference/work/insights'
+                                                },
+                                                'howto/work/insights'
+                                            ]
+                                        }
+                                    ]
                                 },
                                 {
-                                    label: '流程',
+                                    label: '移动端',
                                     translations: {
-                                        root: '流程',
-                                        en: 'Processes',
-                                        ja: 'プロセス'
+                                        root: '移动端',
+                                        en: 'Mobile',
+                                        ja: 'モバイル'
                                     },
                                     collapsed: true,
-                                    items: ['howto/work/process', 'howto/work/process-instances']
-                                },
-                                {
-                                    label: 'Agents',
-                                    translations: {
-                                        root: 'Agents',
-                                        en: 'Agents',
-                                        ja: 'Agents'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work/agents']
-                                },
-                                {
-                                    label: '应用',
-                                    translations: {
-                                        root: '应用',
-                                        en: 'Apps',
-                                        ja: 'アプリ'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work/apps']
-                                },
-                                {
-                                    label: '代理授权',
-                                    translations: {
-                                        root: '代理授权',
-                                        en: 'Delegations',
-                                        ja: '代理委任'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work/delegation']
-                                },
-                                {
-                                    label: '洞察',
-                                    translations: {
-                                        root: '洞察',
-                                        en: 'Insights',
-                                        ja: 'インサイト'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work/insights']
-                                }
-                            ]
-                        },
-                        {
-                            // 移动端应用：目录名 work-mobile（ORION Mobile）。
-                            // 分组镜像移动端底部 5 个标签页（mobile.tab.*）；新文档要手动加到对应 tab 组里。
-                            label: '移动端',
-                            translations: {
-                                root: '移动端',
-                                en: 'Mobile',
-                                ja: 'モバイル'
-                            },
-                            collapsed: true,
-                            items: [
-                                {
-                                    label: '首页',
-                                    translations: {
-                                        root: '首页',
-                                        en: 'Home',
-                                        ja: 'ホーム'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work-mobile/home']
-                                },
-                                {
-                                    label: '任务',
-                                    translations: {
-                                        root: '任务',
-                                        en: 'Tasks',
-                                        ja: 'タスク'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work-mobile/inbox']
-                                },
-                                {
-                                    label: '应用',
-                                    translations: {
-                                        root: '应用',
-                                        en: 'Apps',
-                                        ja: 'アプリ'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work-mobile/process', 'howto/work-mobile/apps']
-                                },
-                                {
-                                    label: 'Agents',
-                                    translations: {
-                                        root: 'Agents',
-                                        en: 'Agents',
-                                        ja: 'Agents'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work-mobile/agents']
-                                },
-                                {
-                                    label: '我的',
-                                    translations: {
-                                        root: '我的',
-                                        en: 'Me',
-                                        ja: 'マイページ'
-                                    },
-                                    collapsed: true,
-                                    items: ['howto/work-mobile/me']
+                                    items: [
+                                        {
+                                            label: '移动端与桌面端的差异',
+                                            translations: {
+                                                root: '移动端与桌面端的差异',
+                                                en: 'Mobile vs. desktop differences',
+                                                ja: 'モバイル版とデスクトップ版の違い'
+                                            },
+                                            slug: 'reference/work/mobile'
+                                        }
+                                    ]
                                 }
                             ]
                         },
@@ -1222,6 +1296,16 @@ export default defineConfig({
                             },
                             collapsed: true,
                             items: [{ autogenerate: { directory: 'reference/connector', collapsed: true } }]
+                        },
+                        {
+                            label: '工作模块界面',
+                            translations: {
+                                root: '工作模块界面',
+                                en: 'Work module interfaces',
+                                ja: 'ワークモジュールの画面'
+                            },
+                            collapsed: true,
+                            items: [{ autogenerate: { directory: 'reference/work', collapsed: true } }]
                         },
                         {
                             label: '工作空间与业务应用',

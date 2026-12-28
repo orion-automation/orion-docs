@@ -1,0 +1,81 @@
+---
+title: Apps reference
+description: The category tabs, app cards, search, and messages on the Apps page, and how it differs from Recently used in Work Hub.
+sidebar:
+  order: 7
+---
+
+The `Apps` page lists the intelligent apps available to your organization, and each card opens a separate app page. This page describes the areas, controls, and messages on the `Apps` page; for an overview of the module, see [About the Work module](/en/bestpractices/aboutwork/), and for steps to find and open an app by category, see [How to find and open a business app](/en/howto/work/apps/).
+
+## 1. Page areas
+
+| Area | Content |
+| --- | --- |
+| Header | The large title `Apps` and a one-line description. |
+| Business category tabs | A row of tabs below the title for filtering cards by business category. |
+| Search box | In the upper right; filters cards by keyword in the selected category. |
+| Card area | Lists the matching apps in the current category as cards. |
+
+The page title is `Apps`, and the description below it is `ORION's intelligent apps that drive intelligent business operations.`. The page has no refresh button; cards have no favorite button, to-do counts, or metric numbers.
+
+## 2. Business category tabs
+
+A row of tabs below the title groups apps by business category. The first tab is always `All`, and the number beside each tab is the total number of apps in that category; the number does not change with search. When you open the page, `All` is selected by default. Switching tabs only changes the cards shown on the current page; it does not change the browser address and does not remember the last selection.
+
+The tabs currently in the list are `All`, `Equipment & manufacturing`, `IT services`, `Project delivery`, `Supply chain`, `Customer service`, and `Agents`. Based on their names, these categories typically cover the work below:
+
+| Tab | Roughly covers |
+| --- | --- |
+| `All` | Shows all apps without grouping. |
+| `Equipment & manufacturing` | Apps for equipment maintenance and manufacturing sites. |
+| `IT services` | Apps for IT service requests, approvals, and delivery. |
+| `Project delivery` | Apps for project delivery, on-site execution, and project management. |
+| `Supply chain` | Apps for suppliers, inventory, replenishment, and orders. |
+| `Customer service` | Apps for customer complaints and service handling. |
+| `Agents` | Apps for registering, running, and orchestrating Agents. |
+
+Which category tabs appear and which apps each category contains depends on which apps your organization has connected; lists may differ between organizations. When a category has no apps, no empty category tab appears on the page.
+
+## 3. Search
+
+The `Search apps` box is in the upper right of the page. Typing filters the selected category immediately, and the results update as you type.
+
+| Item | Description |
+| --- | --- |
+| Match scope | App name, one-line description, and the business category the app belongs to (for example, entering `Supply chain`). Matching is case-insensitive, and a term counts as a match if it appears in any of these places. |
+| Relation to category | Search only looks in the selected tab. When the tab is `Equipment & manufacturing`, apps in other categories do not appear even if their names contain the keyword. |
+| Clear keyword | Use the `×` to the right of the box or `Esc` on the keyboard to clear the keyword and return to the full list in that category. |
+
+## 4. App cards and opening an app
+
+Each app is a card showing the app name and a one-line description. Cards do not expand details; selecting a card opens the app's own page.
+
+| Element | Description |
+| --- | --- |
+| App name | The card title, which identifies the app. |
+| One-line description | Summarizes what the app helps users do. |
+| `In progress` badge | Only apps that are not yet available carry this badge. Cards with the badge are gray and cannot be opened. All apps in the current list are available, so this badge is not currently visible on the page. |
+| Opening | Selecting an available card opens the app in a new browser tab; the original `Apps` page stays in the original tab. |
+
+Opening a card only opens the app page; it does not change the card content or add the app to `Recently used` in Work Hub. See [Differences from Recently used in Work Hub](#6-differences-from-recently-used-in-work-hub).
+
+## 5. When search or a category has no results
+
+| Message | When it appears | Meaning and next step |
+| --- | --- | --- |
+| `No matching app` | Searching under a tab returns no matching apps. The description below it is `Try another name or a word from its description, or switch to All.` | Try another keyword, or use the entry below. |
+| `Search all apps ({count})` | The current tab is not `All`, the current category has no results, but `All` does; `{count}` is the number of matches in `All`. | Switch the category back to `All` and keep the keyword. This button does not appear when you are already in `All`. |
+| `Clear search` | Appears when search has no results. | Clears the keyword and shows all apps in the current category. |
+| `No apps in this domain yet` | A category has no apps. The description below it is `Try another domain, or look under All.` | Check another category, or go back to `All`. |
+
+## 6. Differences from Recently used in Work Hub
+
+The `Apps` page and `My Work` › `Recently used` in Work Hub are two separate lists that do not affect each other:
+
+| Comparison | `Apps` page | Work Hub `Recently used` |
+| --- | --- | --- |
+| Content | All intelligent apps connected to your organization. | Processes, Agents conversations, and frequently used business apps that you recently used elsewhere. |
+| Where it opens | Opens the app page in a new browser tab. | Opens the corresponding process, conversation, or business app. |
+| Whether they record each other | Opening an app from here does not add it to `Recently used`. | The apps shown here come from a separate list and are not linked to the cards on the `Apps` page. |
+
+For display rules of `Recently used` in Work Hub, see [Work Hub reference](/en/reference/work/workbench/).

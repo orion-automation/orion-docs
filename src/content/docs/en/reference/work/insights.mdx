@@ -1,0 +1,204 @@
+---
+title: Insights reference
+description: Insights layout, Manage subscriptions, Business KPIs and Updates lists, detail pages, and connection and error states.
+sidebar:
+  order: 9
+---
+
+The `Insights` page puts business metrics and the company updates you follow in one place; open it from the top-level item `Insights` in the left navigation. The page opens on the `Business KPIs` section by default; both sections share the same content library connection and the same access token. For the complete steps to view them, see [How to view business KPIs and company updates](/en/howto/work/insights/).
+
+## 1. Page layout
+
+| Area | Content and behavior |
+| --- | --- |
+| Page header | Title `Insights`, with a line below: `Business KPIs and the updates you follow, in one place — see how the department is doing, then what happened.` |
+| Section switch | Two options, `Business KPIs` and `Updates`; `Business KPIs` is on the left and selected by default; switching sections clears the search text in Updates |
+| Category tabs | Only in `Updates`: `All`, `News`, `Events`, `Notices`; default `All` |
+| Search box | Only in `Updates`, placeholder `Search titles or text`; after entering text, a `Clear search` button appears on the right; pressing Esc also clears it |
+| `Manage subscriptions` | At the far right of the toolbar, in both sections; opens a dialog titled `Manage subscriptions`, see [Manage subscriptions dialog](#3-manage-subscriptions-dialog) |
+
+* The `Business KPIs` section does not show the search box or category tabs.
+* The empty-state cards on the page have no setup entry; `Manage subscriptions` mentioned in the messages refers to the button at the far right of the toolbar.
+* Entering from `Go to insights` in `Work Hub`, from `Back to insights` on a detail page, or with no parameters all land on the default `Business KPIs` section.
+
+## 2. When not connected or content is empty
+
+Both sections need an access token before loading; with no token filled in, both sections show a message, not just one empty section.
+
+| State | What it shows | Button |
+| --- | --- | --- |
+| No access token filled in | `Business KPIs` shows `No source for KPIs yet`, with the description `KPIs share the content library connection with insights. Add an access token under Manage subscriptions first.`; `Updates` shows `Content service not connected yet`, with the description `Add an access token under Manage subscriptions at the top right. Subscribed updates will appear here.` | None; the card points to `Manage subscriptions` in the toolbar |
+| Loading failed | `Business KPIs` still shows `No source for KPIs yet`; `Updates` shows `Could not load subscribed content` and the specific reason, or `Check whether the access token expired, or try again later.` when there is no specific reason | `Retry` |
+| No channel checked in Updates | `No channel selected` / `No channel is selected yet. Choose one under Manage subscriptions.` | None |
+| Nothing published in the content library yet | `Nothing published yet` / `The first published entry will show up here.` | None |
+| No visible metrics | `No business KPI yet` / `Once an administrator adds metrics to the content library, department results and analysis show up here.` | None |
+| Search in Updates has no results | `No matching entries` / `Try another word, or clear the search to see everything.` | `Clear search` |
+
+* When a category tab in `Updates` has no content for the time being, the list area is empty and shows no message.
+* When loading fails, `Retry` also appears on the right of the message card in the `Business KPIs` section.
+
+## 3. Manage subscriptions dialog
+
+`Manage subscriptions` in the toolbar opens a dialog titled `Manage subscriptions`. At the bottom of the dialog, `Cancel` is on the left and `Save` on the right; `Save` is unavailable when the access token is empty or while saving. From top to bottom, the dialog has two parts: `Connection` and `Channels I follow`.
+
+### 3.1 `Connection` section
+
+| Item | Description |
+| --- | --- |
+| Section title | `Connection`; when a saved token exists, `Saved` appears on the right of the title |
+| `Access token` | Password input, masked by default, placeholder `Paste your access token`; ask your administrator for the token. The eye button `Show / hide token` on the right of the input switches between plain text and masked display; pressing Enter in the box also triggers save |
+| `Service URL` | Single-line input. Usually leave it blank; when blank, the default address of the content library is used. Fill it in only when your administrator confirms a change is needed |
+| `Base ID` | English label kept on the interface, with a single-line input. Usually leave it blank; when blank, the default value is used; whether it needs changing is confirmed by your administrator |
+
+* The dialog has no separate test connection button; whether the connection works is checked when you save.
+* Connection details are remembered after saving and appear automatically again when you reopen the dialog (the token is masked by default), so you do not need to enter them again next time.
+* The dialog has no entry to disconnect, clear the token, or sign out of the connection. After clearing the access token, `Save` is unavailable, and pressing Enter in the token box shows `An access token is required`.
+
+### 3.2 `Channels I follow` section
+
+| Item | Description |
+| --- | --- |
+| When it appears | Only when the saved access token can load the channel list; with no token or when channels cannot be loaded, the whole section is not shown |
+| Button on the right of the section title | `Clear all` when everything is selected; otherwise `Select all` |
+| Channel item | Checkbox cards in two columns; each shows the channel name, channel description, and icon; channels are maintained in the content library, and different organizations list different channels |
+| Loading | Shows `Loading…` |
+| No channels to list | Shows `Channels will be listed here once the connection works.` |
+| First subscription | All selected by default when no subscription has been set |
+| Opening again | Shows the last checked result |
+
+* Channel checks only filter the `Updates` section; `Business KPIs` is not affected by channel checks.
+* When no channel is checked, the `Updates` section shows no content and displays `No channel selected`.
+* The channel section has no switch to turn the subscription on or off.
+
+### 3.3 Save messages and errors
+
+| Message | Meaning |
+| --- | --- |
+| `An access token is required` | The access token field is empty |
+| `No access token configured` | There is no access token available yet |
+| `Access token is invalid or expired` | The token is incorrect or has expired; ask your administrator for a new one |
+| `Cannot reach {service URL}: …` | Cannot connect to the service address entered; check the network or ask your administrator to confirm the address |
+| `Data table does not exist (Base or table ID is misconfigured)` | `Service URL` or `Base ID` does not match the content library; confirm with your administrator |
+| `Data service returned HTTP {status code}` | The content library returned another error; you can forward the message to your administrator |
+| `Saved` | Saved successfully; the dialog then closes and the page content refreshes automatically |
+| `Saved on this device; your user settings could not be updated` | It is active on this device, but saving the account settings did not succeed for now; the page also refreshes |
+
+* When loading channels fails, the corresponding red error message from the table above also appears.
+* If reopening the dialog shows only `Channels will be listed here once the connection works.`, the channel list could not be loaded this time; check the access token, `Service URL`, and `Base ID`, or contact your administrator.
+
+## 4. Business KPIs section
+
+Metrics are entered and maintained by an administrator in the content library; the `Insights` interface has no entry to add or edit metrics.
+
+### 4.1 Card layout and content
+
+At the top of the section is one large headline card (pinned items first, then the order set by the administrator); the other metrics are arranged as multiple small cards.
+
+| Element | Meaning |
+| --- | --- |
+| `Pinned` marker | Appears on metrics an administrator has pinned |
+| Department | The department responsible for the metric |
+| Target status | On target shows `On target`; off target shows `{value} off` (for example `0.3 days off`, `12% off`); shown only when the metric has a target and the value can be read |
+| Current period value | The value for the current period, shown by unit as a percentage, days, hours, amount, count, or score; shows `—` when not filled in |
+| Comparison with previous period | Arrow and change range. The arrow direction matches the rise or fall of the value, and whether it is good is judged by the metric's direction: for metrics where higher is better, a rise is an improvement; for metrics where lower is better, a fall is an improvement |
+| Target and owner | One line shows `Target {value}`, followed by `Owner {name}` when an owner is filled in |
+| Short analysis | One sentence written by an administrator; not shown when absent |
+| `Read the analysis →` | Appears at the bottom of the card when an administrator has written a full analysis; selecting it opens the detail page of that metric |
+| `Last {count} periods` | The trend chart of the headline card: percentage metrics show progress toward target, day, hour, and amount metrics show a line, count and score metrics show bars; the target position is drawn only when a target is filled in |
+
+* A small card shows the metric name, a target status dot (`On target` or `{value} off`), the department, the current period value and change, `Target {value}`, `Read the analysis →` when an analysis exists, and a mini trend chart at the bottom.
+* When no target is filled in, the target status is not shown; when the value is empty, it shows `—` and is not treated as 0.
+
+### 4.2 Visibility and empty states
+
+* Which metrics you can see is determined by your roles, not by department: metrics whose visible roles an administrator has limited are shown only to people with those roles; metrics without a role limit are shown to everyone who opens the `Insights` page.
+* For a metric you cannot see in the list, opening its detail link directly shows only `This KPI no longer exists`.
+* Metrics disabled by an administrator are not shown.
+* When there are no visible metrics, it shows `No business KPI yet` / `Once an administrator adds metrics to the content library, department results and analysis show up here.`.
+* The visibility range of metrics only determines which metrics appear on the page; the metric data itself is maintained by an administrator.
+
+### 4.3 KPI detail page
+
+Open it from the KPI card itself or from `Read the analysis →` on the card.
+
+| Area | Content |
+| --- | --- |
+| Back | `Back to insights` at the top left; returns to the default `Business KPIs` section of the Insights page |
+| Metric header | Department (if any), the metric's internal code, `Owner {name}` (if any), `updated {time}` (if any); metric name; when an administrator has limited visible roles, `Visible to roles` and the corresponding roles are also shown |
+| Key numbers | `This period` shows the current period value; `Target` is shown when a target is filled in; `Previous` and the change range are shown when the previous period has data; `On target` or `{value} off` is shown when a target is filled in and the value can be read |
+| Short analysis | One sentence written by an administrator; shown when present |
+| Trend | `Last {count} periods` is shown when period-by-period data exists; percentage metrics also list `Target {value}`, `This period {value}`, and `Previous {value}` |
+| `Analysis` | The full analysis written by an administrator, which may include subheadings, lists, links, and other formatting; when none is written, it shows `No analysis is written for this KPI yet.` |
+
+| State | What it shows | Button |
+| --- | --- | --- |
+| The metric does not exist, is disabled, or is outside your visibility range | All three show the same message without telling them apart: `This KPI no longer exists` / `It may have been deleted, disabled, or it is outside what you can see.` | `Back to insights` |
+| Content service not connected yet | `Content service not connected yet` / `Add an access token under Manage subscriptions at the top right. Subscribed updates will appear here.` | `Back to insights` |
+| Loading failed | `Could not load subscribed content` / the specific reason or `Check whether the access token expired, or try again later.` | `Retry` |
+
+## 5. Updates section
+
+### 5.1 Category tabs
+
+| Tab | Content included |
+| --- | --- |
+| `All` | Content from all followed channels, with no type filter |
+| `News` | News content |
+| `Events` | Event content and team updates |
+| `Notices` | Notice content |
+
+### 5.2 Sorting
+
+The sort dropdown is on the right of the `More updates` or `Search results` heading row, with the placeholder `Sort`.
+
+| Option | Order |
+| --- | --- |
+| `Newest first` | Default. Pinned entries first; the rest by publish time from newest to oldest; entries without a publish time go last |
+| `Oldest first` | Pinned entries first; the rest by publish time from oldest to newest |
+| `By date` | Pinned entries first; the rest by event/effective time from nearest to farthest (events by start time, notices by effective time); news and team updates have no event time and go later |
+
+Under any sort, `Pinned` entries always come first.
+
+### 5.3 Search
+
+* The placeholder of the search box is `Search titles or text`; entering text filters the displayed content immediately, with no need to press Enter.
+* It matches the title, summary, body, channel name, author, and tags, case-insensitive; when multiple words are separated by spaces, every word must match.
+* While searching, the headline and text briefs are not shown; the heading below changes to `Search results`, still followed by `{count} entries` and the sort dropdown; results are listed as small cards in two columns, with only the matched words marked in the title.
+* When there are no results, it shows `No matching entries` / `Try another word, or clear the search to see everything.` and the button `Clear search`.
+* Selecting `Clear search` on the right of the search box or pressing Esc returns to the normal layout.
+
+### 5.4 Layout without search
+
+* Headline card: the first entry after sorting (pinned first). Shows the `Pinned` marker (if any), channel name and publish time, reading time `{minutes} min read` (for non-notices with a reading time), title, summary, and `Read more →`. Each type has its own extra information:
+  * Events: date badge, event time, place, and format, plus the countdown `In {days} days`, `Today`, `Started`, or `Ended`;
+  * Notices: level `FYI`, `Important`, or `Urgent`, effective time, and `Applies to {audience}` when an audience is filled in;
+  * News and team updates: cover image.
+* Up to 4 text briefs appear to the right of the headline, taken from the 2nd to 5th entries after sorting: events show the date, notices show the level and effective time, and news and team updates show the summary or `No summary`.
+* Below is `More updates`: next to the heading are `{count} entries` (counting only entries here, not the headline or briefs) and the sort dropdown; the remaining content is listed as small cards in two columns. Small cards show the channel name, publish time or effective information, title, and a one-line summary.
+* When there are no remaining entries, the whole `More updates` section is not shown.
+* All content is listed at once, with no pagination and no "Load more" button; the page gets longer when there are many entries.
+
+### 5.5 Update detail page
+
+| Area | Content |
+| --- | --- |
+| Back | `Back to insights` at the top left; returns to the default `Business KPIs` section of the Insights page |
+| Event header | Date badge, channel name and publish time, title; three facts are `When`, `Where`, and `Format` (`In person`, `Online`, or `Hybrid`), showing `—` when not filled in |
+| Notice header | Level `FYI`, `Important`, or `Urgent`, channel name and publish time, title; below shows the effective time (for example `November 26`, `December 1 – December 31`, `From December 1`, or `Until December 31`, showing `—` when not filled in); shows `Applies to {audience}` when an audience is filled in |
+| News and team update header | Cover image (uses the category color when there is no image), with channel name, publish time, and title on the image |
+| Meta information | Author, reading time `{minutes} min read`, and tags, shown when present |
+| Summary | Shown above the body when a summary exists |
+| Body | The formatted body; when there is no body, shows `This entry has no body.` |
+| `Open original` | Appears only when the publisher filled in an original link; opens the original in a new tab |
+| `Add to calendar` | Appears only for events and notices. Selecting it directly downloads a calendar file that can be imported into Outlook or a phone calendar; the page shows no confirmation and no "added" message. Events are generated from start to end time (one hour by default when only a start time is filled in), and notices are generated as all-day entries for the effective period |
+| `More from this channel` | Appears when the same channel has 2 or more other entries; lists up to 3; selecting one opens that entry's details |
+
+| State | What it shows | Button |
+| --- | --- | --- |
+| Entry does not exist | `This entry no longer exists` / `It may have been deleted, or the link points at a different content library.` | `Back to insights` |
+| Content service not connected yet | `Content service not connected yet` / `Add an access token under Manage subscriptions at the top right. Subscribed updates will appear here.` | `Back to insights` |
+| Loading failed | `Could not load subscribed content` / the specific reason or `Check whether the access token expired, or try again later.` | `Retry` |
+
+## 6. Relationship with `Insight highlights` in Work Hub
+
+The `Work Hub` home page also has `Insight highlights` at the bottom, showing the same metrics and updates; hovering pauses the carousel, and `Go to insights` in the upper right opens the `Insights` page. For its layout and empty states, see [Work Hub reference](/en/reference/work/workbench/). The access token and channel subscriptions are set only in `Manage subscriptions` on the `Insights` page.

@@ -1,0 +1,198 @@
+---
+title: Process instances reference
+description: "A process page: list, details, starting and copying, followers, favorites, deleting, the three tabs, and Ask Stella."
+sidebar:
+  order: 5
+---
+
+After you open a process on the `Processes` page (see [Process catalog reference](/en/reference/work/process-catalog/)), you land on the list page for that process: the left side lists every run you have started, and the right side shows the content of the one selected; starting, copying, favoriting, and deleting all happen on the right. The UI calls each run an `Instance`; below, this page calls it an "item" in everyday language.
+
+## 1. Page layout
+
+* The page is split into two columns: the item list on the left and the details on the right. The divider between the columns can be dragged to adjust the list width; double-click the divider to restore the default width.
+* When the window is narrow, the list and details show one at a time: after you open an item's details, a `List` bar appears at the top, and pressing Esc also returns to the list.
+* When no item is selected on the right, both the title and the body show `Pick an instance on the left`; `+ New` and `More actions` are still available.
+
+## 2. Left list
+
+### 2.1 Tabs, Sync, and sorting
+
+| Control | Behavior |
+| --- | --- |
+| `Running` / `Finished` | Two tabs, each showing a count; the count shows `—` when it cannot be read. The count is the total number of running and finished items you started under this process and does not change with search or sorting. Items that are paused (state `Suspended`) are under `Running`; items that are terminated (state `Terminated`) are under `Finished`. |
+| `Sync` | Re-reads the tab counts and the current list. |
+| `Newest first` / `Oldest first` | Sort order; the default is `Newest first`, sorted only by start time. After switching, the list reloads and selects the first item. |
+
+### 2.2 Search
+
+* At the top right of the list is a search button; selecting it expands an input box with the placeholder `Search business key`. The business key the UI refers to is the `Subject` entered when starting.
+* Search matches only `Subject` and not the number, process name, or anything else; items without a `Subject` cannot be found. Part of a keyword is enough to match, and the characters in the keyword must appear consecutively in the subject.
+* After clearing the keyword, the full list returns.
+
+### 2.3 List rows
+
+* Each row has two lines: the first line is the title, showing the subject when a `Subject` was entered and the item's number otherwise; the second line is the start time and the `Duration` (the time from start until now).
+* A mark appears at the end of a row only when the state differs from the tab default: items paused under the `Running` tab are marked `Suspended`, and items terminated under the `Finished` tab are marked `Terminated`; normally running and normally completed items show no state mark.
+* Selecting a row highlights it and shows its details on the right.
+* Scrolling down the list loads more automatically: at the end it shows `No more instances`; when more content remains it shows how many items are left; when a chunk fails to load it shows `This chunk did not load.` and `Retry`. When the whole list cannot be read, it shows `Failed to load. Please retry.` and `Retry`.
+
+### 2.4 When there are no items
+
+When the current tab or the current search has no items, the left side shows only a title line, and the center of the right side shows a message with two buttons, `+ New` and `Ask Stella`:
+
+| Situation | Title and message on the right |
+| --- | --- |
+| `Running` tab is empty | `No running instances yet.` and `Start one, or ask Stella how this process works.` |
+| `Finished` tab is empty | `No finished instances yet.` and `Start one — it shows up here once it completes.` |
+| Search has no hit | `No instances match your search.` and `Try another business key, or clear the search.` |
+
+## 3. Right header
+
+After you select an item, the right side shows the following from top to bottom:
+
+| Area | Contents |
+| --- | --- |
+| Title | The item's `Subject`; shows its number when no subject was entered. |
+| Subtitle | The name of the process and the item's number. |
+| `Started` | The time it was started. |
+| `Duration` | How much time has passed since it started; shows `just now` right after starting and `—` when it cannot be read. |
+| `State` | One of `Running`, `Suspended`, `Terminated`, `Completed`; meanings are in the table below. |
+
+| State | Meaning | Tab |
+| --- | --- | --- |
+| `Running` | Moving forward according to the process; may be waiting for someone to handle it or waiting for other steps in the process. | `Running` |
+| `Suspended` | The process is paused; nothing can be handled while paused, and it continues only after an administrator resumes it. | `Running` |
+| `Terminated` | The process ended before finishing and will not continue. | `Finished` |
+| `Completed` | The process reached its end normally. | `Finished` |
+
+On the right of the header is a group of actions:
+
+* `+ New`: opens the new-instance panel to start a new item.
+* `More actions`: a dropdown menu with `Add to favorites` / `Remove from favorites`, `Create from this one`, and `Delete instance`. The menu still opens when no item is selected; `Create from this one` and `Delete instance` are then unavailable, and both act on the selected item; `Add to favorites` acts on the current process and works even when no item is selected.
+* `Ask Stella`: opens the assistant panel for this process; see [Ask Stella](#9-ask-stella).
+
+| Menu item | Effect and result |
+| --- | --- |
+| `Add to favorites` / `Remove from favorites` | Marks this process on this computer; the menu text switches between the two. The desktop currently has no favorites list to view; see [Favorites](#10-favorites). |
+| `Create from this one` | Opens the new-instance panel carrying the subject and form content of the selected item, using the process version that item used; all carried content can be edited; see [Create from this one](#6-create-from-this-one). |
+| `Delete instance` | Deletes the currently selected item. Although it is called "Delete instance", it does not delete the whole process; see [Deleting an item](#7-deleting-an-item). |
+
+## 4. New instance panel
+
+Selecting `+ New` (or `+ New` in an empty state) turns the whole right side into the new-instance panel, with the title `New instance` and the process name below it; in a narrow window the left list is hidden. The close button in the top-right corner of the panel and `Cancel` at the bottom both close the panel without creating anything.
+
+| Item | Description |
+| --- | --- |
+| `Subject` | Optional, up to 200 characters. Placeholder: `Optional — how you will find this instance later.` When filled in, both the list title and the right title show it, and the list search matches only it; when left blank, only the number is shown and the item cannot be found by search. |
+| Start form | The fields that come with the process; which ones are required and their format requirements are defined by the form. |
+| Followers | Button at the bottom of the panel for adding colleagues who need to know about this item; see [Followers](#5-followers). |
+
+At the bottom of the panel, from left to right, are `Cancel`, `Add follower` (changes to `Followers · N` after someone is added), `Create`, and `Ask Stella`.
+
+* Selecting `Create` first checks the start form: if a required field is empty or a format is wrong, the error shows next to that field, the panel stays open, and you can select `Create` again after fixing it.
+* If submitting fails, `Could not create: {message}` appears below the start form (`{message}` is the reason given by the system); the subject, form content, and selected followers are kept, and the panel stays open.
+* While submitting, `Create` cannot be selected again.
+* After creation succeeds, no success message appears: the panel closes, the tab counts and list refresh (the search term in the list is cleared), the new item appears as the first row and is selected, and the right side switches to its `Form` tab.
+
+### 4.1 When the process has no usable start form
+
+The new-instance panel shows a message where the form would be, shows no fields, and has no `Create` button:
+
+| Message | Shown when |
+| --- | --- |
+| First line: `This process has no start form bound.` | The process has no start form bound. |
+| First line: `This process uses an external form, which cannot be rendered here.` | The process uses an external form, which cannot be filled in under `Work`. |
+| Second line: `This process has no usable start form. Start it from the start page with variables, or ask the designer to bind a form.` | Shown in both cases above. |
+
+In this case you cannot start it under `Work`, and the panel has no button or link to the start page: contact the process designer for this process and ask them to bind a form to it; if you cannot resolve it yourself, contact an administrator for help. In the panel you can still fill in `Subject`, add followers, close the panel with `Cancel`, or select `Ask Stella` to ask.
+
+## 5. Followers
+
+* `Add follower` at the bottom of the new-instance panel opens the `Add followers` dialog. The dialog explains: `Followers are notified about this instance and can find it in their own list.`
+* The search box placeholder is `Search by name or email`, finding people by name or email; when nobody matches it shows `No matching people.`, and when the search fails it shows `Search failed. Please try again.`
+* Selecting a person in the search results adds them as a follower: the dialog stays open so you can keep finding people. Selected people appear above the search box, and the remove button next to a name has the tooltip `Remove follower`; people already selected show as selected and cannot be added twice.
+* `Done` only closes the dialog; the selected people are kept. The button at the bottom of the panel then changes to `Followers · N` (N is the number selected); selecting it again lets you add or remove more.
+* The page itself does not show the list of added followers, and there is no entry to find items by follower; followers are submitted with the item when it is created, and after creation the page has no entry to change followers.
+
+## 6. Create from this one
+
+* The entry is `More actions` › `Create from this one`; it is unavailable when no item is selected.
+* The panel that opens is the same as the new-instance panel, with one extra line at the top: `Values from this instance are filled in — adjust them before creating.`
+* What is carried over: the item's `Subject`, and the item's filled content, field by field according to the start form.
+* Process version: `Create from this one` uses the process version the item used and does not switch to a newer one; a normal `+ New` uses the latest version of the process.
+* All carried content can be edited, and followers can be selected again; after selecting `Create`, it behaves the same as a normal start: the panel closes, the list refreshes, and the new item is selected.
+
+## 7. Deleting an item
+
+Selecting `More actions` › `Delete instance` opens a confirmation dialog. It deletes the currently selected item, not the whole process, and does not affect the cards in the process catalog.
+
+* The dialog title is `Delete this instance`, and above the body it shows `Instance` and the item's title (`Subject`, or the number when no subject was entered).
+* The body is one of two, depending on the item's current state:
+  * Still running: `This instance is still running. Deleting terminates it and removes its history — this cannot be undone.`
+  * Already finished: `This instance has ended. Deleting removes its history — this cannot be undone.`
+* The buttons are `Cancel` and `Delete`; while `Delete` is running, neither button can be selected.
+* Consequences: a running item is terminated immediately, and its form content and handling records are removed along with it; a finished item has its history removed. Neither deletion can be undone.
+* After deletion succeeds, the dialog closes, the current selection is cleared, and the tab counts and list reload: when the list still has other items the first one is selected automatically, and otherwise it enters the empty state; no success message appears.
+* If the item was already deleted by someone else, it shows `This instance no longer exists; refreshing the list will update it.`; the list does not update automatically, and shows the latest list only after you select `Sync`. Other failures show `Delete failed. Please retry.`
+
+## 8. The three tabs: `Form`, `History`, `Discussion`
+
+After you select an item, the three tabs sit below the right header. Switching the selected item returns the tab to `Form`.
+
+| Tab | Contents |
+| --- | --- |
+| `Form` | The start form filled in when starting, shown read-only: all fields are visible but cannot be edited, and there is no submit entry. To handle tasks inside the item, go to Inbox; see [Task details and handling reference](/en/reference/work/task-detail/). |
+| `History` | The steps the item has been through, in two views, `Timeline` and `Diagram`; when there are handling steps, the tab title shows the step count beside it. |
+| `Discussion` | Communication with colleagues about this item; a small dot appears beside the tab title when there are comments. |
+
+### 8.1 When `Form` has no content
+
+When the start form cannot be shown, the center of the tab shows two lines of message, with one shared line below:
+
+| Message | Shown when |
+| --- | --- |
+| `This process has no start form bound.` | The process has no start form bound. |
+| `This process uses an external form, which cannot be rendered here.` | The process uses an external form. |
+| `Open History to see the steps it went through.` | Shown in both cases above. |
+
+### 8.2 `History`
+
+When you switch to `History`, a `Timeline` / `Diagram` switch appears on the right end of the tab row, with `Timeline` as the default.
+
+* `Timeline`: lists the process start, process end, and each human step by time; start and end are shown as `Process started` and `Process ended`; steps carry the state `Current`, `In progress`, or `Cancelled`; time rows consist of `Submitted` / `Created` / `Started` / `Ended` plus the specific time, and human steps also carry `Duration`; when an assignee's name cannot be found, their account is shown, and steps nobody has handled show `Unassigned`.
+* When `Timeline` has no content it shows `No human steps to show.`; when handling records cannot be read it shows a `Could not read the handling history` message, and you can look again later.
+* `Diagram`: draws the steps of this process, highlighting the human step currently waiting to be handled and dimming steps not yet reached; a finished item no longer highlights any step.
+* Selecting a human step in `Diagram` opens a small card for that step: step name, state (`In progress`, `Cancelled`, or `Done`), `Round {n}` when the same node was handled more than once, the corresponding time, `Duration`, and `Assignee`; when there are no handling records it shows `No handling records for this step yet.` The `Close` in the top-right corner of the card collapses it.
+* When the diagram cannot be read it shows `The diagram for this process is unavailable.`
+
+### 8.3 `Discussion`
+
+* Comments are shown as bubbles in time order, with your own comments and others' comments on separate sides; others' comments carry a name; comments on the same day show the date only once. Below each comment is the human step it belongs to (marked `Process level` when it does not belong to a step) and the send time.
+* Switching to `Discussion` refreshes once; while you stay on the `Discussion` tab and the item is still running, comments update automatically without a manual refresh; after you leave the `Discussion` tab or the item has finished, they no longer update automatically.
+* When there are no comments it shows `No comments yet.`; when comments cannot be read it notes that reading comments failed, and you can look again later.
+* The input box appears at the bottom of the tab only when the item currently has human steps waiting for someone to handle. The placeholder is `Write a comment…`, the hint at the bottom is `Enter sends · Shift+Enter for a new line`, and the bottom-right button is `Send`; it cannot send when the content is empty or while sending.
+* When sending fails it shows `Could not send the comment. Please retry.`, and the written content stays in the input box.
+* When there is no input box, the bottom of the tab shows only a read-only note:
+  * The item is still running but has no human step waiting right now: `This process has no open user task right now — the engine only accepts comments on user tasks.`
+  * The item has finished: `This process has finished; comments are read-only.`
+
+## 9. Ask Stella
+
+* The entry is the `Ask Stella` button in the right header, at the bottom of the new-instance panel, and in the center of empty states. When opened, the assistant panel shows side by side with the list or floating, and can be collapsed.
+* On first open it shows three suggested questions; selecting one sends it: `Which items of this process are running?`, `Where have the latest items got to?`, and `What will starting a new item ask for?`; you can also ask in the input box (placeholder `Ask something…`), and `Stop` is available while generating.
+* It can read the items you started in this process: how many are running, how many have finished, an item's start time, which step it is currently waiting at, which steps have been handled, the latest comments, and the upcoming steps and which fields the start form asks for.
+* Several buttons may appear below an answer: the item name (selecting it selects that item on the left), `Fill in the form for me` (fills the content into the start form of the new-instance panel; you still select `Create` yourself), `Open process catalog`, and `Open my tasks`.
+* It only provides explanations and drafts and does not start, submit, approve, or change anything for you. Answers carry a `Preview` badge; when the assistant is temporarily unavailable, it first gives an answer based on the information on the page.
+
+## 10. Favorites
+
+* `Add to favorites` in `More actions` acts on the current process, not on a single item; after adding, the menu item changes to `Remove from favorites`, and selecting it once more removes it.
+* Favorites are only a mark in the browser on this computer and are not carried over to another computer or browser.
+* The desktop currently has no favorites list or filter by favorites; the only favorite state you can see in the UI is the menu text switching in `More actions`.
+
+## Related reading
+
+* [Process catalog reference](/en/reference/work/process-catalog/): what you see on the `Processes` page before entering this page.
+* [How to find a process you can start](/en/howto/work/process/): finding a process you can start from the `Processes` page and entering its list.
+* [How to start, copy, and manage processes](/en/howto/work/process-instances/): steps for starting, copying, favoriting, and deleting.
+* [Task details and handling reference](/en/reference/work/task-detail/): handling an item in Inbox after it reaches you.

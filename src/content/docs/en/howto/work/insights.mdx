@@ -1,0 +1,78 @@
+---
+title: How to view business KPIs and company updates
+description: Set up Insights once, then read business KPIs and updates, and add events or notices to your calendar.
+sidebar:
+  order: 9
+---
+
+`Insights` puts department metrics and the updates you follow on one page. Complete the subscription setup once; from then on, open it every day to see metrics and read updates, and add events or notices to your calendar when needed. For a full description of each area, see [Insights reference](/en/reference/work/insights/).
+
+## Prerequisites
+
+* You have asked your administrator for the content service `Access token`. `Business KPIs` and `Updates` share the same token.
+* If your administrator asked you to also fill in `Service URL` or `Base ID`, you have confirmed both values with your administrator; if the administrator did not mention them, leave them blank.
+
+## Set up subscriptions the first time
+
+This step is needed only once; after that, opening `Insights` shows everything directly.
+
+1. Open `Work` from the top app menu (the nine-dot grid), then select `Insights` in the left navigation.
+2. Select `Manage subscriptions` at the top right of the page to open the `Manage subscriptions` dialog.
+3. Paste the token from your administrator into the `Access token` field, taking care not to include extra spaces; select the eye button `Show / hide token` to the right of the input to check that the whole token was copied.
+4. `Service URL` and `Base ID` usually need no changes; when left blank, default values are used; fill them in only when your administrator explicitly asks.
+5. Select `Save`. After the dialog closes, `Business KPIs` starts showing metrics; if no channel is selected yet, `Updates` shows `No channel selected`.
+6. Select `Manage subscriptions` again. This time `Channels I follow` appears at the bottom of the dialog; select the channels you want to view; to select or clear all at once, select `Select all` or `Clear all`.
+7. Select `Save` to close the dialog, and `Updates` starts showing content from the channels you follow.
+
+**Expected result**
+
+* The page no longer shows `Content service not connected yet` or `No source for KPIs yet`.
+* Opening `Insights` later does not require entering the token again; to adjust channels, go to `Manage subscriptions` again, make the changes, and select `Save`.
+
+:::note
+If saving shows `Access token is invalid or expired`, `Cannot reach {service URL}: …`, or `Data table does not exist (Base or table ID is misconfigured)`, first check whether the token and service address were copied in full; if it still does not work, send the messages to your administrator. Whether `Base ID` needs changing is also up to your administrator's answer.
+:::
+
+## View business KPIs
+
+1. On `Insights`, confirm that `Business KPIs` is selected at the top (it is the default).
+2. Read the card's value for this period, `On target` or `{value} off`, `Target {value}`, the owner, and `Last {count} periods`; for a one-sentence conclusion first, read the short analysis on the card.
+3. Select the card itself or `Read the analysis →` to open the metric detail page.
+4. On the detail page, read the numbers and changes for `This period`, `Target`, and `Previous`, and look down for `Last {count} periods` and `Analysis`.
+5. When done, select `Back to insights` at the top left to return to the list.
+
+**Expected result**
+
+* You only see metrics related to your role; when there are no visible metrics, the page shows `No business KPI yet`.
+* If you open a metric and it shows `This KPI no longer exists`, it has been deleted, disabled, or is outside what you can see; contact your administrator to confirm.
+
+## Read updates
+
+1. At the top of `Insights`, switch to `Updates`.
+2. Narrow down with the category tabs: `All`, `News`, `Events`, `Notices`.
+3. In the sort dropdown to the right of the `More updates` heading, choose `Newest first`, `Oldest first`, or `By date`.
+4. To find specific content, enter a keyword in the search field (words in the title or body both work); results appear immediately under `Search results`; if nothing is found, try another word or select `Clear search`.
+5. Select any entry to open its detail page.
+6. When done, select `Back to insights` at the top left to return to the list.
+
+**Expected result**
+
+* Without a search, the top shows one headline entry and up to 4 short entries on the right, followed by `More updates` and all remaining content; the list shows everything at once with no paging.
+* When a search has no results, it shows `No matching entries`; select `Clear search` to restore all content.
+
+## Add an event or notice to your calendar
+
+1. Open the detail page of an `Events` or `Notices` entry and check `When`, `Where`, and `Format`, or the effective time and `Applies to {audience}`.
+2. Select `Add to calendar` above the body; the browser downloads a calendar file.
+3. Open the file with Outlook, your phone calendar, or a similar app, and save the appointment as prompted.
+
+**Expected result**
+
+* Events are added to the calendar from start to end time (one hour by default when no end time is entered), and notices are added as all-day entries for their effective period.
+* The page does not show a confirmation dialog or an "Added" message; whether it worked is shown by whether the appointment appears in your calendar.
+* News and team updates have no `Add to calendar` button. When `Open original` appears on a detail page, select it to open the publisher's original link in a new tab.
+
+## Related reading
+
+* [Insights reference](/en/reference/work/insights/): full description of the Manage subscriptions dialog, Business KPIs, and Updates.
+* [How to plan your day in Work Hub](/en/howto/work/workzone/): `Insight highlights` on the `Work Hub` home also cycles through metrics and updates.

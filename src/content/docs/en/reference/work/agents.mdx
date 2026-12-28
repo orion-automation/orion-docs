@@ -1,0 +1,222 @@
+---
+title: Agents reference
+description: "The Agents catalog and chat: finding agents, replies, cards, History, New chat, and what is saved on this device."
+sidebar:
+  order: 6
+---
+
+Agents is where you talk with agents in the Work module. It has two pages: the catalog page and the chat page. The sections below list what you see in each area of the page, what it means, and what happens when you select it. For concepts and design considerations, see [About agents](/en/bestpractices/aboutagent/).
+
+## 1. Agents catalog page
+
+The catalog page lists the agents the current account can chat with; the name shown on the page is always `Agents`.
+
+### 1.1 Page header
+
+| Element | Description |
+| --- | --- |
+| Title `Agents` | Page title. |
+| `{count} agents available for chat` | A line below the title showing the total number of agents the current account can chat with. |
+| `Search agents` | Searches by agent name, description, and first tag, case-insensitive; does not match skill names or version numbers. The `×` on the right of the input box (clear search) or the `Esc` key clears the search. Search filters only the cards under `All` and `Favorites`; it does not affect `Recently used` above, and the total in the header does not change with the search. |
+| `Sync` | Reloads the agent list; newly published or authorized agents appear after syncing. The button is unavailable while loading. If loading fails, the card area shows `Could not load agents. Click to retry`; select this text to try again. |
+
+### 1.2 Which agents appear
+
+| Condition | Description |
+| --- | --- |
+| Published | Agents still in draft do not appear. |
+| Chat enabled | Agents that can only be called by process nodes do not appear. |
+| You have permission | Your group is authorized, or this agent is authorized directly to you. |
+| Built-in assistant Stella is not included | The built-in assistant Stella in the input box on the Work Hub home page is not listed in this catalog. |
+
+### 1.3 Recently used
+
+| Item | Description |
+| --- | --- |
+| When it appears | Sits below the search bar and above the tabs; an agent is recorded once you have opened its chat page. The whole section is hidden when there are no records. |
+| Count and order | Shows up to 4, most recently opened first. |
+| Affected by search and tabs | No; the section stays visible when switching between `All` and `Favorites` or typing a search term. |
+| Card contents | Name, description (shows `This agent has no description yet.` when empty), and `Open`; no heart favorite, tag, or version number. |
+
+Select a card to open that agent's chat page.
+
+### 1.4 `All` and `Favorites`
+
+| Tab | Meaning of the number on the tab | What it shows |
+| --- | --- | --- |
+| `All` | Total number of agents you can chat with now | All available agents. |
+| `Favorites` | Number of agents favorited in this browser on this computer | Agents you have favorited, newest first. |
+
+* The heart in the top-right corner of a card is the favorite switch: selecting the heart only toggles the favorite state, without leaving the catalog page or opening a chat; select it again to remove it from favorites.
+* Favorites are stored only in this browser on this computer and do not sync with your account to other devices; favorites added on your phone do not show on this computer, and the reverse is also true.
+* When `Favorites` is empty or a search in `Favorites` has no results, `No favorite agents yet` is shown.
+
+### 1.5 Catalog card contents
+
+| Area | Description |
+| --- | --- |
+| Name | The name of this agent. |
+| Description | A one-line introduction; when empty, `This agent has no description yet.` is shown. |
+| Tag | When there is a tag, only the first one is shown. |
+| Version | Shown when there is a version; a version starting with a number is prefixed with `v`, for example `v2`. |
+| Heart | Favorite switch. |
+| `Open` | Select `Open` or anywhere on the card other than the heart to open this agent's chat page. |
+
+### 1.6 Empty states and load failures
+
+| Situation | What the page shows |
+| --- | --- |
+| No agents are available, or a search on the `All` tab has no results | `No agents available yet` |
+| Nothing favorited yet, or a search on the `Favorites` tab has no results | `No favorite agents yet` |
+| The agent list could not be loaded | The card area shows `Could not load agents. Click to retry`; select it to retry |
+
+## 2. Chat header and new conversation
+
+On an agent's chat page, the header is at the top, the conversation is in the middle, and the input box is at the bottom.
+
+| Header element | Description |
+| --- | --- |
+| Name and second line | Next to the icon is the agent name; the second line is its short description, or `{count} skills` (the number of configured skills) when there is no description. |
+| `About` | Toggle button that expands or collapses the skills panel on the left; see [About](#61-about). |
+| `Process cards` | Opens the `Process cards` window; when this agent has started processes on this computer, the button shows a count badge. |
+| `History` | Opens the `History` window. |
+| `New chat` | Clears the conversation on screen and starts a new conversation; see [New chat](#64-new-chat). |
+
+In a new conversation (no messages sent yet), the conversation area shows the agent name and `Tell me what you need and I will move it forward.` in the center, with up to 3 suggested question buttons below:
+
+| Suggested question | Description |
+| --- | --- |
+| `What can you do for me?` | Always the first button. |
+| Skill name button | Each of the first two skills configured for this agent gets one button, and the button text is the skill name itself; when there are no skills, only the first button appears. |
+
+Selecting a suggested question sends it immediately; it is not just placed in the input box. Entering the chat page from the catalog or refreshing the page always starts a new conversation and does not continue the previous one automatically; to continue an earlier conversation, open it from `History`.
+
+## 3. Input box and sending
+
+| Element | Description |
+| --- | --- |
+| Placeholder | `Tell me what you need… (Enter to send, Shift+Enter for a new line)`. |
+| Input box | Accepts multiple lines; no character limit. |
+| Keys | `Enter` sends; `Shift+Enter` starts a new line. When using an input method to choose characters, `Enter` only confirms the candidate and does not send the message. |
+| Send button | Circular up-arrow button; shown gray and unavailable when the input is empty, a reply is being generated, or this agent is not configured yet and cannot chat for now. |
+| Stop button | While a reply is being generated, the send button changes to a circular stop icon (`Stop`). Selecting it stops generation immediately; content already generated is kept and does not count as a failure, and the step in progress shows `Cancelled: {name}`. Pressing `Enter` during generation does not send. |
+| Attachments | This chat page has no attachment entry; images and files cannot be uploaded. |
+
+`@` other agents:
+
+| Item | Description |
+| --- | --- |
+| Entry | The `@ agent` button at the bottom left of the input box; typing `@` in the input box also opens the candidate list, with the same title `@ agent`. |
+| Candidates | Agents available to the current account other than the agent you are chatting with; candidates can be filtered by name, description, and tag. When there is no one to select, `No agents available` is shown; when the filter has no match, `No matching agents` is shown. |
+| Selected items display | A selected agent appears as a `@name` tag above the input box; select the × on the tag to remove it. Up to 3 can be selected at once; any over the limit is not added. |
+| After sending | Each `@`-mentioned agent answers under its own name; when several are mentioned at once, they answer one after another in mention order, and the current agent then combines them into one final reply. When no other agent is `@`-mentioned, the current agent answers. |
+
+## 4. Replies, progress, and copy
+
+Your question appears in a bubble on the right with a time below it; the agent's reply is laid out directly on the page and can include headings, lists, tables, and other formatting. Status lines sometimes appear above a reply, showing which skills this agent is running for you (such as looking up information or starting a process) and the result of each step.
+
+| Progress text | Meaning |
+| --- | --- |
+| `Working on it…` | Still thinking; the reply text has not started to appear. |
+| `Working: {name}` | Running the skill named `{name}`. |
+| `Done: {name}` | Skill `{name}` has finished. |
+| `Started, waiting: {name}` | The process started by the skill has begun and is now waiting for a person to handle. |
+| `Cancelled: {name}` | You selected stop and this step was interrupted. |
+| `Failed: {name}` | This step did not succeed; the agent explains why in plain business terms in its reply. |
+
+| Item | Description |
+| --- | --- |
+| `Copy` | When a reply is complete and has text, `Copy` and the time appear below it. Selecting `Copy` copies the reply text to the computer clipboard; the button briefly becomes `Copied`, then returns to `Copy`. Replies with only cards and no text do not show `Copy`. |
+| `That did not go through.` | Shown in place of the reply when generation fails, immediately followed by `Retry`; no specific reason is shown (for example, an unstable connection or a temporarily unavailable service). Selecting `Retry` replaces this failed reply and asks again with the original question (including anyone `@`-mentioned at the time), without adding another question from you. |
+| The send button stays gray | When this agent is not configured yet and cannot chat for now, the send button stays unavailable and pressing `Enter` does nothing, with no message on the page; in this case, contact an administrator to check this agent's settings. |
+| `This agent's configuration could not be read.` | Shown in the conversation area when this agent has been deleted, you no longer have permission to use it, or its information cannot be read for now. Enter again from the catalog, or contact an administrator to confirm whether this agent is published and authorized to you. |
+
+## 5. Cards in replies
+
+### 5.1 Process cards
+
+When a skill of this agent actually starts a process for you, a process card appears in that reply.
+
+| Card content | Description |
+| --- | --- |
+| Name and status | The process (or the skill that started it) is on the left, and the current status is on the right; see the table below. |
+| Current activity | The step the process is at now; not shown after the process ends. |
+| Time | Shows the start time; once ended, shows the period from start to end. |
+| `Handle it` | Appears only when the status is `Waiting for you` and it is actually your turn. Selecting it goes to `Inbox` and goes directly to the corresponding to-do task. |
+
+| Status | Meaning |
+| --- | --- |
+| `Reading process status…` | Just appeared; reading the latest status. |
+| `Running` | The process is moving forward automatically; you do not need to act for now. |
+| `Waiting for you` | The process is at a step that needs a person, and it is your turn. |
+| `Waiting for a person` | The process is at a step that needs a person, waiting for someone else; it is not your turn yet. |
+| `Process finished` | This process has finished. |
+| `Process suspended` | This process is paused and needs an administrator to resume it. |
+| `No longer exists` | The record of this process no longer exists (for example, it was cleaned up or deleted). |
+
+While the process has not ended, the card status updates automatically and does not need to be refreshed manually; when an update fails, the last shown status is kept. On a process card in the conversation, nothing is selectable except `Handle it`; while the process is waiting for someone else, only `Waiting for a person` is shown and `Handle it` does not appear. If this process already produced a result card in the same reply, this process card is not shown again.
+
+### 5.2 Result cards
+
+Appears when a process started by a skill finishes normally and that skill has a result card configured, showing the outcome of this handling; in the same reply it replaces the corresponding process card.
+
+| Card content | Description |
+| --- | --- |
+| Title | The title set by the skill; when none is set, `Result` is shown. Small text to the right of the title is the name of this skill. |
+| Field rows | Each row has the field name on the left and the field value on the right, for example order number, status, amount, supplier, delivery date, and notes. |
+| Status tags | Status-type fields appear as small colored tags; common ones are `Created`, `Pending`, `In progress`, `Approved`, `Completed`, `Rejected`, `Cancelled`, and `Failed`. |
+| Main field | The item most often copied from the card (usually an identifier such as an order number). Select its value to copy it; the value briefly changes to `Copied`. |
+
+Amounts are shown with a currency symbol and thousands separators, and dates are shown as year-month-day. Result cards have no buttons and cannot be used to fill in forms; when you need to fill in or approve something, use `Handle it` on the process card to go to Inbox and handle it there. Result cards are stored on this computer along with the conversation and are still there when you reopen an old conversation.
+
+## 6. Top buttons
+
+### 6.1 `About`
+
+`About` is a toggle button: selecting it expands an information panel on the left of the page, and selecting it again collapses it.
+
+| Item | Description |
+| --- | --- |
+| Heading | `What it can do for you`. |
+| Content | The list of this agent's skills, each showing the skill name and a one-line description. |
+| When there are no skills | `No skills available yet.` is shown. |
+| Shows the description | No; the description is on the second line of the header (when there is no description, the skill count is shown there). |
+| Can it be changed | Read-only; skills and descriptions cannot be changed here. Colleagues with design permission adjust skills in `Build`. |
+
+### 6.2 `Process cards`
+
+| Item | Description |
+| --- | --- |
+| Window | Title `Process cards`, with `Close` at the bottom right; selecting outside the window or pressing `Esc` also closes it. |
+| Content | Process records this agent has started on this computer, newest first, up to 30 kept. Each shows name, status, current activity, and time, like a process card in the conversation; `Handle it` appears when it is your turn. |
+| Status updates | Card status updates automatically. |
+| `Remove` | Only removes this record from this list: it does not end, cancel, or delete the process itself. A running process keeps running and can still be found later in Inbox or Processes. No confirmation; once removed, it cannot be restored. |
+| Empty state | `This agent has not started any process yet`. |
+| Relation to the conversation | This window is only for viewing and jumping to handle; cards in the list cannot be put back into the conversation. |
+
+### 6.3 `History`
+
+| Item | Description |
+| --- | --- |
+| Window | Title `History`, with `Close` at the bottom right. |
+| Content | Past conversations with this agent saved on this computer, most recently updated first, up to 10 kept. Each shows a title and update time; the title is the first question in the conversation (truncated if too long). |
+| Open one | Select the title area; the conversation is restored in the conversation area and the window closes. If a reply is being generated at the time, it stops first. What is restored includes the questions, answers, and cards at the time; progress lines are not kept. |
+| Trash can icon (`Delete conversation`) | Deletes this conversation immediately, with no confirmation and no restore. If the one being deleted is the conversation currently open, the conversation area clears immediately and a new conversation starts. Deleting a conversation does not affect processes, to-do tasks, or results already started. |
+| Empty state | `No past conversations`. |
+
+### 6.4 `New chat`
+
+Selecting `New chat` immediately stops a reply being generated (if any), clears the conversation on screen, and starts a new conversation. `New chat` does not delete history: earlier conversations with content remain in `History`. A new conversation is recorded in `History` only after the first message is sent; an empty conversation with no messages is not saved.
+
+## 7. Where records are stored and how many are kept
+
+| Record | Where it is stored | How many are kept |
+| --- | --- | --- |
+| Conversations and `History` | In this browser on this computer | Up to 10 per agent |
+| `Process cards` list | In this browser on this computer | Up to 30 per agent |
+| Favorites | In this browser on this computer, saved separately for each signed-in account | No limit (the number of favorites is shown on the page) |
+| `Recently used` | In this browser on this computer, saved separately for each signed-in account | Up to 4 shown in the catalog |
+
+These records are stored only in this browser on this computer and do not sync with your account to other computers, other browsers, or your phone. After switching to another computer or browser, or clearing browser data, these records are no longer visible and cannot be recovered. Processes already started, to-do tasks, and handling results do not depend on these records; on another device you can still find and handle them in `Inbox` and `Processes`.
+
+When you sign in with a different account in the same browser on the same computer, Favorites and `Recently used` are kept separate for each account; conversations, `History`, and the `Process cards` list are not separated by account, so records left by a previously signed-in account may be visible—keep this in mind when sharing a computer.
