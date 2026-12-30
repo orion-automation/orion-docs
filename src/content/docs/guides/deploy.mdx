@@ -1,124 +1,758 @@
 ---
-title: "使用Docker快速部署"
-description: "通过Docker Compose快速部署体验ORION EE企业版"
+title: "ORION EE Docker 部署指南"
+description: "使用 Docker Compose 在 Linux 服务器上部署 ORION EE 企业版及分析服务，连接数据库并通过 Nginx 提供统一入口。"
 ---
-import { Steps, Aside } from '@astrojs/starlight/components';
 
-本指南介绍如何使用 Docker 安装和运行 ORION EE 企业版。
+本指南介绍如何使用 Docker Compose 在一台 Linux 服务器上部署 ORION EE 企业版。你将导入四个镜像、连接主库和分析库，最后通过 Nginx 访问 ORION，完成一次流程办理和历史分析。
 
-## **前提条件**
+四个服务均由 Docker Compose 管理。浏览器只需访问 Nginx 的地址。
 
-> 安装 ORION EE企业版之前, 请确保你的机器已满足最低安装要求：
+> **安装范围**
 >
-> - CPU \>= 2 核
-> - RAM \>= 4 GB
-> - 磁盘空间 \>= 10 GB（视日志保留策略）
+> 本文用于全新安装。开始前，请准备与发行版本匹配的安装介质、数据库账号、ORION 登录账号和产品许可。已有业务数据的环境请先备份并按对应版本的升级说明操作。
+
+## 前提条件
+
+准备一台 Linux 应用服务器和一个可写的数据库实例。本文以 PostgreSQL 16 为例，数据库独立部署，不包含在下列四个镜像中。
+
+| 组件 | 镜像仓库名示例 | 端口 | 用途 |
+| --- | --- | --- | --- |
+| Nginx | `nginx` | 80 | 提供统一访问地址，将页面和 API 请求转发到对应服务 |
+| ORION 主引擎 | `eorion-camunda-ee-docker` | 8080 | 提供 Web 页面和流程引擎，连接主库 `eorion` |
+| Java 分析服务 | `activity-analysis-service` | 8081 | 读取引擎历史数据，调用 Python 服务，连接分析库 `activity_analysis` |
+| Python 分析服务 | `activity-analysis` | 8000 | 执行流程分析计算，与 Java 分析服务共享临时文件 |
+
+- 安装并启动 Docker Engine，安装 Docker Compose v2。当前用户应有权运行 Docker 命令。
+- 预留一个供浏览器访问的端口，默认 80。8080、8081 和 8000 仅在 Compose 网络内使用。
+- 准备 Bash、curl 和文本编辑器。数据库初始化及验收示例使用 `psql`。
+
+Docker 基础安装最低配置为 2 核 CPU、4 GB 内存和 10 GB 磁盘空间。四服务同机部署建议至少准备 8 GB 内存，并按分析任务规模和日志保留周期预留额外资源。
+
+在应用服务器的 Bash 终端中检查环境。
+
+```bash
+uname -m
+docker version
+docker compose version
+df -h "$HOME" "$(docker info --format '{{.DockerRootDir}}')"
+ss -lnt | grep ':80 ' || true
+```
+
+确认 Docker 客户端和服务端均可用，Compose 为 v2，磁盘空间能同时容纳归档、解压后的镜像和运行日志。`x86_64` 对应 `linux/amd64`，`aarch64` 对应 `linux/arm64`。如果已有服务监听 80，请将下文的 `"80:80"` 改为 `"18080:80"`，并在所有通过 Nginx 访问的地址中加上 `:18080`。
 
 ## 加载镜像
 
-<Steps>
-1. **准备资源** 通过官网渠道获取最新版本的 `eorion-camunda-ee` 镜像压缩文件。压缩文件为 `.tar` 格式，仅支持 Docker 引擎。
+从 ORION 官网的 **Download** 页面获取同一发行版本配套的 Nginx、ORION 主引擎、Java 分析服务和 Python 分析服务镜像。根据服务器架构选择安装介质，保留下载包中的版本说明和校验文件。
 
-1. **加载镜像** 将镜像加载至本地 Docker 环境：
-   ```bash
-   docker load -i eorion-camunda-ee-x.y.z.tar
-   ```
-2. **验证结果** 验证镜像是否加载成功，并查看镜像名称与标签（tag）：
-   ```bash
-   docker image ls
-   ```
-
-</Steps>
-
-## 配置与启动服务
-
-请参考项目中的 compose.yml 文件，调整必要的环境变量，并使用 Docker Compose 启动服务。
-
-```yaml title="compose.yml"
-services:
-  eorion:
-    image: <image-name>
-    container_name: eorion-camunda
-    ports:
-      - 8080:8080
-    restart: always
-    environment:
-      - EORION_CONFIG_NOCODB_URL=<nocodb 的完整 URL，如需连接>
-      - EORION_CONFIG_NOCODB_TOKEN=<nocodb 的访问令牌，如需连接>
-      - EORION_CONFIG_METABASE_URL=<metabase 的完整 URL，如需连接>
-      - EORION_CONFIG_META=<达芬奇AI功能及Dify的配置，如需连接>
-      - SPRING_DATASOURCE_URL=<数据库 JDBC 完整地址>
-      - SPRING_DATASOURCE_USERNAME=<数据库用户名>
-      - SPRING_DATASOURCE_PASSWORD=<数据库密码>
-      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=<JDBC 驱动的完整类名>
-```
-
-> - 请根据实际部署环境，替换上述 \<...\> 占位符内容。
-> - 数据库推荐：H2（内嵌，仅测试用）、PostgreSQL、MySQL
-
-## 启动服务
-
-在配置完成后，使用以下命令启动服务：
+### 1. 准备部署目录
 
 ```bash
-docker-compose -f compose.yml up -d
+umask 077
+mkdir -p "$HOME/orion"/{images,nginx}
+cd "$HOME/orion"
 ```
 
-服务启动成功后，即可通过浏览器访问 http://localhost:8080 使用 ORION EE企业版。
+将镜像归档上传到 `images/`。若提供了 `SHA256SUMS`，先保留原文件名，在校验文件所在目录执行 `sha256sum -c SHA256SUMS`，确认各项均为 `OK`。以下命令均在 `$HOME/orion` 执行，除非另有说明。
 
-## 关于附加组件能力的配置
+### 2. 导入镜像
 
-compose文件中以下配置项目依赖于nocoDB，Metabase和Dify的安装部署。如果你需要使用它们的能力，则需要在安装 ORION 之前完成它们的安装及必要配置。
+按实际下载形式选择一组命令。示例中的文件名应替换为 `ls -lh images/` 显示的文件名。Docker 可直接加载 `.tar` 或 `.tar.gz` 镜像归档。
 
-```yaml title="compose.yml"
-environment:
-      - EORION_CONFIG_NOCODB_URL=<nocodb 的完整 URL，如需连接>
-      - EORION_CONFIG_NOCODB_TOKEN=<nocodb 的访问令牌，如需连接>
-      - EORION_CONFIG_METABASE_URL=<metabase 的完整 URL，如需连接>
-      - EORION_CONFIG_META=<达芬奇AI功能及Dify的配置，如需连接>
+**四个独立镜像包**
+
+```bash
+docker load -i images/nginx.tar.gz
+docker load -i images/eorion-camunda-ee-docker.tar.gz
+docker load -i images/activity-analysis-service.tar.gz
+docker load -i images/activity-analysis.tar.gz
 ```
 
-**关于NocoDB**
+**包含四个镜像的合并包**
 
-NocoDB 在 ORION 平台中承担着低代码数据建模与数据服务自动化的关键角色。
+```bash
+docker load -i images/orion-images.tar.gz
+```
 
-其主要功能是为 ORION 提供一个可视化的数据表建模环境，并**自动生成对应的数据操作 REST API**，从而让开发者和技术工程师能够快速构建、管理和调用业务数据对象。
+### 3. 确认镜像名称与标签
 
-你可以在[这里](https://nocodb.com/docs/self-hosting/installation/docker-compose)查看最新的NocoDB的快速安装指南。安装完成后，记录 NocoDB 服务的完整访问地址（URL），并在 NocoDB 中生成一个[**API Token**](https://nocodb.com/docs/product-docs/account-settings/api-tokens)，将其填入 ORION 的安装配置参数，以便系统完成连接。
+```bash
+docker image ls --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}'
+```
 
-**关于Metabase**
+记录四条 `Loaded image` 对应的完整名称和标签。若输出为 `nginx:alpine`，对应的配置就是 `image: nginx:alpine`。其他三个镜像的标签可能各不相同，请逐项核对。本文中的 `ENGINE_TAG`、`JAVA_TAG` 和 `PYTHON_TAG` 均需替换，不要把归档文件名写入 `image`。
 
-Metabase 在 ORION 平台中承担可视化数据分析的核心功能。
+## 准备数据库
 
-它不仅可以分析 ORION 平台内部的数据，还能连接并分析外部业务数据库的数据，帮助用户快速构建灵活、直观的可视化报表和商业智能（BI）分析能力。你可以在[这里](https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker#open-source-quick-start)查看最新的Metabase的快速安装指南。安装完成后，记录 Metabase 服务的完整访问地址（URL）。
+主引擎和 Java 分析服务各用一个库或模式。数据库由用户准备。
 
-**关于Dify**
+- **PostgreSQL 16**：按本节准备两个空库。已有数据库和账号时跳过创建步骤，直接验证连接。
+- **达梦 DM8 V8**：跳过本节的 PostgreSQL 命令。直接进入[达梦 DM8 V8](#达梦-dm8-v8)，完成实例参数检查、手工建表和两项服务的配置，再按该节指引返回。
+- **其他数据库**：由数据库管理员准备两个库及账号，按[不同数据库的配置与注意事项](#不同数据库的配置与注意事项)调整驱动和连接地址。
 
-Dify 在 ORION 平台中承担智能对话与 AI 任务编排的功能。
+### 1. 创建 PostgreSQL 主库和分析库
 
-它支持通过可视化方式构建基于LLM的对话流或工作流（Chatflow或Workflow），并结合 RAG（Retrieval-Augmented Generation）机制，从知识库中检索企业专属信息，实现上下文增强的智能应答。
+在数据库服务器上，以有创建角色和数据库权限的账号进入 `psql`。以下命令以 `postgres` 为例。
 
-EORION_CONFIG_META的配置样例如下：
-```json title="compose.yml"
-{
-  "smartAgent": {
-    "url": "对应Dify应用的url",
-    "chatToken": {
-      "form": "达芬奇交互表单AI助理的API token",
-      "bpmn": "达芬奇业务流程AI助理的API token",
-      "data": "达芬奇数据对象AI助理的API token",
-      "bpmnElement": "达芬奇流程节点生成AI助理的API token",
-      "project": "项目AI需求设计的API token",
-      "script": "脚本编辑AI助理的API token"
-    },
-    "generateToken": {
-      "form": "AI助理-生成表单的API token",
-      "data": "AI助理-生成数据对象的API token"
-    },
-    "analyticsBpmnToken": "流程挖掘分析AI助理的API token"
-  }
+```bash
+psql -X -U postgres -d postgres
+```
+
+仅对尚未创建的角色和数据库执行以下语句。两条 `CREATE DATABASE` 需要分别执行，不能放在事务中。
+
+```sql
+CREATE ROLE orion_app LOGIN;
+CREATE ROLE analysis_app LOGIN;
+CREATE DATABASE eorion OWNER orion_app ENCODING 'UTF8' TEMPLATE template0;
+CREATE DATABASE activity_analysis OWNER analysis_app ENCODING 'UTF8' TEMPLATE template0;
+```
+
+在同一个 `psql` 会话中逐条执行以下命令。每次按提示输入并确认密码，完成后再输入下一条。最后输入 `\q` 退出。
+
+```text
+\password orion_app
+```
+
+```text
+\password analysis_app
+```
+
+应用账号需要在各自目标模式中创建、修改表和索引，使用序列并读写业务数据。请确认数据库允许应用服务器访问。本文 PostgreSQL 示例使用支持空库初始化的发行包，两个 Java 服务在首次启动时各自创建表结构。
+
+### 2. 验证连接
+
+在安装了 PostgreSQL 客户端的应用服务器上执行以下命令，将 `db.example.com` 和 `5432` 换成实际数据库地址和端口。按提示输入对应账号的密码。
+
+```bash
+psql -h db.example.com -p 5432 -U orion_app -d eorion -W \
+  -c "SELECT current_database(), current_user, current_schema(),
+             has_schema_privilege(current_schema(), 'USAGE') AS can_use,
+             has_schema_privilege(current_schema(), 'CREATE') AS can_create;"
+psql -h db.example.com -p 5432 -U analysis_app -d activity_analysis -W \
+  -c "SELECT current_database(), current_user, current_schema(),
+             has_schema_privilege(current_schema(), 'USAGE') AS can_use,
+             has_schema_privilege(current_schema(), 'CREATE') AS can_create;"
+```
+
+两条连接测试均应成功。第一条应返回 `eorion` 和 `orion_app`，第二条应返回 `activity_analysis` 和 `analysis_app`。两个账号的 `can_use` 和 `can_create` 都应为 `t`。若默认模式为空或权限检查返回 `f`，请由数据库管理员调整默认模式及授权后重试。应用容器需要能够解析数据库主机名并访问端口，容器内的 `127.0.0.1` 指向容器自身。
+
+## 配置服务
+
+在同一目录创建 `compose.yml` 和 `nginx/nginx.conf`。文件路径相对于部署目录，执行 Compose 命令时请保留当前工作目录。
+
+### 1. 创建 Compose 配置
+
+在部署目录执行 `vi compose.yml`。使用 PostgreSQL 时复制以下完整配置。使用达梦时请直接采用[达梦 DM8 V8](#达梦-dm8-v8)第 5 步的完整配置，两份模板只选一份。保存前替换镜像名、数据库地址和密码。所有连接参数直接写入配置文件。
+
+请确认 `docker compose ls -a` 未列出其他名为 `orion` 的项目。若名称已被占用，将模板首行的 `name: orion` 改为未使用的名称。
+
+```yaml
+name: orion
+
+services:
+  nginx:
+    image: nginx:alpine
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - service-eorion
+      - service-activity-analysis
+      - service-activity-analysis-backend
+
+  service-eorion:
+    image: eorion-camunda-ee-docker:ENGINE_TAG
+    pull_policy: never
+    restart: unless-stopped
+    expose: ["8080"]
+    environment:
+      - DB_URL=jdbc:postgresql://db.example.com:5432/eorion
+      - DB_USERNAME=orion_app
+      - DB_PASSWORD=CHANGE_ENGINE_PASSWORD
+      - DB_DRIVER=org.postgresql.Driver
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db.example.com:5432/eorion
+      - SPRING_DATASOURCE_USERNAME=orion_app
+      - SPRING_DATASOURCE_PASSWORD=CHANGE_ENGINE_PASSWORD
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
+      - SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED
+      - TZ=Asia/Shanghai
+
+  service-activity-analysis:
+    image: activity-analysis-service:JAVA_TAG
+    pull_policy: never
+    restart: unless-stopped
+    expose: ["8081"]
+    environment:
+      - EORION_CAMUNDA_ANALYSIS_CAMUNDA_ENGINE_URL=http://service-eorion:8080
+      - EORION_CAMUNDA_ANALYSIS_PM4PY_HELPER_BASE_URL=http://service-activity-analysis-backend:8000
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db.example.com:5432/activity_analysis
+      - SPRING_DATASOURCE_USERNAME=analysis_app
+      - SPRING_DATASOURCE_PASSWORD=CHANGE_ANALYSIS_PASSWORD
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
+      - SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED
+      - TZ=Asia/Shanghai
+    volumes:
+      - shared-data:/tmp
+
+  service-activity-analysis-backend:
+    image: activity-analysis:PYTHON_TAG
+    pull_policy: never
+    restart: unless-stopped
+    expose: ["8000"]
+    volumes:
+      - shared-data:/tmp
+
+volumes:
+  shared-data:
+```
+
+| 配置项 | 如何填写 |
+| --- | --- |
+| `image` | 用导入结果替换整段镜像名及标签，保留仓库前缀。`pull_policy: never` 表示只用本地镜像。 |
+| 主库 | 同时填写 `DB_*` 和 `SPRING_DATASOURCE_*` 两组字段。同一主库的 URL、用户名、密码和驱动各出现两次，两处填写相同的值。 |
+| 分析库 | 将 Java 分析服务的 `SPRING_DATASOURCE_URL`、用户名、`CHANGE_ANALYSIS_PASSWORD` 和驱动改为分析库的值。 |
+| 服务地址 | 保留两个 `EORION_CAMUNDA_ANALYSIS_*` 地址。它们用于服务器内部通信，不能填写浏览器访问地址。 |
+| `shared-data` | 两个分析服务必须将同一个卷挂载到 `/tmp`，否则计算服务无法读取 Java 生成的文件。 |
+
+密码中如含 `$`，在 Compose 中每个 `$` 写成 `$$`。值中含有空格加 `#` 等特殊字符时，用单引号包住完整的 `键=值`，例如 `- 'DB_PASSWORD=示例 #123'`。配置文件含数据库凭据，保存后执行 `chmod 600 compose.yml`，不要公开上传实际配置。
+
+### 2. 检查 JDBC 驱动
+
+主引擎和 Java 分析服务的镜像分别加载自己的驱动。保存 Compose 配置后，在部署目录执行以下命令，查看两个镜像的外置驱动目录。命令只运行临时检查进程，不启动业务服务。
+
+```bash
+docker compose run --rm --no-deps --entrypoint /bin/sh service-eorion \
+  -c 'ls -l /camunda/configuration/userlib/'
+docker compose run --rm --no-deps --entrypoint /bin/sh service-activity-analysis \
+  -c 'ls -l /opt/app/userlib/'
+```
+
+部分驱动已打包在应用 JAR 中，外置目录没有对应文件时请先核对发行包清单。若 Java 分析服务缺少 PostgreSQL 驱动且该版本支持加载 `/opt/app/userlib/`，先执行 `mkdir -p drivers`，将配套驱动放入 `drivers/`，在该服务已有的 `volumes` 列表中追加单文件挂载。保留原有共享卷，文件名与实际 JAR 一致。
+
+```yaml
+    volumes:
+      - shared-data:/tmp
+      - ./drivers/postgresql-42.7.5.jar:/opt/app/userlib/postgresql-42.7.5.jar:ro
+```
+
+确认文件已存在且容器运行账号可读。不要用空目录覆盖镜像内的驱动目录。
+
+### 3. 配置 Nginx
+
+执行 `vi nginx/nginx.conf`，粘贴下列内容。该文件挂载到 Nginx 的 `conf.d/default.conf`，只需要 `server` 块。首页、`/engine-rest/`、`/pb/` 和 `/enhancement/` 由主引擎处理。分析接口由 Java 分析服务处理，其中 `/analysis-engine/` 下的部分路径需单独转发。
+
+```nginx
+server {
+    listen 80;
+    server_name _;
+
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_comp_level 4;
+    gzip_types text/css text/plain text/javascript application/javascript image/svg+xml;
+
+    location / {
+        proxy_pass http://service-eorion:8080;
+    }
+
+    location /analysis/ {
+        proxy_pass http://service-activity-analysis:8081/analysis/;
+    }
+
+    location = /analysis-engine/activity/running {
+        proxy_pass http://service-activity-analysis:8081/activity/running;
+    }
+
+    location = /analysis-engine/process/finished {
+        proxy_pass http://service-activity-analysis:8081/process/finished;
+    }
+
+    location = /analysis-engine/task/pending {
+        proxy_pass http://service-activity-analysis:8081/task/pending;
+    }
+
+    location = /analysis-engine/task/retry {
+        proxy_pass http://service-activity-analysis:8081/task/retry;
+    }
+
+    location = /analysis-engine/task/cancel {
+        proxy_pass http://service-activity-analysis:8081/task/cancel;
+    }
+
+    location /analysis-engine/process/target/pdi/ {
+        proxy_pass http://service-activity-analysis:8081/process/target/pdi/;
+    }
+
+    location /analysis-engine/ {
+        proxy_pass http://service-activity-analysis:8081/engine-rest/;
+    }
 }
 ```
 
+Nginx 需要能读取挂载文件。若应用只在内网试用，可通过受限的 HTTP 入口访问。正式开放前请在入口配置 HTTPS 并限制访问来源。
 
-同时，Dify 还可作为 ORION 智能体（Agent）框架的核心组件，为业务流程提供自然语言交互、意图识别及任务自动化处理能力。你可以在[这里](https://docs.dify.ai/zh-hans/getting-started/install-self-hosted/docker-compose)查看最新的Dify的快速安装指南。安装完成后，记录 Dify 服务的完整访问地址（URL）。
+### 4. 检查配置
+
+```bash
+chmod 644 nginx/nginx.conf
+test -f nginx/nginx.conf && test -s nginx/nginx.conf || echo "请检查 nginx/nginx.conf"
+grep -nEo 'ENGINE_TAG|JAVA_TAG|PYTHON_TAG|db\.example\.com|CHANGE_(ENGINE|ANALYSIS)_PASSWORD' compose.yml
+docker compose config -q
+docker compose config --images
+```
+
+若配置文件不存在、为空或被错误创建为目录，请先修正，再继续执行。确认 `grep` 没有输出，`docker compose config -q` 没有报错，列出的镜像与本地一致。继续检查镜像架构。
+
+```bash
+docker compose config --images | while read -r image; do
+  docker image inspect "$image" --format '{{.Os}}/{{.Architecture}} {{.RepoTags}}'
+done
+```
+
+出现 `No such image` 或架构不匹配时，请先核对下载包和 `image`，处理后再启动。
+
+## 启动服务
+
+> 使用达梦时，请在启动前确认分析库的两份 SQL 均已执行成功，并核对[达梦专用配置](#达梦-dm8-v8)中的两个服务开关。
+
+在部署目录执行以下命令。Compose 会自动创建内部网络和分析共享卷。
+
+```bash
+cd "$HOME/orion"
+docker compose up -d
+docker compose ps -a
+docker compose exec -T nginx nginx -t
+```
+
+确认 `nginx`、`service-eorion`、`service-activity-analysis` 和 `service-activity-analysis-backend` 均保持运行。只有 Nginx 映射宿主机端口。若某个服务处于 `Exited` 或 `Restarting`，先查看该服务的日志。
+
+### 查看启动日志
+
+在部署目录分别查看各服务的日志。使用 `-f` 跟踪时按 `Ctrl+C` 退出查看，后台服务继续运行。
+
+```bash
+docker compose logs --tail=150 service-eorion
+docker compose logs --tail=100 service-activity-analysis
+docker compose exec -T service-activity-analysis \
+  tail -n 200 /opt/app/logs/activity-analysis-service.log
+docker compose logs --tail=100 service-activity-analysis-backend
+docker compose logs --tail=50 nginx
+```
+
+| 服务 | 启动完成的判断依据 |
+| --- | --- |
+| 主引擎 | 出现 `Started EorionCamundaEeApplication` 或对应版本的启动完成信息，监听 8080，主库初始化没有报错。 |
+| Java 分析服务 | 监听 8081，分析库初始化成功。控制台只有启动横幅时，请查看上面列出的应用日志文件。 |
+| Python 分析服务 | Uvicorn 输出 `Application startup complete` 并监听 8000。 |
+| Nginx | `nginx -t` 输出 `syntax is ok` 和 `test is successful`，日志中无上游解析错误。 |
+
+容器状态为 `Up` 时，应用可能仍在建表。等两个 Java 服务均完成初始化后，再验证页面和接口。
+
+## 验证部署
+
+### 1. 检查统一入口
+
+在应用服务器上执行以下命令。若将 Nginx 入口端口改为 18080，请把 `base` 改为 `http://127.0.0.1:18080`。
+
+```bash
+base=http://127.0.0.1
+for path in / /engine-rest/version /analysis-engine/engine /analysis-engine/activity/running; do
+  curl -sS --max-time 15 -o /dev/null -w "$path  HTTP %{http_code}\n" "$base$path"
+done
+curl -sS --max-time 15 "$base/engine-rest/version"
+curl -sS --max-time 15 "$base/analysis-engine/engine"
+```
+
+| 请求 | 预期结果 |
+| --- | --- |
+| `/` | HTTP 200，或跳转到可加载的登录页 |
+| `/engine-rest/version` | 主引擎返回包含 `version` 的 JSON |
+| `/analysis-engine/engine` | Java 分析服务返回引擎列表，例如 `[{"name":"default"}]` |
+| `/analysis-engine/activity/running` | 返回运行中活动的查询结果，空库允许没有记录 |
+
+具备权限的账号访问 API 时应返回 HTTP 200。若返回 HTML，请检查是否误转到首页。若返回 401，执行 `curl -i "$base/engine-rest/version"` 查看认证方式。启用 Basic 认证时，可在服务器本机执行 `curl -u 用户名 "$base/engine-rest/version"` 并按提示输入密码。出现 402 时检查产品许可，403 时核对账号权限。仅在已认证请求返回正确的响应内容后，才能确认接口正常。
+
+### 2. 验证两个分析服务能交换文件
+
+以下命令让两个服务分别创建临时文件，再从另一侧读取。检查完成后自动清理测试文件。
+
+```bash
+(
+  set -e
+  check_share() {
+    docker compose exec -T "$1" sh -ec '
+      f=$(mktemp /tmp/orion-check.XXXXXXXX)
+      echo "$1" > "$f"
+      chmod 644 "$f"
+      echo "$f"
+    ' sh "$1"
+  }
+  for pair in "service-activity-analysis service-activity-analysis-backend" \
+              "service-activity-analysis-backend service-activity-analysis"; do
+    read -r writer reader <<< "$pair"
+    file=$(check_share "$writer")
+    trap 'docker compose exec -T "$writer" rm -f "$file"' EXIT
+    test "$(docker compose exec -T "$reader" cat "$file")" = "$writer"
+    echo "$writer -> $reader OK"
+    docker compose exec -T "$writer" rm -f "$file"
+    trap - EXIT
+  done
+)
+```
+
+看到两行 `OK` 表示双方均可通过共享卷交换文件。若出现 `No such file`，检查两个服务的 `/tmp` 是否挂载了同一个 `shared-data` 卷。若出现 `Permission denied`，检查容器运行账号和卷权限。
+
+### 3. 检查数据库初始化
+
+使用达梦时请按[达梦 DM8 V8](#达梦-dm8-v8)第 4 步检查初始化结果，跳过本节 SQL。
+
+以下查询适用于 PostgreSQL。分别使用两个应用账号连接各自的数据库，执行下面的查询。确认返回的数据库、账号和默认模式与安装前一致，并且两个库都已创建业务表。
+
+```sql
+SELECT current_database(), current_user, current_schema();
+SELECT count(*) AS table_count
+FROM information_schema.tables
+WHERE table_schema = current_schema() AND table_type = 'BASE TABLE';
+```
+
+仅在当前服务使用 Liquibase 管理数据库变更时，继续执行以下查询。
+
+```sql
+SELECT count(*) AS changes_applied FROM databasechangelog;
+SELECT id, locked FROM databasechangeloglock;
+```
+
+使用 Liquibase 初始化的版本应有变更记录，初始化完成后 `locked` 应为 `false`。若表不存在，请先核对连接库、模式及初始化日志。表数量随发行版本变化。
+
+### 4. 完成一次流程分析
+
+在客户端浏览器访问 `http://应用服务器IP/`。使用独立域名或自定义端口时，请输入实际入口地址，例如 `http://orion.example.com:18080/`。使用已分配的 ORION 账号登录。
+
+若提示许可无效，请由组织管理员在**组织 → 系统 → 许可**核对状态。需要更新时，参阅[如何更新产品许可](/howto/admin/license-update/)。若无法登录，请提供许可提示和当前引擎版本给技术支持，不要反复尝试密码。
+
+1. 参照[构建你的第一个业务流程](/guides/first-process/)，在工作空间创建一个包含人工任务的测试流程，指定可办理的用户并部署到当前引擎。
+2. 启动流程，在收件箱办理任务，在流程历史中确认实例已结束。
+3. 进入**运行 → 流程定义**，打开该流程的详情，选择**分析**，在**流程热图**中点击**启动分析**。
+4. 等待分析完成，在流程热图上检查已执行节点的执行次数和耗时。若页面提示数据不足，先完成更多实例再启动分析。操作说明见[流程分析界面参考](/reference/run/process-analysis/)。
+
+页面能加载、任务能办理、历史能查询且分析结果能展示，说明主引擎与分析服务已完成联调。
+
+## 管理服务
+
+下列命令均在 `$HOME/orion` 目录按需执行。
+
+| 操作 | 命令 |
+| --- | --- |
+| 查看容器状态 | `docker compose ps -a` |
+| 持续查看容器日志 | `docker compose logs -f --tail=100` |
+| 停止容器并保留数据卷 | `docker compose stop` |
+| 启动已停止的容器 | `docker compose start` |
+| 应用 Compose 配置修改 | `docker compose config -q && docker compose up -d` |
+| 检查并重载 Nginx | `docker compose exec -T nginx nginx -t && docker compose exec -T nginx nginx -s reload` |
+
+修改镜像、数据库连接或挂载配置后需执行 `docker compose up -d`，只运行 `restart` 不会更新容器配置。共享卷保存计算过程使用的临时文件，请勿在分析任务运行期间删除。
+
+若上游容器重建后 IP 发生变化，请在其启动完成后重载 Nginx。若编辑器替换了挂载的配置文件，容器内仍是旧内容，可执行 `docker compose up -d --no-deps --force-recreate nginx` 再次检查。
+
+## 常见问题
+
+| 现象 | 可能原因 | 验证与处理 |
+| --- | --- | --- |
+| Nginx 报 `host not found in upstream` | 服务名错误或上游未接入网络 | 对照 `docker compose config --services` 和 Nginx 配置，查看 `docker compose ps -a`，先恢复异常服务。 |
+| 首页或版本接口返回 502 | 主引擎尚未就绪或地址不可达 | 查看主引擎启动日志，确认 8080 正常监听。确认上游地址为 `service-eorion:8080`。 |
+| 首页正常，分析接口返回 502 | Java 分析服务未启动完成 | 查看容器内 `activity-analysis-service.log`，核对分析库、驱动和 8081。 |
+| 分析任务失败 | 历史数据读取失败或计算服务未能读取文件 | 先查 Java 日志中失败的 URL，再核对 Python 日志和共享卷。若错误指向 `/enhancement/`，检查主引擎的历史查询异常。 |
+| 数据库初始化失败 | 权限不足、驱动不匹配或先前初始化中断 | 查看首次异常中的 SQL 和 `Caused by`，核对两个数据源及迁移记录。确认没有其他进程执行迁移前，不要手动清锁或删表。 |
+
+## 不同数据库的配置与注意事项
+
+数据库适配涉及主引擎和 Java 分析服务两个数据源。请先确认当前发行版本的两个服务都支持目标数据库、驱动和初始化脚本。主引擎的兼容范围不能直接用于判断分析服务的兼容范围。
+
+在 `compose.yml` 中同步修改主引擎的 `DB_*` 和 `SPRING_DATASOURCE_*` 两组连接参数。Java 分析服务修改 `compose.yml` 中对应的四个 `SPRING_DATASOURCE_*` 值。Nginx 和 Python 服务无需数据库账号。
+
+### 达梦 DM8 V8
+
+以下步骤适用于达梦 MySQL 兼容模式。首次安装请在启动应用前完成实例参数设置和分析库手工初始化。主库和分析库若位于不同实例，请在两个实例上分别检查。
+
+| 参数 | 目标值 | 作用 |
+| --- | --- | --- |
+| `COMPATIBLE_MODE` | `4` | 启用 MySQL 兼容模式，满足该适配方案的 SQL 兼容要求 |
+| `BACKSLASH_ESCAPE` | `1` | 按 MySQL 风格处理反斜杠转义，避免含转义字符的查询出现异常 |
+
+> **核对操作对象**
+>
+> 实例参数由数据库管理员修改。两份建表脚本均使用 `ACTIVITY_ANALYSIS` 用户在分析模式中执行，不要在主库或系统管理模式下执行。
+
+#### 1. 检查当前值
+
+使用有管理权限的账号在达梦管理工具或 `disql` 中执行以下 SQL。`PARA_VALUE` 为当前运行值，`FILE_VALUE` 为配置文件中的值。
+
+```sql
+SELECT PARA_NAME, PARA_VALUE, FILE_VALUE
+FROM V$DM_INI
+WHERE PARA_NAME IN ('COMPATIBLE_MODE', 'BACKSLASH_ESCAPE');
+```
+
+#### 2. 修改配置并重启实例
+
+两个参数均影响整个实例。请先备份 `dm.ini`。共享实例应由 DBA 评估其他应用的兼容性，安排维护窗口。若运行值和文件值均已符合要求，可跳过修改和重启。
+
+对不符合要求的项执行相应语句。将 `BACKSLASH_ESCAPE` 从 `0` 改为 `1`，将 `COMPATIBLE_MODE` 设为 `4`。
+
+```sql
+SP_SET_PARA_VALUE(2, 'COMPATIBLE_MODE', 4);
+SP_SET_PARA_VALUE(2, 'BACKSLASH_ESCAPE', 1);
+```
+
+由 DBA 重启目标达梦实例。以下示例仅适用于使用 `systemd` 管理的单机实例。先查服务名，确认与目标库对应后再执行重启。集群或主备环境请按相应的维护流程操作。
+
+```bash
+systemctl list-unit-files 'DmService*.service'
+```
+
+若实际服务名为 `DmServiceDMSERVER.service`，执行以下命令。
+
+```bash
+sudo systemctl restart DmServiceDMSERVER.service
+systemctl is-active DmServiceDMSERVER.service
+```
+
+重新连接数据库，执行第 1 步的查询。确认 `COMPATIBLE_MODE` 的运行值为 `4`、`BACKSLASH_ESCAPE` 的运行值为 `1`。仅重启 ORION 无法使这两个静态参数生效。
+
+#### 3. 准备达梦驱动和两个独立模式
+
+使用达梦 JDBC 驱动 `dm.jdbc.driver.DmDriver`。兼容模式不会改变 JDBC 协议。请由 DBA 分配两个专用用户及各自同名的默认模式，确认具备创建表、索引、约束及读写数据的权限。已有主库请先核对版本与备份，切勿用分析库脚本初始化主库。
+
+| 服务 | URL 示例 | 登录用户及默认模式示例 |
+| --- | --- | --- |
+| 主引擎 | `jdbc:dm://db.example.com:5236` | `EORION` |
+| Java 分析服务 | `jdbc:dm://db.example.com:5236` | `ACTIVITY_ANALYSIS` |
+
+若任一镜像缺少达梦驱动，先在部署目录执行 `mkdir -p drivers`，将配套驱动放入 `drivers/`。以 `DmJdbcDriver11.jar` 为例，先执行 `test -r drivers/DmJdbcDriver11.jar` 检查文件，若主引擎缺少该驱动，在第 5 步创建配置时将以下节点加入 `services.service-eorion`，与 `environment` 同级。只挂载该文件，避免覆盖整个驱动目录。
+
+```yaml
+    volumes:
+      - ./drivers/DmJdbcDriver11.jar:/camunda/configuration/userlib/DmJdbcDriver11.jar:ro
+```
+
+确认容器运行账号可读取文件。若镜像已包含该驱动，请勿再次挂载。
+
+Java 分析服务也要加载达梦驱动。若该版本支持外置驱动且镜像内缺少达梦驱动，请在分析服务原有的 `volumes` 列表中保留 `shared-data:/tmp` 并追加 `- ./drivers/DmJdbcDriver11.jar:/opt/app/userlib/DmJdbcDriver11.jar:ro`。
+
+#### 4. 手动初始化分析库
+
+**首次使用达梦时，必须先执行两份配套 SQL，再启动 Java 分析服务。** 两份脚本都在 `ACTIVITY_ANALYSIS` 模式下执行。`cibseven-engine-dm.sql` 创建的是分析服务依赖的引擎表，不要导入 ORION 主库。
+
+| 顺序 | 随包文件 | 用途 |
+| --- | --- | --- |
+| 1 | `sql/activity-analysis-dm.sql` | 创建流程分析业务表和索引 |
+| 2 | `sql/cibseven-engine-dm.sql` | 创建分析服务使用的 `ACT_` 表、约束和初始数据 |
+
+使用与当前分析服务版本配套的达梦脚本。将两份文件复制到运行 `disql` 的主机，以下示例放在 `/home/dmdba/sql/`。若脚本缺失，请先获取对应版本的初始化文件，不要直接执行 MySQL 原始建表脚本。
+
+**检查执行账号和已有表**
+
+以分析库专用用户连接目标实例，在 `disql` 中执行以下查询。
+
+```sql
+SELECT USER FROM DUAL;
+SELECT COUNT(*) AS TABLE_COUNT FROM USER_TABLES;
+SELECT TABLE_NAME FROM USER_TABLES
+WHERE SUBSTR(TABLE_NAME, 1, 4) = 'ACT_'
+   OR TABLE_NAME IN ('ACTIVITY_OUTLIER_ANALYSIS', 'ANALYSIS_VARIABLE_RESULT')
+ORDER BY TABLE_NAME;
+```
+
+全新安装时，确认当前用户和默认模式均为 `ACTIVITY_ANALYSIS`，表总数为 0。已有表时先核对初始化记录。已完成初始化的库直接执行下方的结果检查，不要重复建表。
+
+**创建分析业务表**
+
+```text
+WHENEVER SQLERROR EXIT 1
+START /home/dmdba/sql/activity-analysis-dm.sql
+SELECT COUNT(*) AS TABLE_COUNT FROM USER_TABLES;
+SELECT COUNT(*) AS ACT_TABLE_COUNT FROM USER_TABLES
+WHERE SUBSTR(TABLE_NAME, 1, 4) = 'ACT_';
+```
+
+确认业务表创建成功且 `ACT_TABLE_COUNT` 为 0，再继续执行第二份脚本。
+
+**创建分析服务的引擎表**
+
+```text
+WHENEVER SQLERROR EXIT 1
+START /home/dmdba/sql/cibseven-engine-dm.sql
+COMMIT;
+```
+
+**检查结果**
+
+```sql
+SELECT COUNT(*) AS TABLE_COUNT FROM USER_TABLES;
+SELECT COUNT(*) AS ACT_TABLE_COUNT FROM USER_TABLES
+WHERE SUBSTR(TABLE_NAME, 1, 4) = 'ACT_';
+SELECT * FROM ACT_GE_PROPERTY;
+SELECT * FROM ACT_GE_SCHEMA_LOG;
+SELECT COUNT(*) FROM ACTIVITY_OUTLIER_ANALYSIS;
+```
+
+以 CIB Seven 2.1.0 配套脚本为例，在空模式中执行第一份脚本后有 11 张业务表，第二份新增 49 张引擎表，共 60 张。`ACT_GE_PROPERTY` 和 `ACT_GE_SCHEMA_LOG` 应有初始化记录，业务表可以为空。其他版本以配套脚本为准。
+
+> 若任何一条 SQL 执行失败，请保留首条错误及已创建对象清单。部分 DDL 可能已经提交，直接重跑整份脚本可能造成对象冲突。
+
+#### 5. 设置主引擎和分析服务的初始化参数
+
+| 服务 | Liquibase | 引擎表结构更新 | 原因 |
+| --- | --- | --- | --- |
+| ORION 主引擎 | 关闭 | 开启 | 由主引擎管理自身的引擎表结构 |
+| Java 分析服务 | 关闭 | 关闭 | 两套表已手动创建，避免再次执行自动建表语句 |
+
+以下是达梦专用的完整 `compose.yml`。将其保存为 `$HOME/orion/compose.yml`，替换镜像名、标签、数据库地址、账号及密码。主引擎的两组连接参数必须一致。用 `docker compose ls -a` 确认项目名 `orion` 未被占用。此模板假设主引擎和 Java 分析服务镜像均已包含达梦驱动，如需挂载驱动，请按第 3 步增加对应文件挂载。
+
+```yaml
+name: orion
+
+services:
+  nginx:
+    image: nginx:alpine
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - service-eorion
+      - service-activity-analysis
+      - service-activity-analysis-backend
+
+  service-eorion:
+    image: eorion-camunda-ee-docker:ENGINE_TAG
+    pull_policy: never
+    restart: unless-stopped
+    expose: ["8080"]
+    environment:
+      - DB_URL=jdbc:dm://db.example.com:5236
+      - DB_USERNAME=EORION
+      - DB_PASSWORD=CHANGE_ENGINE_PASSWORD
+      - DB_DRIVER=dm.jdbc.driver.DmDriver
+      - SPRING_DATASOURCE_URL=jdbc:dm://db.example.com:5236
+      - SPRING_DATASOURCE_USERNAME=EORION
+      - SPRING_DATASOURCE_PASSWORD=CHANGE_ENGINE_PASSWORD
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=dm.jdbc.driver.DmDriver
+      - SPRING_LIQUIBASE_ENABLED=false
+      - CAMUNDA_BPM_DATABASE_SCHEMAUPDATE=true
+      - SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED
+      - TZ=Asia/Shanghai
+
+  service-activity-analysis:
+    image: activity-analysis-service:JAVA_TAG
+    pull_policy: never
+    restart: unless-stopped
+    expose: ["8081"]
+    environment:
+      - EORION_CAMUNDA_ANALYSIS_CAMUNDA_ENGINE_URL=http://service-eorion:8080
+      - EORION_CAMUNDA_ANALYSIS_PM4PY_HELPER_BASE_URL=http://service-activity-analysis-backend:8000
+      - SPRING_DATASOURCE_URL=jdbc:dm://db.example.com:5236
+      - SPRING_DATASOURCE_USERNAME=ACTIVITY_ANALYSIS
+      - SPRING_DATASOURCE_PASSWORD=CHANGE_ANALYSIS_PASSWORD
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=dm.jdbc.driver.DmDriver
+      - CAMUNDA_BPM_DATABASE_TYPE=mysql
+      - SPRING_LIQUIBASE_ENABLED=false
+      - CAMUNDA_BPM_DATABASE_SCHEMAUPDATE=false
+      - SPRING_DATASOURCE_HIKARI_TRANSACTION_ISOLATION=TRANSACTION_READ_COMMITTED
+      - TZ=Asia/Shanghai
+    volumes:
+      - shared-data:/tmp
+
+  service-activity-analysis-backend:
+    image: activity-analysis:PYTHON_TAG
+    pull_policy: never
+    restart: unless-stopped
+    expose: ["8000"]
+    volumes:
+      - shared-data:/tmp
+
+volumes:
+  shared-data:
+```
+
+主引擎的 `SPRING_LIQUIBASE_ENABLED=false` 和 `CAMUNDA_BPM_DATABASE_SCHEMAUPDATE=true` 必须同时保留。Java 分析服务使用 `CAMUNDA_BPM_DATABASE_TYPE=mysql`，并将 `CAMUNDA_BPM_DATABASE_SCHEMAUPDATE` 设为 `false`。
+
+#### 6. 启动并验证
+
+在部署目录执行 `chmod 600 compose.yml`。返回[配置服务](#配置服务)第 2 步检查驱动，完成 Nginx 配置和文件检查后，按[启动服务](#启动服务)中的命令启动四个容器。
+
+确认主引擎和 Java 分析服务分别连接 `EORION` 和 `ACTIVITY_ANALYSIS`。达梦配置已关闭 Liquibase，无需检查 `DATABASECHANGELOG` 和 `DATABASECHANGELOGLOCK`。请按第 4 步查询表结构，再通过统一入口验证待办列表、带筛选条件的任务查询和流程分析。
+
+| 启动或使用时的现象 | 检查方法 |
+| --- | --- |
+| 分析服务提示无法识别 `DM DBMS` | 确认分析服务已将数据库方言设为 `mysql`，JDBC 驱动仍为 `dm.jdbc.driver.DmDriver`。 |
+| 分析服务尝试创建 `ACT_GE_PROPERTY`，并在 `ENGINE=InnoDB` 附近报错 | 确认第二份脚本已在分析模式中成功执行，分析服务的引擎表结构更新开关为 `false`。 |
+| 待办接口异常或含反斜杠的条件查询失败 | 检查实际连接实例的 `BACKSLASH_ESCAPE` 运行值是否为 `1`，并确认数据库已重启。 |
+
+### MySQL 8.0 与 TiDB V7.1
+
+使用 `com.mysql.cj.jdbc.Driver`。MySQL 常用端口为 3306，TiDB 的 SQL 服务常用端口为 4000。以下示例按东八区配置，请按实际时区调整。
+
+```text
+jdbc:mysql://db.example.com:3306/eorion?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+jdbc:mysql://db.example.com:3306/activity_analysis?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+```
+
+- MySQL 新建两个库时建议使用 `utf8mb4` 字符集并确认使用 InnoDB。TiDB 请填写可写 SQL 入口。
+- 两个 Java 服务均保留 `TRANSACTION_READ_COMMITTED`。如使用 TLS，按部署要求配置证书及连接参数。
+- 若 Java 分析服务首次建表时出现字段长度或 DDL 语法错误，先核对分析服务版本及其配套迁移脚本。若分析任务在历史查询时出现 `CAST(... AS TIMESTAMP)` 语法错误，核对主引擎是否包含 MySQL / TiDB 兼容修复。
+
+在 MySQL 或 TiDB 上可用以下查询替代前文的 PostgreSQL 表数量检查。
+
+```sql
+SELECT table_schema, COUNT(*) AS table_count
+FROM information_schema.tables
+WHERE table_schema IN ('eorion', 'activity_analysis')
+  AND table_type = 'BASE TABLE'
+GROUP BY table_schema;
+```
+
+用具备两个库的查看权限的账号执行，或分别使用对应账号检查自己的库。
+
+### PostgreSQL 与 openGauss
+
+PostgreSQL 使用 `org.postgresql.Driver`。请检查两个账号的默认模式、建表权限和数据库访问控制。跨服务器部署时，请使用应用网络可解析的数据库域名或可达的 IP 地址。
+
+openGauss 6.0.5 LTS 采用配套 PostgreSQL JDBC 驱动时，若出现 `could not determine data type of parameter $3`，可为发生错误的数据源添加 `preferQueryMode=simple`，示例如下。
+
+```text
+jdbc:postgresql://db.example.com:5432/eorion?preferQueryMode=simple
+```
+
+端口请以实际实例为准。已有查询参数时使用 `&preferQueryMode=simple` 追加，保留原有加密和证书校验设置。重启对应的 Java 服务后，复测原先触发错误的查询。
+
+### 金仓、瀚高与 GBase
+
+| 数据库 | 配置注意事项 |
+| --- | --- |
+| KingbaseES V9 | 已有 MySQL 兼容模式下通过 PostgreSQL JDBC 接入的方案，驱动为 `org.postgresql.Driver`，URL 示例为 `jdbc:postgresql://db.example.com:54321/eorion`。分析库需另填库名。核对实例模式后再选驱动。 |
+| 瀚高 HighGo v9051 | 核对产品版本、驱动和认证方式。采用 PostgreSQL 兼容方案时，先验证账号能连接指定数据库并在默认模式建表。 |
+| GBase 8c V6 | 核对配套 JDBC JAR、驱动类和 URL，连接可写业务入口。不要混用其他 GBase 产品的驱动。 |
+
+### 其他数据库
+
+下表给出主引擎的连接示例。为分析服务配置独立的库或模式前，请确认发行包包含对应的分析服务驱动和建表脚本。
+
+| 数据库 | 驱动类 | 主库连接示例 |
+| --- | --- | --- |
+| MariaDB 10.6 / 11.8 | `org.mariadb.jdbc.Driver` | `jdbc:mariadb://db.example.com:3306/eorion` |
+| Oracle 19c / 23ai | `oracle.jdbc.OracleDriver` | `jdbc:oracle:thin:@//db.example.com:1521/orionpdb`，末段为服务名 |
+| SQL Server 2017 / 2019 / 2022 | `com.microsoft.sqlserver.jdbc.SQLServerDriver` | `jdbc:sqlserver://db.example.com:1433;databaseName=eorion;encrypt=true`，需信任服务器证书 |
+| IBM Db2 11.5（不含 z/OS） | `com.ibm.db2.jcc.DB2Driver` | `jdbc:db2://db.example.com:50000/EORION` |
+
+Amazon Aurora PostgreSQL 兼容版本 14–17 请使用可写端点。Azure SQL 请核对兼容级别、认证方式及 TLS 要求。内置 H2 仅用于本地引擎体验，不作为本文四服务部署的业务库。

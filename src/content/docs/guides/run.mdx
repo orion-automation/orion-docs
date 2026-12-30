@@ -1,74 +1,746 @@
 ---
-title: "引擎Standalone快速部署"
-description: "在非容器化（Standalone）环境下配置和运行 ORION EE企业版"
+title: "ORION EE 独立部署指南（Standalone）"
+description: "在 Linux 服务器上以独立包（Standalone）方式部署和运行 ORION EE 企业版、分析服务与 Nginx 统一入口。"
 ---
 
-本指南介绍如何在非容器化（Standalone）环境下配置和运行 ORION EE企业版。
+本指南介绍如何在一台 Linux 服务器上独立运行 ORION EE 企业版。主引擎和 Java 分析服务使用 Spring Boot 发行包，Python 分析服务使用独立虚拟环境，Nginx 提供统一访问入口。数据库由用户单独准备。
 
-## **前提条件**
+本文以 `eorion-camunda-bpm-run-7.24.0` 为例。使用其他版本时，请将下文中的目录名替换为实际解压目录。
 
-> 运行 ORION EE企业版之前, 请确保你的机器已满足最低运行要求：
+> **安装范围**
 >
-> - **Java 运行环境 (JRE)**: 支持且仅支持 Java 17 和 Java 21。请确保 `JAVA_HOME` 环境变量已正确配置。
-> - CPU >= 2 核
-> - RAM >= 2 GB
-> - 磁盘空间 >= 10 GB（视业务和日志保留策略而定）
+> 本文用于全新安装。开始前，请准备与发行版本匹配的安装介质、数据库账号、ORION 登录账号和产品许可。已有业务数据的环境请先备份并按对应版本的升级说明操作。
 
-## 配置与准备服务
+## 前提条件
 
-默认情况下，系统使用内置的 H2 数据库（仅供测试）。在生产环境或集群模式下，请参考以下步骤切换为企业级关系型数据库并准备启动。
+| 服务 | 本机端口 | 配置位置 | 启动入口 |
+| --- | --- | --- | --- |
+| ORION 主引擎 | 8080 | `configuration/default.yml` | `start.sh` |
+| Java 分析服务 | 8081 | `activity-analysis-service/config/application.yml` | `activity-analysis-service/startup.sh` |
+| Python 分析服务 | 8000 | `app/requirements.txt` 为依赖清单 | `app/startup.sh` |
+| Nginx | 80 | `/etc/nginx/conf.d/orion.conf` | 系统服务 `nginx` |
 
-### 1. 准备 JDBC 驱动
-获取目标数据库的官方 JDBC 驱动程序（`.jar` 文件）。将该文件放置到解压目录下的 `configuration/userlib/` 文件夹中。系统启动时会自动加载该目录下的驱动。
+- 主引擎最低配置为 2 核 CPU、2 GB 内存、10 GB 磁盘空间。同机部署还需为第二个 JVM、Python 计算、临时文件和日志预留资源。
+- 安装 Java 17 或 Java 21，本文使用 JDK 21。将 `JAVA_HOME` 指向 JDK 安装目录。安装与 Python 分析包匹配的 Python 3、`venv` 和 `pip`。
+- 使用已安装 Nginx 并由 systemd 管理的 Linux 主机。本文以独立站点为例，主配置的 `http` 块应包含 `/etc/nginx/conf.d/*.conf`。准备 Bash、unzip、curl 和目标数据库的客户端。
+- 使用同一普通用户运行三个应用服务，确保 Java 与 Python 分析服务可读写同一个 `/tmp`。仅对外开放 Nginx 入口，限制外部直接访问应用端口。
 
-### 2. 修改数据库配置
-打开并编辑 `configuration/default.yml` 配置文件，找到 `spring.datasource` 配置节点，修改对应的连接参数。以 PostgreSQL 为例：
+在 Bash 终端中执行以下命令。
 
-```yaml title="default.yml"
-spring:
-  datasource:
-    url: jdbc:postgresql://[db-host]:[db-port]/orion_db
-    driver-class-name: org.postgresql.Driver
-    username: [your_db_username]
-    password: [your_db_password]
+```bash
+"${JAVA_HOME:?请设置 JAVA_HOME}/bin/java" -version
+java -version
+python3 --version
+python3 -m venv --help >/dev/null
+sudo nginx -v
+sudo nginx -T 2>&1 | grep -E 'include .*conf.d|listen .*80'
+ss -lnt | grep -E ':(80|8000|8080|8081) ' || true
+df -h "$HOME" /tmp
 ```
 
-> * 请根据实际部署环境，替换上述 `[...]` 占位符内容。
-> * 数据库推荐：PostgreSQL、MySQL、Oracle。H2 仅作为本地测试使用。
+确认两个 Java 版本一致。若 8080、8081 或 8000 已被占用，请先解决端口冲突。若 Nginx 已有 80 端口站点，先确认站点归属，按后文说明选择独立域名或端口。
 
+## 准备安装包
+
+从 ORION 官网的 **Download** 页面获取同一发行版本配套的主引擎、Java 分析服务和 Python 分析服务安装包。按目标数据库准备 JDBC 驱动和配套 SQL 文件。
+
+### 1. 解压安装包
+
+```bash
+umask 077
+mkdir -p "$HOME/orion-standalone/packages"
+cd "$HOME/orion-standalone"
+```
+
+将安装包上传到 `packages/`。下面以 ZIP 包为例，文件名按实际下载结果调整。先检查各包的顶层目录，避免重复解压到同名子目录。
+
+```bash
+ls -lh packages/
+for archive in packages/*.zip; do
+  unzip -Z1 "$archive" | head -n 8
+done
+```
+
+归档内已有下表所示顶层目录时，执行以下命令。若某个归档直接包含 `startup.sh` 等文件，请为该包加上 `-d 目标目录`，例如 `unzip packages/activity-analysis.zip -d app`。
+
+```bash
+unzip packages/eorion-camunda-bpm-run-7.24.0.zip
+unzip packages/service-activity-analysis.zip
+unzip packages/activity-analysis.zip
+```
+
+| 目录 | 应包含的文件 |
+| --- | --- |
+| `eorion-camunda-bpm-run-7.24.0/` | `start.sh`、`shutdown.sh`、`internal/eorion-camunda-ee-run.jar`、`configuration/default.yml`、`configuration/userlib/`、`cuslib/` |
+| `activity-analysis-service/` | `app/activity-analysis-service.jar`、`config/application.yml`、`config/logback-spring.xml`、`userlib/`、`startup.sh`、`shutdown.sh` |
+| `app/` | `requirements.txt`、`src/activity_analysis/main.py`、`startup.sh`、`shutdown.sh` |
+
+Nginx 使用系统服务，站点配置见下文。后续命令均从 `$HOME/orion-standalone` 目录执行。
+
+### 2. 检查文件和执行权限
+
+```bash
+cd "$HOME/orion-standalone"
+chmod u+x eorion-camunda-bpm-run-7.24.0/{start,shutdown}.sh \
+  eorion-camunda-bpm-run-7.24.0/internal/run.sh \
+  activity-analysis-service/{startup,shutdown}.sh app/{startup,shutdown}.sh
+ls -lh eorion-camunda-bpm-run-7.24.0/internal/eorion-camunda-ee-run.jar
+ls -lh eorion-camunda-bpm-run-7.24.0/cuslib/*.jar
+ls -lh activity-analysis-service/app/activity-analysis-service.jar
+ls -lh app/requirements.txt app/src/activity_analysis/main.py
+mkdir -p logs
+```
+
+保留主引擎的完整目录结构。前端资源由 `cuslib/` 加载，主引擎通过 `start.sh` 调用 `internal/run.sh`。两个分析服务分别使用各自目录下的 `startup.sh`。
+
+## 准备数据库
+
+主引擎和 Java 分析服务各用一个库或模式。数据库由用户准备。
+
+- **PostgreSQL 16**：按本节准备两个空库。已有数据库和账号时跳过创建步骤，直接验证连接。
+- **达梦 DM8 V8**：跳过本节的 PostgreSQL 命令。直接进入[达梦 DM8 V8](#达梦-dm8-v8)，完成实例参数检查、手工建表和两项服务的配置，再按该节指引返回。
+- **其他数据库**：由数据库管理员准备两个库及账号，按[不同数据库的配置与注意事项](#不同数据库的配置与注意事项)调整驱动和连接地址。
+
+### 1. 创建 PostgreSQL 主库和分析库
+
+在数据库服务器上，以有创建角色和数据库权限的账号进入 `psql`。以下命令以 `postgres` 为例。
+
+```bash
+psql -X -U postgres -d postgres
+```
+
+仅对尚未创建的角色和数据库执行以下语句。两条 `CREATE DATABASE` 需要分别执行，不能放在事务中。
+
+```sql
+CREATE ROLE orion_app LOGIN;
+CREATE ROLE analysis_app LOGIN;
+CREATE DATABASE eorion OWNER orion_app ENCODING 'UTF8' TEMPLATE template0;
+CREATE DATABASE activity_analysis OWNER analysis_app ENCODING 'UTF8' TEMPLATE template0;
+```
+
+在同一个 `psql` 会话中逐条执行以下命令。每次按提示输入并确认密码，完成后再输入下一条。最后输入 `\q` 退出。
+
+```text
+\password orion_app
+```
+
+```text
+\password analysis_app
+```
+
+应用账号需要在各自目标模式中创建、修改表和索引，使用序列并读写业务数据。请确认数据库允许应用服务器访问。本文 PostgreSQL 示例使用支持空库初始化的发行包，两个 Java 服务在首次启动时各自创建表结构。
+
+### 2. 验证连接
+
+在安装了 PostgreSQL 客户端的应用服务器上执行以下命令，将 `db.example.com` 和 `5432` 换成实际数据库地址和端口。按提示输入对应账号的密码。
+
+```bash
+psql -h db.example.com -p 5432 -U orion_app -d eorion -W \
+  -c "SELECT current_database(), current_user, current_schema(),
+             has_schema_privilege(current_schema(), 'USAGE') AS can_use,
+             has_schema_privilege(current_schema(), 'CREATE') AS can_create;"
+psql -h db.example.com -p 5432 -U analysis_app -d activity_analysis -W \
+  -c "SELECT current_database(), current_user, current_schema(),
+             has_schema_privilege(current_schema(), 'USAGE') AS can_use,
+             has_schema_privilege(current_schema(), 'CREATE') AS can_create;"
+```
+
+两条连接测试均应成功。第一条应返回 `eorion` 和 `orion_app`，第二条应返回 `activity_analysis` 和 `analysis_app`。两个账号的 `can_use` 和 `can_create` 都应为 `t`。若默认模式为空或权限检查返回 `f`，请由数据库管理员调整默认模式及授权后重试。如果数据库与应用位于同一主机，可将数据库主机名改为 `127.0.0.1`。
+
+## 配置服务
+
+### 1. 准备 JDBC 驱动
+
+主引擎和 Java 分析服务有独立的驱动目录。分别检查两个目录，并确认发行包是否已内置目标驱动。
+
+```bash
+ls -l eorion-camunda-bpm-run-7.24.0/configuration/userlib/
+ls -l activity-analysis-service/userlib/
+grep -nE 'userlib|loader.path|classpath' activity-analysis-service/startup.sh
+```
+
+例如主引擎已有 `postgresql-42.7.5.jar`，分析服务的 `userlib/` 为空，且分析服务未内置该驱动时，可使用同一个配套版本。
+
+```bash
+cp -i eorion-camunda-bpm-run-7.24.0/configuration/userlib/postgresql-42.7.5.jar \
+  activity-analysis-service/userlib/
+```
+
+若使用其他驱动，将对应 JAR 分别放入缺少驱动的目录。每个服务内避免重复加载同一驱动的多个版本。
+
+### 2. 配置主引擎
+
+```bash
+chmod 600 eorion-camunda-bpm-run-7.24.0/configuration/default.yml
+cp -ip eorion-camunda-bpm-run-7.24.0/configuration/default.yml \
+  eorion-camunda-bpm-run-7.24.0/configuration/default.yml.bak
+vi eorion-camunda-bpm-run-7.24.0/configuration/default.yml
+```
+
+以下两个 YAML 示例仅用于 PostgreSQL。达梦配置见[达梦 DM8 V8](#达梦-dm8-v8)第 5 步。
+
+找到 `server` 和 `spring.datasource`，按下例更新已有字段。将数据库主机、账号和密码替换为主库的实际值。两份 YAML 均应保留原文件的其他配置，避免重复定义顶层节点。单引号包围的密码中若有单引号，请写为两个连续单引号。
+
+```yaml
+server:
+  port: 8080
+spring:
+  datasource:
+    url: 'jdbc:postgresql://db.example.com:5432/eorion'
+    username: 'orion_app'
+    password: 'CHANGE_ENGINE_PASSWORD'
+    driver-class-name: 'org.postgresql.Driver'
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+```
+
+### 3. 配置 Java 分析服务
+
+```bash
+chmod 600 activity-analysis-service/config/application.yml
+cp -ip activity-analysis-service/config/application.yml \
+  activity-analysis-service/config/application.yml.bak
+vi activity-analysis-service/config/application.yml
+```
+
+以下为 PostgreSQL 分析库和监听端口配置，库名为 `activity_analysis`。
+
+```yaml
+server:
+  port: 8081
+spring:
+  datasource:
+    url: 'jdbc:postgresql://db.example.com:5432/activity_analysis'
+    username: 'analysis_app'
+    password: 'CHANGE_ANALYSIS_PASSWORD'
+    driver-class-name: 'org.postgresql.Driver'
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+```
+
+分析服务还需要主引擎与 Python 服务的地址。下文在启动命令中设置两个环境变量，分别指向 `http://127.0.0.1:8080` 和 `http://127.0.0.1:8000`。若已有服务管理配置，请将这两个变量同步写入该服务的启动环境。
+
+### 4. 安装 Python 依赖
+
+先检查随包脚本使用的 Python 解释器和启动参数，并在应用服务器创建虚拟环境。
+
+```bash
+grep -nE 'python|uvicorn|venv|8000' app/startup.sh
+python3 -m venv app/.venv
+```
+
+**联网安装**
+
+应用服务器可访问软件源时，执行以下命令，确认检查通过，跳过离线安装步骤。
+
+```bash
+app/.venv/bin/python -m pip install -r app/requirements.txt
+app/.venv/bin/python -m pip check
+```
+
+**离线安装**
+
+离线环境应在操作系统、CPU 架构和 Python 版本一致的联网环境中准备依赖。将 `app/requirements.txt` 复制到联网环境，执行以下命令。
+
+```bash
+python3 -m pip wheel -r requirements.txt --wheel-dir wheelhouse
+```
+
+将整个 `wheelhouse/` 复制到应用服务器的 `$HOME/orion-standalone/`。用以下命令替代上面的联网安装命令。
+
+```bash
+app/.venv/bin/python -m pip install --no-index --find-links=wheelhouse -r app/requirements.txt
+app/.venv/bin/python -m pip check
+```
+
+确认 `pip check` 无依赖冲突。若 `app/startup.sh` 使用固定解释器路径，请核对该路径与安装依赖的虚拟环境一致。
+
+### 5. 配置 Nginx
+
+使用 `sudoedit /etc/nginx/conf.d/orion.conf` 创建站点文件。以下配置适用于专用服务器，由 Nginx 在 80 端口接收请求。若已有默认站点，请将 `server_name _` 改为分配的域名并使用该域名访问，或选择空闲端口并同步修改验证地址。不要覆盖其他站点的配置。
+
+```nginx
+server {
+    listen 80;
+    server_name _;
+
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_comp_level 4;
+    gzip_types text/css text/plain text/javascript application/javascript image/svg+xml;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location /analysis/ {
+        proxy_pass http://127.0.0.1:8081/analysis/;
+    }
+
+    location = /analysis-engine/activity/running {
+        proxy_pass http://127.0.0.1:8081/activity/running;
+    }
+
+    location = /analysis-engine/process/finished {
+        proxy_pass http://127.0.0.1:8081/process/finished;
+    }
+
+    location = /analysis-engine/task/pending {
+        proxy_pass http://127.0.0.1:8081/task/pending;
+    }
+
+    location = /analysis-engine/task/retry {
+        proxy_pass http://127.0.0.1:8081/task/retry;
+    }
+
+    location = /analysis-engine/task/cancel {
+        proxy_pass http://127.0.0.1:8081/task/cancel;
+    }
+
+    location /analysis-engine/process/target/pdi/ {
+        proxy_pass http://127.0.0.1:8081/process/target/pdi/;
+    }
+
+    location /analysis-engine/ {
+        proxy_pass http://127.0.0.1:8081/engine-rest/;
+    }
+}
+```
+
+执行 `sudo nginx -t`，确认出现 `syntax is ok` 和 `test is successful`。正式对外提供服务前，请配置 HTTPS 并限制访问来源。
 
 ## 启动服务
 
-在配置完成后，执行名为 `start.bat`（Windows 用户）或 `start.sh`（Unix 用户）的脚本以启动核心引擎。
+> 使用达梦时，请在启动前确认分析库的两份 SQL 均已执行成功，并核对[达梦专用配置](#达梦-dm8-v8)中的两个服务开关。
 
-服务启动成功后，即可通过浏览器访问 http://localhost:8080/ 访问 Welcome Page 并使用 ORION EE企业版。
+在部署根目录执行检查。若 `grep` 输出文件名和匹配行号，请先替换示例值。确认未设置会覆盖 YAML 的旧数据源环境变量。
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
+```bash
+cd "$HOME/orion-standalone"
+grep -nHEo 'db\.example\.com|CHANGE_(ENGINE|ANALYSIS)_PASSWORD' \
+  eorion-camunda-bpm-run-7.24.0/configuration/default.yml \
+  activity-analysis-service/config/application.yml
+```
 
-## 支持的数据库产品
+确认本次启动前没有同名服务在运行。下列命令将控制台输出追加到日志文件，查看时请核对启动时间。
 
-ORION EE 企业版全面兼容以下主流数据库及信创数据库的指定版本：
+### 1. 启动主引擎
 
-<Tabs>
-  <TabItem label="主流数据库清单" icon="database">
-    * **MySQL**: 8.0
-    * **MariaDB**: 10.6, 11.8
-    * **Oracle**: 19c / 23ai
-    * **IBM DB2**: 11.5（排除所有版本的 IBM z/OS）
-    * **PostgreSQL**: 15 / 16 / 17 / 18
-    * **Amazon Aurora PostgreSQL**: 兼容 PostgreSQL 14 / 15 / 16 / 17
-    * **Microsoft SQL Server**: 2017 / 2019 / 2022
-    * **Microsoft Azure SQL**: 需采用兼容的 SQL Server 级别（支持 SQL Server on Azure VMs, Azure SQL Managed Instance, Azure SQL Database）
-    * **H2**: 2.3（不推荐用于 Cluster Mode 集群模式）
-  </TabItem>
+```bash
+(
+  cd eorion-camunda-bpm-run-7.24.0 || exit 1
+  nohup ./start.sh >> ../logs/engine.log 2>&1 < /dev/null &
+)
+tail -n 30 -F logs/engine.log
+```
 
-<TabItem label="信创数据库清单" icon="code-branch">
-  * **TiDB**: V7.1
-  * **达梦数据库 (Dameng)**: V8
-  * **人大金仓 (KingbaseES)**: V9
-  * **瀚高数据库**: v9051
-  * **GBase**: 8c V6
-  * **openGauss**: 6.0.5
-</TabItem>
-</Tabs>
+等待主引擎完成数据库初始化，出现 `Started EorionCamundaEeApplication` 或相应版本的启动完成信息。按 `Ctrl+C` 退出日志查看，执行 `curl -i http://127.0.0.1:8080/engine-rest/version`，确认返回引擎版本或认证提示。
 
+### 2. 启动 Python 分析服务
+
+```bash
+(
+  cd app || exit 1
+  source .venv/bin/activate
+  nohup ./startup.sh >> ../logs/python-analysis.log 2>&1 < /dev/null &
+)
+tail -n 30 -F logs/python-analysis.log
+```
+
+按 `Ctrl+C` 退出日志查看，执行 `ss -lnt | grep ":8000 "` 确认 Uvicorn 监听 8000。若脚本将日志写到独立目录，查看 `app/startup.sh` 中的输出路径。
+
+### 3. 启动 Java 分析服务
+
+```bash
+(
+  cd activity-analysis-service || exit 1
+  export EORION_CAMUNDA_ANALYSIS_CAMUNDA_ENGINE_URL=http://127.0.0.1:8080
+  export EORION_CAMUNDA_ANALYSIS_PM4PY_HELPER_BASE_URL=http://127.0.0.1:8000
+  nohup ./startup.sh >> ../logs/java-analysis.log 2>&1 < /dev/null &
+)
+tail -n 30 -F logs/java-analysis.log
+```
+
+确认分析库初始化完成，按 `Ctrl+C` 退出日志查看。执行 `curl -i http://127.0.0.1:8081/engine-rest/engine` 检查分析接口。若控制台仅显示启动横幅，请按 `activity-analysis-service/config/logback-spring.xml` 中的文件路径查看应用日志。
+
+### 4. 启动或重载 Nginx
+
+```bash
+sudo nginx -t && {
+  if systemctl is-active --quiet nginx; then
+    sudo systemctl reload nginx
+  else
+    sudo systemctl start nginx
+  fi
+}
+systemctl is-active nginx
+ss -lnt | grep -E ':(80|8000|8080|8081) '
+```
+
+确认 Nginx 状态为 `active`，四个端口均在监听。
+
+## 验证部署
+
+### 1. 检查统一入口
+
+在应用服务器上执行以下命令。使用独立域名时，将下文的回环地址替换为对应域名。若将 Nginx 入口端口改为 18080，请把 `base` 改为 `http://127.0.0.1:18080`。
+
+```bash
+base=http://127.0.0.1
+for path in / /engine-rest/version /analysis-engine/engine /analysis-engine/activity/running; do
+  curl -sS --max-time 15 -o /dev/null -w "$path  HTTP %{http_code}\n" "$base$path"
+done
+curl -sS --max-time 15 "$base/engine-rest/version"
+curl -sS --max-time 15 "$base/analysis-engine/engine"
+```
+
+| 请求 | 预期结果 |
+| --- | --- |
+| `/` | HTTP 200，或跳转到可加载的登录页 |
+| `/engine-rest/version` | 主引擎返回包含 `version` 的 JSON |
+| `/analysis-engine/engine` | Java 分析服务返回引擎列表，例如 `[{"name":"default"}]` |
+| `/analysis-engine/activity/running` | 返回运行中活动的查询结果，空库允许没有记录 |
+
+具备权限的账号访问 API 时应返回 HTTP 200。若返回 HTML，请检查是否误转到首页。若返回 401，执行 `curl -i "$base/engine-rest/version"` 查看认证方式。启用 Basic 认证时，可在服务器本机执行 `curl -u 用户名 "$base/engine-rest/version"` 并按提示输入密码。出现 402 时检查产品许可，403 时核对账号权限。仅在已认证请求返回正确的响应内容后，才能确认接口正常。
+
+### 2. 检查数据库初始化
+
+使用达梦时请按[达梦 DM8 V8](#达梦-dm8-v8)第 4 步检查初始化结果，跳过本节 SQL。
+
+以下查询适用于 PostgreSQL。分别使用两个应用账号连接各自的数据库，执行下面的查询。确认返回的数据库、账号和默认模式与安装前一致，并且两个库都已创建业务表。
+
+```sql
+SELECT current_database(), current_user, current_schema();
+SELECT count(*) AS table_count
+FROM information_schema.tables
+WHERE table_schema = current_schema() AND table_type = 'BASE TABLE';
+```
+
+仅在当前服务使用 Liquibase 管理数据库变更时，继续执行以下查询。
+
+```sql
+SELECT count(*) AS changes_applied FROM databasechangelog;
+SELECT id, locked FROM databasechangeloglock;
+```
+
+使用 Liquibase 初始化的版本应有变更记录，初始化完成后 `locked` 应为 `false`。若表不存在，请先核对连接库、模式及初始化日志。表数量随发行版本变化。
+
+### 3. 完成一次流程分析
+
+在客户端浏览器访问 `http://应用服务器IP/`。使用独立域名或自定义端口时，请输入实际入口地址，例如 `http://orion.example.com:18080/`。使用已分配的 ORION 账号登录。
+
+若提示许可无效，请由组织管理员在**组织 → 系统 → 许可**核对状态。需要更新时，参阅[如何更新产品许可](/howto/admin/license-update/)。若无法登录，请提供许可提示和当前引擎版本给技术支持，不要反复尝试密码。
+
+1. 参照[构建你的第一个业务流程](/guides/first-process/)，在工作空间创建一个包含人工任务的测试流程，指定可办理的用户并部署到当前引擎。
+2. 启动流程，在收件箱办理任务，在流程历史中确认实例已结束。
+3. 进入**运行 → 流程定义**，打开该流程的详情，选择**分析**，在**流程热图**中点击**启动分析**。
+4. 等待分析完成，在流程热图上检查已执行节点的执行次数和耗时。若页面提示数据不足，先完成更多实例再启动分析。操作说明见[流程分析界面参考](/reference/run/process-analysis/)。
+
+页面能加载、任务能办理、历史能查询且分析结果能展示，说明主引擎与分析服务已完成联调。
+
+## 查看日志与停止服务
+
+在部署目录中执行以下命令，查看最近 100 行控制台输出和应用自身生成的日志文件。
+
+```bash
+cd "$HOME/orion-standalone"
+tail -n 100 logs/engine.log logs/java-analysis.log logs/python-analysis.log
+find eorion-camunda-bpm-run-7.24.0 activity-analysis-service app -type f -name '*.log'
+sudo journalctl -u nginx -n 100 --no-pager
+sudo nginx -T 2>&1 | grep -E 'access_log|error_log'
+```
+
+停止前先暂停新请求，等待正在执行的分析任务结束。专用 Nginx 可执行 `sudo systemctl stop nginx`。多站点主机只停用 ORION 对应的站点。随后依次停止三个应用服务。
+
+```bash
+(cd activity-analysis-service && ./shutdown.sh)
+(cd app && source .venv/bin/activate && ./shutdown.sh)
+(cd eorion-camunda-bpm-run-7.24.0 && ./shutdown.sh)
+ss -lnt | grep -E ':(8000|8080|8081) ' || true
+```
+
+原端口释放后可按启动顺序重新运行。修改数据源或驱动需重启对应的 Java 服务。仅更改 Nginx 路由时执行 `sudo nginx -t && sudo systemctl reload nginx` 即可。
+
+## 常见问题
+
+| 现象 | 检查与处理 |
+| --- | --- |
+| 引擎接口正常，首页为空或 404 | 检查 `cuslib/` 中的前端 JAR，确认 `internal/run.sh` 的加载路径包含 `cuslib`。 |
+| 无法加载 JDBC 驱动 | 从日志辨认报错的服务，分别检查 `configuration/userlib/` 与分析服务的 `userlib/`，核对类名和 JAR 版本。 |
+| Python 报 `ModuleNotFoundError` | 检查启动脚本实际使用的解释器，执行 `app/.venv/bin/python -m pip check`，确认依赖安装完整。 |
+| 直接访问 8080 正常，通过 Nginx 返回 502 | 核对站点是否生效、`proxy_pass` 地址和 Nginx 错误日志。Linux 安全策略限制本机代理连接时，请按主机安全策略授权。 |
+| 分析任务报 `CONVERT_ERROR` 或找不到 CSV | 检查 Java 和 Python 服务是否使用同一临时目录、同一文件系统和可互相读写的账号。若由 systemd 管理，核对 `PrivateTmp` 是否导致目录隔离。 |
+| 分析接口返回 502 | 先访问 `http://127.0.0.1:8081/engine-rest/engine`，再检查分析库初始化、驱动和 8081 端口。 |
+
+## 不同数据库的配置与注意事项
+
+数据库适配涉及主引擎和 Java 分析服务两个数据源。请先确认当前发行版本的两个服务都支持目标数据库、驱动和初始化脚本。主引擎的兼容范围不能直接用于判断分析服务的兼容范围。
+
+在 `eorion-camunda-bpm-run-7.24.0/configuration/default.yml` 中配置主库，在 `activity-analysis-service/config/application.yml` 中配置分析库。分别设置 `spring.datasource` 下的 `url`、`username`、`password` 和 `driver-class-name`。Nginx 和 Python 分析服务无需数据库账号。
+
+### 达梦 DM8 V8
+
+以下步骤适用于达梦 MySQL 兼容模式。首次安装请在启动应用前完成实例参数设置和分析库手工初始化。主库和分析库若位于不同实例，请在两个实例上分别检查。
+
+| 参数 | 目标值 | 作用 |
+| --- | --- | --- |
+| `COMPATIBLE_MODE` | `4` | 启用 MySQL 兼容模式，满足该适配方案的 SQL 兼容要求 |
+| `BACKSLASH_ESCAPE` | `1` | 按 MySQL 风格处理反斜杠转义，避免含转义字符的查询出现异常 |
+
+> **核对操作对象**
+>
+> 实例参数由数据库管理员修改。两份建表脚本均使用 `ACTIVITY_ANALYSIS` 用户在分析模式中执行，不要在主库或系统管理模式下执行。
+
+#### 1. 检查当前值
+
+使用有管理权限的账号在达梦管理工具或 `disql` 中执行以下 SQL。`PARA_VALUE` 为当前运行值，`FILE_VALUE` 为配置文件中的值。
+
+```sql
+SELECT PARA_NAME, PARA_VALUE, FILE_VALUE
+FROM V$DM_INI
+WHERE PARA_NAME IN ('COMPATIBLE_MODE', 'BACKSLASH_ESCAPE');
+```
+
+#### 2. 修改配置并重启实例
+
+两个参数均影响整个实例。请先备份 `dm.ini`。共享实例应由 DBA 评估其他应用的兼容性，安排维护窗口。若运行值和文件值均已符合要求，可跳过修改和重启。
+
+对不符合要求的项执行相应语句。将 `BACKSLASH_ESCAPE` 从 `0` 改为 `1`，将 `COMPATIBLE_MODE` 设为 `4`。
+
+```sql
+SP_SET_PARA_VALUE(2, 'COMPATIBLE_MODE', 4);
+SP_SET_PARA_VALUE(2, 'BACKSLASH_ESCAPE', 1);
+```
+
+由 DBA 重启目标达梦实例。以下示例仅适用于使用 `systemd` 管理的单机实例。先查服务名，确认与目标库对应后再执行重启。集群或主备环境请按相应的维护流程操作。
+
+```bash
+systemctl list-unit-files 'DmService*.service'
+```
+
+若实际服务名为 `DmServiceDMSERVER.service`，执行以下命令。
+
+```bash
+sudo systemctl restart DmServiceDMSERVER.service
+systemctl is-active DmServiceDMSERVER.service
+```
+
+重新连接数据库，执行第 1 步的查询。确认 `COMPATIBLE_MODE` 的运行值为 `4`、`BACKSLASH_ESCAPE` 的运行值为 `1`。仅重启 ORION 无法使这两个静态参数生效。
+
+#### 3. 准备达梦驱动和两个独立模式
+
+使用达梦 JDBC 驱动 `dm.jdbc.driver.DmDriver`。兼容模式不会改变 JDBC 协议。请由 DBA 分配两个专用用户及各自同名的默认模式，确认具备创建表、索引、约束及读写数据的权限。已有主库请先核对版本与备份，切勿用分析库脚本初始化主库。
+
+| 服务 | URL 示例 | 登录用户及默认模式示例 |
+| --- | --- | --- |
+| 主引擎 | `jdbc:dm://db.example.com:5236` | `EORION` |
+| Java 分析服务 | `jdbc:dm://db.example.com:5236` | `ACTIVITY_ANALYSIS` |
+
+若两个服务均缺少驱动，并且发行包提供了 `DmJdbcDriver11.jar`，将该文件放在部署根目录，按需执行以下命令。已包含驱动的服务可跳过相应命令。
+
+```bash
+cp -i DmJdbcDriver11.jar eorion-camunda-bpm-run-7.24.0/configuration/userlib/
+cp -i DmJdbcDriver11.jar activity-analysis-service/userlib/
+```
+
+#### 4. 手动初始化分析库
+
+**首次使用达梦时，必须先执行两份配套 SQL，再启动 Java 分析服务。** 两份脚本都在 `ACTIVITY_ANALYSIS` 模式下执行。`cibseven-engine-dm.sql` 创建的是分析服务依赖的引擎表，不要导入 ORION 主库。
+
+| 顺序 | 随包文件 | 用途 |
+| --- | --- | --- |
+| 1 | `sql/activity-analysis-dm.sql` | 创建流程分析业务表和索引 |
+| 2 | `sql/cibseven-engine-dm.sql` | 创建分析服务使用的 `ACT_` 表、约束和初始数据 |
+
+使用与当前分析服务版本配套的达梦脚本。将两份文件复制到运行 `disql` 的主机，以下示例放在 `/home/dmdba/sql/`。若脚本缺失，请先获取对应版本的初始化文件，不要直接执行 MySQL 原始建表脚本。
+
+**检查执行账号和已有表**
+
+以分析库专用用户连接目标实例，在 `disql` 中执行以下查询。
+
+```sql
+SELECT USER FROM DUAL;
+SELECT COUNT(*) AS TABLE_COUNT FROM USER_TABLES;
+SELECT TABLE_NAME FROM USER_TABLES
+WHERE SUBSTR(TABLE_NAME, 1, 4) = 'ACT_'
+   OR TABLE_NAME IN ('ACTIVITY_OUTLIER_ANALYSIS', 'ANALYSIS_VARIABLE_RESULT')
+ORDER BY TABLE_NAME;
+```
+
+全新安装时，确认当前用户和默认模式均为 `ACTIVITY_ANALYSIS`，表总数为 0。已有表时先核对初始化记录。已完成初始化的库直接执行下方的结果检查，不要重复建表。
+
+**创建分析业务表**
+
+```text
+WHENEVER SQLERROR EXIT 1
+START /home/dmdba/sql/activity-analysis-dm.sql
+SELECT COUNT(*) AS TABLE_COUNT FROM USER_TABLES;
+SELECT COUNT(*) AS ACT_TABLE_COUNT FROM USER_TABLES
+WHERE SUBSTR(TABLE_NAME, 1, 4) = 'ACT_';
+```
+
+确认业务表创建成功且 `ACT_TABLE_COUNT` 为 0，再继续执行第二份脚本。
+
+**创建分析服务的引擎表**
+
+```text
+WHENEVER SQLERROR EXIT 1
+START /home/dmdba/sql/cibseven-engine-dm.sql
+COMMIT;
+```
+
+**检查结果**
+
+```sql
+SELECT COUNT(*) AS TABLE_COUNT FROM USER_TABLES;
+SELECT COUNT(*) AS ACT_TABLE_COUNT FROM USER_TABLES
+WHERE SUBSTR(TABLE_NAME, 1, 4) = 'ACT_';
+SELECT * FROM ACT_GE_PROPERTY;
+SELECT * FROM ACT_GE_SCHEMA_LOG;
+SELECT COUNT(*) FROM ACTIVITY_OUTLIER_ANALYSIS;
+```
+
+以 CIB Seven 2.1.0 配套脚本为例，在空模式中执行第一份脚本后有 11 张业务表，第二份新增 49 张引擎表，共 60 张。`ACT_GE_PROPERTY` 和 `ACT_GE_SCHEMA_LOG` 应有初始化记录，业务表可以为空。其他版本以配套脚本为准。
+
+> 若任何一条 SQL 执行失败，请保留首条错误及已创建对象清单。部分 DDL 可能已经提交，直接重跑整份脚本可能造成对象冲突。
+
+#### 5. 设置主引擎和分析服务的初始化参数
+
+| 服务 | Liquibase | 引擎表结构更新 | 原因 |
+| --- | --- | --- | --- |
+| ORION 主引擎 | 关闭 | 开启 | 由主引擎管理自身的引擎表结构 |
+| Java 分析服务 | 关闭 | 关闭 | 两套表已手动创建，避免再次执行自动建表语句 |
+
+**主引擎配置**
+
+先在部署根目录备份两个配置文件并限制访问权限。
+
+```bash
+cd "$HOME/orion-standalone"
+for file in eorion-camunda-bpm-run-7.24.0/configuration/default.yml activity-analysis-service/config/application.yml; do
+  chmod 600 "$file" && cp -ip "$file" "$file.bak"
+done
+```
+
+执行 `vi eorion-camunda-bpm-run-7.24.0/configuration/default.yml`。按下例合并对应节点，保留其他配置。将示例主机、端口、用户名和密码换成实际值。
+
+```yaml
+server:
+  port: 8080
+spring:
+  datasource:
+    url: 'jdbc:dm://db.example.com:5236'
+    username: 'EORION'
+    password: 'CHANGE_ENGINE_PASSWORD'
+    driver-class-name: 'dm.jdbc.driver.DmDriver'
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  liquibase:
+    enabled: false
+camunda:
+  bpm:
+    database:
+      schema-update: true
+```
+
+**Java 分析服务配置**
+
+执行 `vi activity-analysis-service/config/application.yml`。启动时按「启动服务」第 3 步设置主引擎地址和 Python 服务地址。`type: mysql` 指定引擎的 SQL 方言，连接达梦仍使用达梦 JDBC 驱动。
+
+```yaml
+server:
+  port: 8081
+spring:
+  datasource:
+    url: 'jdbc:dm://db.example.com:5236'
+    username: 'ACTIVITY_ANALYSIS'
+    password: 'CHANGE_ANALYSIS_PASSWORD'
+    driver-class-name: 'dm.jdbc.driver.DmDriver'
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  liquibase:
+    enabled: false
+camunda:
+  bpm:
+    database:
+      type: mysql
+      schema-update: false
+```
+
+检查两份文件中是否存在重复的 `spring` 或 `camunda` 节点。确认启动脚本和系统环境没有覆盖上述设置。
+
+#### 6. 启动并验证
+
+完成上述设置后，回到[配置服务](#配置服务)第 4 步安装 Python 依赖、配置 Nginx，再按「启动服务」中的顺序启动。
+
+确认主引擎和 Java 分析服务分别连接 `EORION` 和 `ACTIVITY_ANALYSIS`。达梦配置已关闭 Liquibase，无需检查 `DATABASECHANGELOG` 和 `DATABASECHANGELOGLOCK`。请按第 4 步查询表结构，再通过统一入口验证待办列表、带筛选条件的任务查询和流程分析。
+
+| 启动或使用时的现象 | 检查方法 |
+| --- | --- |
+| 分析服务提示无法识别 `DM DBMS` | 确认分析服务已将数据库方言设为 `mysql`，JDBC 驱动仍为 `dm.jdbc.driver.DmDriver`。 |
+| 分析服务尝试创建 `ACT_GE_PROPERTY`，并在 `ENGINE=InnoDB` 附近报错 | 确认第二份脚本已在分析模式中成功执行，分析服务的引擎表结构更新开关为 `false`。 |
+| 待办接口异常或含反斜杠的条件查询失败 | 检查实际连接实例的 `BACKSLASH_ESCAPE` 运行值是否为 `1`，并确认数据库已重启。 |
+
+### MySQL 8.0 与 TiDB V7.1
+
+使用 `com.mysql.cj.jdbc.Driver`。MySQL 常用端口为 3306，TiDB 的 SQL 服务常用端口为 4000。以下示例按东八区配置，请按实际时区调整。
+
+```text
+jdbc:mysql://db.example.com:3306/eorion?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+jdbc:mysql://db.example.com:3306/activity_analysis?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+```
+
+- MySQL 新建两个库时建议使用 `utf8mb4` 字符集并确认使用 InnoDB。TiDB 请填写可写 SQL 入口。
+- 两个 Java 服务均保留 `TRANSACTION_READ_COMMITTED`。如使用 TLS，按部署要求配置证书及连接参数。
+- 若 Java 分析服务首次建表时出现字段长度或 DDL 语法错误，先核对分析服务版本及其配套迁移脚本。若分析任务在历史查询时出现 `CAST(... AS TIMESTAMP)` 语法错误，核对主引擎是否包含 MySQL / TiDB 兼容修复。
+
+在 MySQL 或 TiDB 上可用以下查询替代前文的 PostgreSQL 表数量检查。
+
+```sql
+SELECT table_schema, COUNT(*) AS table_count
+FROM information_schema.tables
+WHERE table_schema IN ('eorion', 'activity_analysis')
+  AND table_type = 'BASE TABLE'
+GROUP BY table_schema;
+```
+
+用具备两个库的查看权限的账号执行，或分别使用对应账号检查自己的库。
+
+### PostgreSQL 与 openGauss
+
+PostgreSQL 使用 `org.postgresql.Driver`。请检查两个账号的默认模式、建表权限和数据库访问控制。跨服务器部署时，请使用应用网络可解析的数据库域名或可达的 IP 地址。
+
+openGauss 6.0.5 LTS 采用配套 PostgreSQL JDBC 驱动时，若出现 `could not determine data type of parameter $3`，可为发生错误的数据源添加 `preferQueryMode=simple`，示例如下。
+
+```text
+jdbc:postgresql://db.example.com:5432/eorion?preferQueryMode=simple
+```
+
+端口请以实际实例为准。已有查询参数时使用 `&preferQueryMode=simple` 追加，保留原有加密和证书校验设置。重启对应的 Java 服务后，复测原先触发错误的查询。
+
+### 金仓、瀚高与 GBase
+
+| 数据库 | 配置注意事项 |
+| --- | --- |
+| KingbaseES V9 | 已有 MySQL 兼容模式下通过 PostgreSQL JDBC 接入的方案，驱动为 `org.postgresql.Driver`，URL 示例为 `jdbc:postgresql://db.example.com:54321/eorion`。分析库需另填库名。核对实例模式后再选驱动。 |
+| 瀚高 HighGo v9051 | 核对产品版本、驱动和认证方式。采用 PostgreSQL 兼容方案时，先验证账号能连接指定数据库并在默认模式建表。 |
+| GBase 8c V6 | 核对配套 JDBC JAR、驱动类和 URL，连接可写业务入口。不要混用其他 GBase 产品的驱动。 |
+
+### 其他数据库
+
+下表给出主引擎的连接示例。为分析服务配置独立的库或模式前，请确认发行包包含对应的分析服务驱动和建表脚本。
+
+| 数据库 | 驱动类 | 主库连接示例 |
+| --- | --- | --- |
+| MariaDB 10.6 / 11.8 | `org.mariadb.jdbc.Driver` | `jdbc:mariadb://db.example.com:3306/eorion` |
+| Oracle 19c / 23ai | `oracle.jdbc.OracleDriver` | `jdbc:oracle:thin:@//db.example.com:1521/orionpdb`，末段为服务名 |
+| SQL Server 2017 / 2019 / 2022 | `com.microsoft.sqlserver.jdbc.SQLServerDriver` | `jdbc:sqlserver://db.example.com:1433;databaseName=eorion;encrypt=true`，需信任服务器证书 |
+| IBM Db2 11.5（不含 z/OS） | `com.ibm.db2.jcc.DB2Driver` | `jdbc:db2://db.example.com:50000/EORION` |
+
+Amazon Aurora PostgreSQL 兼容版本 14–17 请使用可写端点。Azure SQL 请核对兼容级别、认证方式及 TLS 要求。内置 H2 仅用于本地引擎体验，不作为本文四服务部署的业务库。
